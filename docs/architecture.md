@@ -68,6 +68,7 @@ src/
     client.ts       Browser fetch wrapper
     nav.ts          Navigation model: sidebar groups, command-palette search (pure)
     theme.ts        Light/dark helpers and the flash-free init script
+    overview.ts     Headline numbers for the workspace overview strip (pure)
     __tests__/      Unit tests
   data/skills.json  Local civilian skill vocabulary (42 skills, 9 groups, aliases)
   types/            Shared TypeScript types (domain.ts, api.ts)

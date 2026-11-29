@@ -8,6 +8,7 @@ import type { VeteranProfile } from "@/types/domain";
 import { FamilyHub } from "./FamilyHub";
 import { JobMatchList } from "./JobMatchList";
 import { MentorList } from "./MentorList";
+import { OverviewStats } from "./OverviewStats";
 import { ReskillingList } from "./ReskillingList";
 import { ResumeStudio, toDraft, type ResumeDraft } from "./ResumeStudio";
 import { SkillTranslator } from "./SkillTranslator";
@@ -103,6 +104,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
 
   return (
     <div className="space-y-6">
+      <OverviewStats profile={saved} matches={matches.data} loading={matches.loading} />
       <WorkflowSteps current={currentStep} done={[translated, translated, saved.status === "PUBLISHED", false]} />
 
       {/* Sticky so switching sections never means scrolling back to the top. */}

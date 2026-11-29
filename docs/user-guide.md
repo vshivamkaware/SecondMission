@@ -37,6 +37,8 @@ In-page links open the right part of the workspace automatically. You can also s
 
 ## 1. Veteran Workspace
 
+At the very top of the workspace, four **headline numbers** summarise where you are: your **Profile** status (Draft, private to you, or Published, visible to verified employers), how many **Skills evidenced** you can claim (and how many gap skills remain), your **Best job match** (its percentage, title and employer), and the **Actions taken** so far (applications, pathways started and mentor intros). They come from the same data as the tabs below and update as you act. While your matches are loading they show a dash rather than a made-up number.
+
 A four-step guide runs above the tabs: **1. OPSEC-guarded input**, **2. Competency translation**, **3. Consent and ATS resume**, **4. Matches and reskilling**. It shows where you are (and ticks steps you have finished), and each step is a link. The tab bar stays pinned to the top of the screen while you scroll, so you can switch sections without scrolling back up.
 
 The workspace has five tabs: **Translator & Resume**, **Verified Jobs**, **Reskilling Pathways**, **Veteran Mentors** and **Family Hub**. Use the mouse or the left/right arrow keys to move between tabs.
