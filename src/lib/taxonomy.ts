@@ -55,6 +55,37 @@ export const ROLE_FAMILIES: Record<
   },
 };
 
+/** Civilian competency every role family earns even before tasks are ticked. */
+export const ROLE_DEFAULT_COMPETENCY: Record<RoleFamilyId, string> = {
+  LOGISTICS_CONVOY: "Supply Chain Optimization",
+  COMMS_RADAR: "Systems Reliability Operations",
+  FLEET_VEHICLE_MAINTENANCE: "Preventive Maintenance Planning",
+  AVIATION_MRO: "Airworthiness & Quality Assurance",
+  SECURITY_RISK: "Incident & Risk Governance",
+  MEDICAL_FIELD_LOGISTICS: "Healthcare Operations Coordination",
+  PERSONNEL_TRAINING_ADMIN: "HR Operations & Records Governance",
+  CIVIL_ELECTRICAL_ENGINEERING: "Engineering Works Supervision",
+};
+
+/** The civilian family each military role family most naturally leads into. */
+export const ROLE_HOME_FAMILY: Record<RoleFamilyId, CivilianRoleFamilyId> = {
+  LOGISTICS_CONVOY: "SUPPLY_CHAIN",
+  COMMS_RADAR: "CYBERSECURITY",
+  FLEET_VEHICLE_MAINTENANCE: "MANUFACTURING_OPS",
+  AVIATION_MRO: "AVIATION_MAINTENANCE",
+  SECURITY_RISK: "CYBERSECURITY",
+  MEDICAL_FIELD_LOGISTICS: "HEALTHCARE_OPS",
+  PERSONNEL_TRAINING_ADMIN: "HR_LEARNING",
+  CIVIL_ELECTRICAL_ENGINEERING: "FACILITIES_EHS",
+};
+
+/** Indicative National Skills Qualifications Framework alignment by cadre. */
+export const NSQF_BY_CADRE: Record<CadreLevel, string> = {
+  OFFICER: "NSQF Level 7–8 (managerial / strategic)",
+  JCO: "NSQF Level 5–6 (supervisory / senior technician)",
+  OR: "NSQF Level 4–5 (skilled technician)",
+};
+
 export interface TaskDef {
   id: string;
   label: string;

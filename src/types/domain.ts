@@ -53,6 +53,7 @@ export interface CivilianRoleMatch {
 }
 
 export interface TranslationResult {
+  nsqfEquivalent: string;
   roleMatches: CivilianRoleMatch[];
   competencies: string[];
   bullets: string[];
@@ -105,6 +106,20 @@ export interface ReskillingCourse {
   teachesSkills: string[];
   eligibilityNote: string;
   cadres: CadreLevel[];
+}
+
+export interface CourseRecommendation {
+  course: ReskillingCourse;
+  closesSkills: string[];
+  eligibleForCadre: boolean;
+}
+
+export interface MentorMatch {
+  mentor: Mentor;
+  sharedSkills: string[];
+  gapSkillsCovered: string[];
+  sameBranch: boolean;
+  relevanceScore: number;
 }
 
 export interface Mentor {
