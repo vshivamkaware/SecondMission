@@ -10,7 +10,7 @@ export default function Home() {
   if (!profile) throw new Error("Demo veteran profile is missing; run `npm run db:seed`.");
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-6 py-8">
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       <LandingHero />
 
       <section id="workspace" aria-labelledby="workspace-heading" className="scroll-mt-6 space-y-6">

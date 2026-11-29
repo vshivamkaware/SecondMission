@@ -20,7 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <NavBar />
         <div id="main" className="flex flex-1 flex-col">{children}</div>
-        <footer className="no-print border-t border-line px-6 py-4 text-center text-xs text-slate-ink">
+        <footer className="no-print border-t border-line bg-white px-6 py-5 text-center text-xs leading-relaxed text-slate-ink">
           Employers and mentors shown are illustrative demo data. SecondMission never asks for classified, unit, location or service-number details.
         </footer>
       </body>

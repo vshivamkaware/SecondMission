@@ -1,22 +1,57 @@
 @import "tailwindcss";
 
+/*
+ * SecondMission design tokens: a calm "civic and executive" palette.
+ *  - navy for headers, navigation and ink
+ *  - amber ONLY for the primary action in a zone and for key highlights
+ *  - emerald for verified / consented / matched states
+ *  - rose and amber for OPSEC and warning states
+ * Body text is slate #475569 or darker (>= 7:1 on white); amber text on dark uses --amber-on-dark.
+ */
 :root {
   --navy: #0f172a;
+  --navy-soft: #1e293b;
   --slate: #475569;
+  --surface: #f8fafc;
+  --surface-muted: #f1f5f9;
+  --card: #ffffff;
+  --line: #e2e8f0;
+  /* Form-control borders must reach 3:1 against white (WCAG 1.4.11). */
+  --line-strong: #64748b;
+
   --amber: #d97706;
   --amber-dark: #b45309;
-  --surface: #f8fafc;
-  --card: #ffffff;
-  --line: #cbd5e1;
+  --amber-on-dark: #fbbf24;
+
+  --ok: #059669;
+  --ok-bg: #ecfdf5;
+  --ok-ink: #065f46;
+  --warn-bg: #fffbeb;
+  --warn-ink: #92400e;
+  --danger: #e11d48;
+  --danger-bg: #fff1f2;
+  --danger-ink: #9f1239;
 }
 
 @theme inline {
   --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
   --color-slate-ink: var(--slate);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-amber-brand: var(--amber);
   --color-amber-dark: var(--amber-dark);
-  --color-surface: var(--surface);
-  --color-line: var(--line);
+  --color-amber-on-dark: var(--amber-on-dark);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-bg: var(--warn-bg);
+  --color-warn-ink: var(--warn-ink);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-ink: var(--danger-ink);
   --font-sans: var(--font-geist-sans);
 }
 
@@ -41,26 +76,57 @@ html {
   outline-offset: 2px;
 }
 
+/* Surfaces */
 @utility card {
-  @apply rounded-xl border border-line bg-white p-6 shadow-sm;
+  @apply rounded-xl border border-line bg-white p-5 shadow-xs sm:p-6;
 }
+@utility card-inset {
+  @apply rounded-lg border border-line bg-surface-muted p-4;
+}
+
+/* Buttons: one primary (amber) per zone; secondary for utilities; ghost for low-emphasis actions. 44px touch target. */
 @utility btn {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-amber-brand text-navy hover:bg-amber-500;
+  @apply btn bg-amber-brand text-navy shadow-xs hover:bg-amber-500;
 }
 @utility btn-secondary {
-  @apply btn border border-navy bg-white text-navy hover:bg-slate-100;
+  @apply btn border border-navy/30 bg-white text-navy hover:bg-surface-muted;
 }
+@utility btn-ghost {
+  @apply btn text-navy hover:bg-surface-muted;
+}
+
+/* Forms */
 @utility field-label {
   @apply mb-1 block text-sm font-semibold text-navy;
 }
 @utility field {
-  @apply w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-navy placeholder:text-slate-500;
+  @apply w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-navy placeholder:text-slate-500 focus:border-navy;
 }
+
+/* Pills and badges. Never colour alone: each carries text or an icon next to it. */
 @utility chip {
   @apply inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white;
+}
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
+}
+@utility badge-ok {
+  @apply badge bg-ok-bg text-ok-ink ring-1 ring-ok/30;
+}
+@utility badge-warn {
+  @apply badge bg-warn-bg text-warn-ink ring-1 ring-amber-dark/40;
+}
+@utility badge-danger {
+  @apply badge bg-danger-bg text-danger-ink ring-1 ring-danger/30;
+}
+@utility badge-muted {
+  @apply badge bg-surface-muted text-navy ring-1 ring-line;
+}
+@utility kicker {
+  @apply text-xs font-semibold uppercase tracking-[0.14em] text-amber-dark;
 }
 
 /* Crisp one-page civilian resume. Everything except the resume preview is hidden and the page is a single plain
@@ -98,6 +164,9 @@ html {
   .print-resume h3,
   .print-resume h4 {
     break-after: avoid;
+  }
+  .print-resume h4 {
+    border-bottom: 0.75pt solid #000 !important;
   }
   .print-resume li {
     break-inside: avoid;

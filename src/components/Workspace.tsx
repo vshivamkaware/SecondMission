@@ -12,6 +12,7 @@ import { ReskillingList } from "./ReskillingList";
 import { ResumeStudio, toDraft, type ResumeDraft } from "./ResumeStudio";
 import { SkillTranslator } from "./SkillTranslator";
 import { useMatches } from "./useMatches";
+import { WorkflowSteps } from "./WorkflowSteps";
 
 const TABS = [
   { id: "studio", label: "Translator & Resume" },
@@ -28,6 +29,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
   const [draft, setDraft] = useState<ResumeDraft>(toDraft(initialProfile));
   const [tab, setTab] = useState<TabId>("studio");
   const [focusCourseId, setFocusCourseId] = useState<string | null>(null);
+  const [translated, setTranslated] = useState(false);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   // Landing-page anchors (for example #verified-jobs) open the matching tab, then scroll to it.
@@ -88,7 +90,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
     if (matches.error || !matches.data) {
       return (
         <div role="alert" className="card flex flex-wrap items-center gap-3">
-          <p className="text-sm font-medium text-red-900">{matches.error ?? "Matches are unavailable."}</p>
+          <p className="text-sm font-medium text-danger-ink">{matches.error ?? "Matches are unavailable."}</p>
           <button type="button" className="btn-secondary" onClick={matches.reload}>Retry</button>
         </div>
       );
@@ -96,9 +98,19 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
     return render(matches.data);
   };
 
+  const inMatches = tab === "jobs" || tab === "courses" || tab === "mentors";
+  const currentStep = inMatches ? 4 : tab === "family" ? null : translated ? 3 : 1;
+
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label="Veteran workspace sections" className="no-print flex flex-wrap gap-1 rounded-lg bg-slate-200 p-1">
+      <WorkflowSteps current={currentStep} done={[translated, translated, saved.status === "PUBLISHED", false]} />
+
+      {/* Sticky so switching sections never means scrolling back to the top. */}
+      <div
+        role="tablist"
+        aria-label="Veteran workspace sections"
+        className="no-print sticky top-2 z-20 flex gap-1 overflow-x-auto rounded-xl bg-white/95 p-1 shadow-xs ring-1 ring-line backdrop-blur sm:flex-wrap"
+      >
         {TABS.map((t, i) => (
           <button
             key={t.id}
@@ -113,8 +125,8 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
             tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
             onKeyDown={(e) => onTabKeyDown(e, i)}
-            className={`min-h-11 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === t.id ? "bg-navy text-white" : "text-navy hover:bg-white"
+            className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+              tab === t.id ? "bg-navy text-white shadow-xs" : "text-navy hover:bg-surface-muted"
             }`}
           >
             {t.label}
@@ -131,7 +143,8 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
             yearsOfService: draft.yearsOfService,
             taskIds: draft.taskIds,
           }}
-          onApply={(input, result) =>
+          onApply={(input, result) => {
+            setTranslated(true);
             setDraft((d) => ({
               ...d,
               branch: input.branch,
@@ -143,8 +156,8 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
               summary: result.summary,
               competencies: result.competencies,
               bullets: result.bullets,
-            }))
-          }
+            }));
+          }}
         />
         <ResumeStudio draft={draft} onDraftChange={setDraft} saved={saved} onSaved={setSaved} />
       </div>
