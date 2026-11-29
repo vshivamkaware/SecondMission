@@ -79,6 +79,22 @@ export const ROLE_HOME_FAMILY: Record<RoleFamilyId, CivilianRoleFamilyId> = {
   CIVIL_ELECTRICAL_ENGINEERING: "FACILITIES_EHS",
 };
 
+/**
+ * The civilian family each skill group most naturally belongs to. Used only to classify imported jobs whose
+ * skills do not overlap a family's core list (for example quality or business-continuity roles).
+ */
+export const GROUP_HOME_FAMILY: Record<string, CivilianRoleFamilyId> = {
+  "supply-logistics": "SUPPLY_CHAIN",
+  "operations-maintenance": "MANUFACTURING_OPS",
+  "engineering-technical": "FACILITIES_EHS",
+  "quality-safety": "MANUFACTURING_OPS",
+  "security-risk": "CYBERSECURITY",
+  "information-systems": "SUPPLY_CHAIN",
+  "management-leadership": "PROGRAM_MANAGEMENT",
+  "people-learning": "HR_LEARNING",
+  healthcare: "HEALTHCARE_OPS",
+};
+
 /** Indicative National Skills Qualifications Framework alignment by cadre. */
 export const NSQF_BY_CADRE: Record<CadreLevel, string> = {
   OFFICER: "NSQF Level 7–8 (managerial / strategic)",

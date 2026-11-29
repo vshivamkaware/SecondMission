@@ -133,6 +133,9 @@ const JOBS = [
   ["job-lt-contracts", "Contracts & Vendor Manager", "Larsen & Toubro", "Mumbai", "Infrastructure", "PROGRAM_MANAGEMENT", ["Contract Management", "Stakeholder Management", "Vendor Management", "Budgeting", "Risk Assessment"], "15–22"],
 ] as const;
 
+/** Ids of the curated demo jobs; the offline sync CLI will not overwrite them unless explicitly told to. */
+export const SEED_JOB_IDS: ReadonlySet<string> = new Set(JOBS.map((job) => job[0]));
+
 const COURSES = [
   ["course-dgr-scm", "Logistics, Fleet & Supply Chain Management (DGR Resettlement)", "DGR-empanelled training partner", 12, ["Procurement", "Vendor Management", "Inventory Management", "Fleet Management", "Data Analysis"], "Resettlement courses are typically subsidised for JCO/OR; Officers usually self-fund. Confirm current terms with DGR / Zila Sainik Board.", ["JCO", "OR", "OFFICER"]],
   ["course-pmp", "PMP Certification Prep", "PMI Authorized Training Partner", 6, ["Project Management", "Budgeting", "Risk Assessment", "Vendor Management"], "Officer and senior JCO pathway; 35 contact hours satisfy the PMP prerequisite. Self-funded, partly DGR-assisted.", ["OFFICER", "JCO"]],
@@ -202,8 +205,10 @@ export function seedDatabase(db: DatabaseSync): void {
          source_type, last_verified_at, zero_fee_verified)
        VALUES (?,?,?,?,?,?,?,?,1,?,?,?)
        ON CONFLICT(id) DO UPDATE SET source_type = excluded.source_type,
-         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified`,
+         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified
+         WHERE jobs.source_type = 'curated_demo'`,
     );
+    // The WHERE above means a row later taken over by the offline sync CLI is never reset by the seed.
     for (const [id, title, employer, location, sector, family, skills, salary] of JOBS) {
       job.run(id, title, employer, location, sector, family, j(skills), salary, JOB_PROVENANCE.sourceType, JOB_PROVENANCE.lastVerifiedAt, JOB_PROVENANCE.zeroFeeVerified);
     }

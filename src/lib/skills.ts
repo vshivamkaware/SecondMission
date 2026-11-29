@@ -47,6 +47,10 @@ export function resolveSkillName(raw: string): string | undefined {
   return BY_PHRASE.get(norm(raw))?.name;
 }
 
+export function skillGroupId(skillName: string): string | undefined {
+  return BY_NAME.get(norm(skillName))?.group;
+}
+
 export function skillGroupLabel(skillName: string): string | undefined {
   const skill = BY_NAME.get(norm(skillName));
   return skill ? SKILL_GROUPS.find((g) => g.id === skill.group)?.label : undefined;

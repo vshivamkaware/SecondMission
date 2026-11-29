@@ -93,7 +93,7 @@ Editing a published profile and saving it makes it a draft again and removes you
 Each job card shows:
 
 - Title, employer, city, sector, salary range (₹ lakh per annum) and a *Verified employer* badge.
-- A **provenance line**, for example *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026 (not a live feed)*: where the listing came from, when it was last checked, and whether it is verified to charge you no recruitment or placement fee. Demo listings are never presented as live jobs.
+- A **provenance line**, for example *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026 (not a live feed)*: where the listing came from, when it was last checked, and whether it is verified to charge you no recruitment or placement fee. Demo listings are never presented as live jobs. A listing imported from a feed may also show a *View the original listing* link.
 - **Match %**: the share of the job's required skills you hold, for example "3 of 5 required skills = 60%".
 - **Skills you match** (green with a tick) and **Skill gaps** (amber with an alert icon).
 - **Recommended Reskilling Bridge**: up to two courses that close *this job's* missing skills, showing which gaps each closes (for example "Closes 2 of 2 gaps"), whether it is open to your cadre, its own provenance line, a **Start Pathway** button, and **View in Reskilling**, which jumps to the Reskilling tab and highlights that course.

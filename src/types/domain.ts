@@ -94,6 +94,8 @@ export interface ListingProvenance {
 }
 
 export interface Job extends ListingProvenance {
+  /** Link to the original listing; null for curated demo data. Set only by the offline sync CLI. */
+  sourceUrl: string | null;
   id: string;
   title: string;
   employer: string;

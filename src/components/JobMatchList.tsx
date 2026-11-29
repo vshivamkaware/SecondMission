@@ -103,6 +103,13 @@ function JobCard({ match, applicationId, placed, invited, bridge, startedCourseI
       </div>
 
       <ProvenanceBadge provenance={job} />
+      {job.sourceUrl && /^https?:\/\//.test(job.sourceUrl) ? (
+        <p className="text-xs">
+          <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-navy underline underline-offset-2 hover:text-amber-dark">
+            View the original listing<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

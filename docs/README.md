@@ -13,6 +13,8 @@ SecondMission helps Indian veterans turn **non-sensitive** military experience i
 | See exactly how sensitive information is blocked and how consent works | [OPSEC & Privacy](opsec-and-privacy.md) |
 | Run it, test it, change it, deploy it | [Developer Guide](development.md) |
 | Decode a term (JCO, ECHS, SPARSH, NSQF…) | [Glossary](glossary.md) |
+| Import your own job listings from a JSON feed (optional, offline) | [Job sync](job-sync.md) |
+| See which open-source ideas were used and why no code was copied | [Open-source notes](open-source-notes.md) |
 
 ## The product in 60 seconds
 

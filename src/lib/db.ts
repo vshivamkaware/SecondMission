@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   verified INTEGER NOT NULL DEFAULT 1 CHECK (verified IN (0,1)),
   source_type TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed')),
   last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
-  zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1))
+  zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1)),
+  source_url TEXT
 );
 
 CREATE TABLE IF NOT EXISTS reskilling_courses (
@@ -132,6 +133,8 @@ export function migrateSchema(db: DatabaseSync): void {
       if (!hasColumn(db, table, column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
     }
   }
+  // Optional link to the original listing, set only by the offline job-sync CLI.
+  if (!hasColumn(db, "jobs", "source_url")) db.exec("ALTER TABLE jobs ADD COLUMN source_url TEXT");
 }
 
 /** Creates missing tables, then upgrades older databases in place. */

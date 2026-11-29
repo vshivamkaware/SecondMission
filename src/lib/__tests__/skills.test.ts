@@ -127,7 +127,7 @@ describe("translator and matcher use the vocabulary", () => {
     const job: Job = {
       id: "job-wh", title: "Warehouse Operations Manager", employer: "Acme", location: "Pune", sector: "Logistics",
       familyId: "SUPPLY_CHAIN", requiredSkills: ["Warehouse Operations", "ERP Systems", "Inventory Management"],
-      salaryRangeLpa: "10-14", verified: true, sourceType: "curated_demo", lastVerifiedAt: "2026-11-20", zeroFeeVerified: true,
+      salaryRangeLpa: "10-14", verified: true, sourceType: "curated_demo", lastVerifiedAt: "2026-11-20", zeroFeeVerified: true, sourceUrl: null,
     };
     const without = scoreJob(job, heldSkills({ ...base, roleFamily: "LOGISTICS_CONVOY", taskIds: [] }));
     const withEvidence = scoreJob(job, heldSkills({ ...base, roleFamily: "LOGISTICS_CONVOY", taskIds: ["t-warehouse"], evidenceText: "Managed ERP stock records" }));

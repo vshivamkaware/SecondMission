@@ -14,7 +14,27 @@ describe("offline and purity guarantees", () => {
     expect(source).not.toMatch(NETWORK_USE);
   });
 
-  it.each(["src/lib/seed.ts", "src/lib/db.ts", "src/lib/repo.ts", "src/lib/translator.ts", "src/lib/matcher.ts"])(
+  it("never wires the job-sync CLI into build, test, dev, start, lint or any page, route or component", () => {
+    const scripts = (JSON.parse(read("package.json")) as { scripts: Record<string, string> }).scripts;
+    for (const name of ["dev", "build", "start", "test", "lint"]) {
+      expect(scripts[name], name).not.toMatch(/sync-jobs|jobs:sync|job-sync/);
+    }
+    expect(scripts["jobs:sync"]).toContain("scripts/sync-jobs.ts");
+
+    const offenders: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of fs.readdirSync(path.join(process.cwd(), dir), { withFileTypes: true })) {
+        const rel = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) walk(rel);
+        else if (/\.(ts|tsx)$/.test(entry.name) && /job-sync/.test(read(rel))) offenders.push(rel);
+      }
+    };
+    walk("src/app");
+    walk("src/components");
+    expect(offenders).toEqual([]);
+  });
+
+  it.each(["src/lib/seed.ts","src/lib/db.ts", "src/lib/repo.ts", "src/lib/translator.ts", "src/lib/matcher.ts"])(
     "has no network calls in %s",
     (file) => {
       expect(read(file)).not.toMatch(NETWORK_USE);

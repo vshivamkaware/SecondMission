@@ -31,6 +31,8 @@ All translation, redaction, matching and phrasing is **deterministic and works w
 | [User Guide](docs/user-guide.md) | Using every screen, step by step |
 | [API Reference](docs/api-reference.md) | Every endpoint with curl examples, errors and valid ids |
 | [OpenAPI spec](docs/openapi.json) | OpenAPI 3.1 contract; interactive Swagger UI at `/api-docs` when the app is running |
+| [Job sync (optional)](docs/job-sync.md) | Offline CLI that validates a JSON feed and upserts jobs; never scrapes, never runs automatically |
+| [Open-source notes](docs/open-source-notes.md) | License review of referenced projects and what was (not) adopted |
 | [Architecture](docs/architecture.md) | Design, scoring formulas, database tables |
 | [OPSEC & Privacy](docs/opsec-and-privacy.md) | What is blocked, how consent works, current limits |
 | [Developer Guide](docs/development.md) | Setup, config, testing, extending, deploying, troubleshooting |
@@ -54,6 +56,18 @@ Open http://localhost:3000. The SQLite database (`data/secondmission.db`) is cre
 | `OPENAI_API_KEY` or `GEMINI_API_KEY` | Polishes resume-bullet phrasing. Input is OPSEC-redacted first; the output is re-scanned and discarded if unsafe. Any failure falls back to the deterministic bullets. |
 | `OPENAI_MODEL`, `GEMINI_MODEL` | Override the default model names. |
 | `SECONDMISSION_DB` | Alternative SQLite path (`:memory:` is used by the tests). |
+
+## Optional: sync jobs from a feed (offline workflow)
+
+The demo jobs, courses and mentors come from `src/lib/seed.ts`: curated, loaded offline with **zero network calls**, and always labelled as demo data. To add your own listings there is an optional, manual CLI. It reads a normalised JSON feed that **you supply**, validates it, and upserts it into SQLite. It never scrapes, and it does not run during `npm run dev`, `build`, `test` or any request.
+
+```bash
+npm run jobs:sync -- --input examples/jobs-feed.sample.json --dry-run   # validate only; opens no database
+npm run jobs:sync -- --input my-feed.json                                # import from a local file (no network)
+npm run jobs:sync -- --url https://example.org/feed.json                 # explicit https JSON feed (the only networked option)
+```
+
+Every job records `sourceType`, `sourceUrl`, `lastVerifiedAt` and `zeroFeeVerified` (the last defaults to **false**). Seeded demo jobs are never overwritten unless `--overwrite-demo` is passed. See [Job sync](docs/job-sync.md).
 
 ## Architecture
 
@@ -134,7 +148,7 @@ All GET handlers are `force-dynamic` so demo mutations show immediately. Databas
 ## Testing and verification
 
 ```bash
-npm test            # 114 tests: OPSEC, translator, matcher, bridge, provenance, ATS text, database migration, API integration, OpenAPI contract
+npm test            # 218 tests: OPSEC + PII, translator, skills vocabulary, matcher, bridge, provenance, ATS text, job feed + sync, database migration, API integration, OpenAPI contract, offline guards
 npx tsc --noEmit    # type check
 npm run lint
 npm run build
@@ -147,5 +161,6 @@ API integration tests run the real route handlers against an in-memory database 
 - Employers, jobs, mentors and courses are **illustrative demo data**; company names do not imply any hiring relationship, and mentors are composite profiles.
 - DGR/resettlement eligibility notes are indicative. Veterans should confirm current terms with DGR or their Zila Sainik Board.
 - SaaS prices (₹1,20,000 per employer per year; ₹4,000 per sponsored pathway) are assumptions for the sustainability model.
+- **Offline by default.** Seed data (`src/lib/seed.ts`) is curated and loads with no network calls. External listings can only enter through the optional, manual `npm run jobs:sync` CLI, which never scrapes.
 - **Demo mode vs production.** Every job and course is curated demo data (`curated_demo`) or a DGR-modelled reference (`dgr_reference`); there is no live feed (`partner_feed` is reserved for a future integration). "Zero-Fee Verified" is a seeded demo attribute meaning no recruitment or placement fee is charged to the veteran; a real deployment must verify it per employer and keep `lastVerifiedAt` current. Real use also needs authentication, per-user data ownership, employer verification, backups and HTTPS.
 - Seed data includes one sample veteran (`vet-demo`, a draft) and three published peer profiles so the employer portal is populated from the start.

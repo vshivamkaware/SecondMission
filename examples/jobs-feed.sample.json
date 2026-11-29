@@ -1,0 +1,39 @@
+{
+  "jobs": [
+    {
+      "title": "Cold-Chain Warehouse Supervisor",
+      "employer": "Example Cold Storage Pvt Ltd",
+      "location": "Nashik",
+      "sector": "Logistics",
+      "requiredSkills": ["warehouse", "Inventory Management", "erp", "Safety Compliance"],
+      "salaryRangeLpa": "6–9",
+      "sourceUrl": "https://example.com/careers/cold-chain-warehouse-supervisor",
+      "lastVerifiedAt": "2026-11-25",
+      "zeroFeeVerified": true,
+      "employerVerified": false,
+      "sourceType": "curated_demo"
+    },
+    {
+      "id": "job-example-fleet-planner",
+      "title": "Fleet Route Planner",
+      "employer": "Example Freight Services",
+      "location": "Indore",
+      "sector": "Transport",
+      "familyId": "SUPPLY_CHAIN",
+      "requiredSkills": ["Route Optimisation", "fleet", "Data Analysis"],
+      "sourceUrl": "https://example.com/careers/fleet-route-planner?ref=veterans#apply",
+      "zeroFeeVerified": false,
+      "sourceType": "curated_demo"
+    },
+    {
+      "title": "Quality & Compliance Auditor",
+      "employer": "Example Foods Ltd",
+      "location": "Pune",
+      "sector": "FMCG Manufacturing",
+      "requiredSkills": ["iso 9001", "Root Cause Analysis", "internal audit"],
+      "lastVerifiedAt": "2026-11-20",
+      "zeroFeeVerified": true,
+      "sourceType": "curated_demo"
+    }
+  ]
+}

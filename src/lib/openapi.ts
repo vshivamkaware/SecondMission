@@ -473,11 +473,16 @@ export const openApiSpec = {
       },
       Job: {
         type: "object",
-        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "sourceType", "lastVerifiedAt", "zeroFeeVerified"],
+        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "sourceType", "lastVerifiedAt", "zeroFeeVerified", "sourceUrl"],
         properties: {
           sourceType: ref("SourceType"),
           lastVerifiedAt: { type: "string", format: "date", example: "2026-11-20" },
           zeroFeeVerified: { type: "boolean", description: "Verified to charge the veteran no recruitment or placement fee." },
+          sourceUrl: {
+            type: ["string", "null"],
+            format: "uri",
+            description: "Link to the original listing (http/https). Null for curated demo data; set only by the offline job-sync CLI.",
+          },
           id: { type: "string", example: "job-flipkart-scm" },
           title: { type: "string" },
           employer: { type: "string" },

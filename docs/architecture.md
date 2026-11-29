@@ -55,6 +55,8 @@ src/
     matcher.ts      Job scoring, gaps, course and mentor ranking (pure)
     taxonomy.ts     Role families, tasks, civilian families, NSQF table
     skills.ts       Loads the skill vocabulary; resolves aliases; finds skills in free text
+    job-feed.ts     Validates and normalises an operator-supplied job feed (pure, offline)
+    job-sync.ts     Offline CLI engine: args, explicit-https fetch, guarded upsert (never imported by the app)
     db.ts           SQLite connection (globalThis singleton), schema, run/get/all/count
     seed.ts         Idempotent demo data
     repo.ts         All data access used by pages and routes
@@ -69,6 +71,8 @@ src/
   data/skills.json  Local civilian skill vocabulary (42 skills, 9 groups, aliases)
   types/            Shared TypeScript types (domain.ts, api.ts)
 scripts/seed.ts     Prints table counts after seeding (npm run db:seed)
+scripts/sync-jobs.ts Optional job-feed sync entry point (npm run jobs:sync)
+examples/            Sample job feed for the sync CLI
 ```
 
 ## How scores are calculated
@@ -142,7 +146,7 @@ SQLite file `data/secondmission.db` (WAL mode, foreign keys ON). JSON arrays are
 | Table | Purpose | Key columns |
 | --- | --- | --- |
 | `veteran_profiles` | One row per veteran profile | `id`, `display_name`, `branch`, `cadre`, `role_family`, `years_of_service`, `task_ids`, `civilian_title`, `summary`, `competencies`, `bullets`, `status` (`DRAFT`/`PUBLISHED`), `consent_given`, `share_family_progress`, `updated_at` |
-| `jobs` | Verified employer roles | `id`, `title`, `employer`, `location`, `sector`, `family_id`, `required_skills`, `salary_range_lpa`, `verified`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified` |
+| `jobs` | Verified employer roles | `id`, `title`, `employer`, `location`, `sector`, `family_id`, `required_skills`, `salary_range_lpa`, `verified`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified`, and optional `source_url` |
 | `reskilling_courses` | Pathways | `id`, `title`, `provider`, `duration_weeks`, `teaches_skills`, `eligibility_note`, `cadres`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified` |
 | `mentors` | Veteran mentors | `id`, `name`, `from_branch`, `from_role`, `to_role`, `employer`, `skills`, `bio` |
 | `mentorship_requests` | Intro requests | `mentor_id`, `veteran_id`, `message`, `status`; **unique** per mentor + veteran |

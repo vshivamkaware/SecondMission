@@ -122,6 +122,7 @@ interface JobRow {
   source_type: Job["sourceType"];
   last_verified_at: string;
   zero_fee_verified: number;
+  source_url: string | null;
 }
 
 export function listJobs(): Job[] {
@@ -138,6 +139,7 @@ export function listJobs(): Job[] {
     sourceType: r.source_type,
     lastVerifiedAt: r.last_verified_at,
     zeroFeeVerified: r.zero_fee_verified === 1,
+    sourceUrl: r.source_url ?? null,
   }));
 }
 

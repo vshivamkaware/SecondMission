@@ -27,6 +27,7 @@ Open http://localhost:3000. On the first request the app creates `data/secondmis
 | `npm run lint` | ESLint |
 | `npm run db:seed` | Open/seed the database and print the row count of each table |
 | `npm run openapi:export` | Regenerate `docs/openapi.json` from `src/lib/openapi.ts` |
+| `npm run jobs:sync -- <options>` | Optional offline job-feed sync ([guide](job-sync.md)); never run automatically |
 | `npx tsc --noEmit` | Type-check only |
 
 Use another port with `npx next dev -p 3100` or `npx next start -p 3100`.

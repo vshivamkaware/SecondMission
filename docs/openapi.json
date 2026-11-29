@@ -1353,7 +1353,8 @@
           "verified",
           "sourceType",
           "lastVerifiedAt",
-          "zeroFeeVerified"
+          "zeroFeeVerified",
+          "sourceUrl"
         ],
         "properties": {
           "sourceType": {
@@ -1367,6 +1368,14 @@
           "zeroFeeVerified": {
             "type": "boolean",
             "description": "Verified to charge the veteran no recruitment or placement fee."
+          },
+          "sourceUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri",
+            "description": "Link to the original listing (http/https). Null for curated demo data; set only by the offline job-sync CLI."
           },
           "id": {
             "type": "string",

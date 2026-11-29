@@ -236,7 +236,7 @@ curl -s -X PUT http://localhost:3000/api/profile \
 | `startedCourseIds` | Pathways already started |
 | `requestedMentorIds` | Mentors already requested |
 
-Every `job` and `course` carries **provenance** fields: `sourceType` (`curated_demo`, `dgr_reference` or `partner_feed`), `lastVerifiedAt` (`YYYY-MM-DD`) and `zeroFeeVerified` (no recruitment or placement fee charged to the veteran). Seeded data is `curated_demo` or `dgr_reference`; neither is a live feed.
+Every `job` and `course` carries **provenance** fields: `sourceType` (`curated_demo`, `dgr_reference` or `partner_feed`), `lastVerifiedAt` (`YYYY-MM-DD`) and `zeroFeeVerified` (no recruitment or placement fee charged to the veteran). Jobs also carry `sourceUrl` (link to the original listing, or `null` for demo data). Seeded data is `curated_demo` or `dgr_reference`; neither is a live feed. Jobs imported with the optional [job-sync CLI](job-sync.md) can be `partner_feed`.
 
 ```bash
 curl -s http://localhost:3000/api/matches -H "x-demo-role: veteran"
