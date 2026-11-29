@@ -367,6 +367,32 @@ export function logImpact(type: ImpactEventType, veteranId: string, refId: strin
   );
 }
 
+/**
+ * Counts sensitive terms the shield caught, anonymously. Only the category is kept (never the text, never the veteran):
+ * each event is filed under a fixed "anonymous" id with a random reference, so one catch is one row.
+ */
+export function logOpsecCatches(categories: readonly string[]): number {
+  let logged = 0;
+  for (const category of categories) {
+    if (!/^[A-Z_]{3,24}$/.test(category)) continue; // defensive: only a category name may ever be stored
+    run(
+      "INSERT INTO impact_events (type, veteran_id, ref_id, created_at) VALUES ('OPSEC_REDACTED', 'anonymous', ?, ?)",
+      `${category}:${crypto.randomUUID()}`,
+      new Date().toISOString(),
+    );
+    logged += 1;
+  }
+  return logged;
+}
+
+/** Caught terms per category, for the impact page. */
+export function opsecRedactionsByCategory(): Record<string, number> {
+  const rows = all<{ category: string; n: number | bigint }>(
+    "SELECT substr(ref_id, 1, instr(ref_id, ':') - 1) AS category, COUNT(*) AS n FROM impact_events WHERE type = 'OPSEC_REDACTED' GROUP BY category ORDER BY category",
+  );
+  return Object.fromEntries(rows.map((r) => [r.category, Number(r.n)]));
+}
+
 export function listImpactRefs(type: ImpactEventType, veteranId: string): string[] {
   return all<{ ref_id: string }>(
     "SELECT ref_id FROM impact_events WHERE type = ? AND veteran_id = ?",
@@ -388,6 +414,7 @@ export function impactMetrics(): ImpactMetrics {
     interviewsScheduled: n("INTERVIEW_SCHEDULED"),
     placementsReported: n("PLACEMENT_REPORTED"),
     mentorRequests: n("MENTOR_REQUESTED"),
+    opsecRedactions: n("OPSEC_REDACTED"),
   };
 }
 

@@ -126,6 +126,7 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
   const ecosystem: { label: string; value: number; icon: LucideIcon }[] = [
     { label: "Mentor intros requested", value: metrics.mentorRequests, icon: Handshake },
     { label: "Veteran-approved profiles", value: impact.publishedProfiles, icon: BadgeCheck },
+    { label: "Sensitive terms blocked", value: metrics.opsecRedactions, icon: ShieldCheck },
     { label: "Verified employers", value: impact.verifiedEmployers, icon: Building2 },
   ];
 
@@ -246,7 +247,7 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
               </li>
             ))}
           </ul>
-          <ul aria-label="Ecosystem" className="grid gap-3 sm:grid-cols-3">
+          <ul aria-label="Ecosystem" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {ecosystem.map(({ label, value, icon: Icon }) => (
               <li key={label} className="card-inset flex items-center gap-3">
                 <Icon aria-hidden className="size-5 shrink-0 text-ok" />

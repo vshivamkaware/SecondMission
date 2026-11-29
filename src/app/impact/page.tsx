@@ -35,6 +35,7 @@ export default async function ImpactPage() {
 
   const ecosystem: { label: string; value: number; icon: LucideIcon }[] = [
     { label: "Mentor intros requested", value: metrics.mentorRequests, icon: Handshake },
+    { label: "Sensitive terms blocked (anonymous)", value: metrics.opsecRedactions, icon: ShieldCheck },
     { label: "Veteran-approved profiles", value: publishedProfiles, icon: BadgeCheck },
     { label: "Verified employers", value: verifiedEmployers, icon: Building2 },
   ];

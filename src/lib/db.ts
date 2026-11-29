@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS family_tasks (
 
 CREATE TABLE IF NOT EXISTS impact_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  type TEXT NOT NULL CHECK (type IN ('EMPLOYER_CONNECTION','PATHWAY_STARTED','INTERVIEW_SCHEDULED','PLACEMENT_REPORTED','MENTOR_REQUESTED')),
+  type TEXT NOT NULL CHECK (type IN ('EMPLOYER_CONNECTION','PATHWAY_STARTED','INTERVIEW_SCHEDULED','PLACEMENT_REPORTED','MENTOR_REQUESTED','OPSEC_REDACTED')),
   veteran_id TEXT NOT NULL,
   ref_id TEXT NOT NULL,
   created_at TEXT NOT NULL,
@@ -155,7 +155,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -208,6 +208,26 @@ export function migrateSchema(db: DatabaseSync): void {
   }
   // Optional link to the original listing, set only by the offline job-sync CLI.
   if (!hasColumn(db, "jobs", "source_url")) db.exec("ALTER TABLE jobs ADD COLUMN source_url TEXT");
+
+  // A new event type for the anonymous OPSEC counter. The CHECK is widened by rebuilding this one table (nothing references it).
+  const impactSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'impact_events'").get() as { sql: string } | undefined)?.sql ?? "";
+  if (impactSql && !impactSql.includes("OPSEC_REDACTED")) {
+    const widened = impactSql.replace("'MENTOR_REQUESTED')", "'MENTOR_REQUESTED','OPSEC_REDACTED')");
+    if (widened !== impactSql) {
+      db.exec("BEGIN");
+      try {
+        db.exec(widened.replace("CREATE TABLE impact_events", "CREATE TABLE impact_events_new").replace('CREATE TABLE "impact_events"', "CREATE TABLE impact_events_new"));
+        db.exec("INSERT INTO impact_events_new SELECT * FROM impact_events");
+        db.exec("DROP TABLE impact_events");
+        db.exec("ALTER TABLE impact_events_new RENAME TO impact_events");
+        db.exec("CREATE INDEX IF NOT EXISTS idx_impact_type ON impact_events(type)");
+        db.exec("COMMIT");
+      } catch (error) {
+        db.exec("ROLLBACK");
+        throw error;
+      }
+    }
+  }
 
   // Agniveer is a new cadre. SQLite cannot widen a CHECK, so an older table is rebuilt once (foreign keys off while swapping).
   const profilesSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'veteran_profiles'").get() as { sql: string } | undefined)?.sql ?? "";

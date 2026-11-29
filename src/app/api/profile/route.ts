@@ -1,6 +1,6 @@
 import { authorize, authorizeVeteran, fail, ok, readJson } from "@/lib/http";
 import { scanFields } from "@/lib/opsec";
-import { getProfile, listPublishedProfiles, saveProfileDraft, setPublication } from "@/lib/repo";
+import { getProfile, listPublishedProfiles, logOpsecCatches, saveProfileDraft, setPublication } from "@/lib/repo";
 import { asObject, parseProfileDraft } from "@/lib/validate";
 import type { VeteranProfile } from "@/types/domain";
 
@@ -43,6 +43,7 @@ export async function POST(request: Request): Promise<Response> {
 
   const scan = scanFields(profileFields(parsed.value));
   if (!scan.safe) {
+    logOpsecCatches(Object.values(scan.flagged).flatMap((list) => list.map((f) => f.category)));
     return fail(422, "Profile contains sensitive content. Redact flagged terms before saving.", { flagged: scan.flagged });
   }
   return ok({ profile: saveProfileDraft(actor.veteranId, parsed.value) });

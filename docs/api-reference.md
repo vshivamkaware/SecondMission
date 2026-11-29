@@ -456,10 +456,13 @@ Mark one alert read with `{ "id": 3 }` or every alert with `{ "all": true }`. Re
 
 **Role:** any. Live outcome metrics, the SaaS model, and catalog freshness/provenance breakdown.
 
+`metrics.opsecRedactions` is an **anonymous** count of sensitive terms the OPSEC shield caught in `POST /api/translate` and rejected `POST /api/profile` saves, with `opsecByCategory` splitting it by category. Only the category is stored: never the text, never which veteran. Each caught term is one row of type `OPSEC_REDACTED` in `impact_events`, filed under a fixed `anonymous` id.
+
 ```json
 {
   "metrics": { "employerConnections": 24, "pathwaysStarted": 17, "interviewsScheduled": 9,
-               "placementsReported": 4, "mentorRequests": 11 },
+               "placementsReported": 4, "mentorRequests": 11, "opsecRedactions": 6 },
+  "opsecByCategory": { "LOCATION": 2, "SERVICE_NUMBER": 1, "UNIT_FORMATION": 3 },
   "context": { "verifiedEmployers": 13, "publishedProfiles": 3 },
   "saas": {
     "assumptionsNote": "Illustrative assumptions: …",

@@ -180,7 +180,9 @@ export type ImpactEventType =
   | "PATHWAY_STARTED"
   | "INTERVIEW_SCHEDULED"
   | "PLACEMENT_REPORTED"
-  | "MENTOR_REQUESTED";
+  | "MENTOR_REQUESTED"
+  /** An anonymous tally of a sensitive term the OPSEC shield caught. The raw text is never stored. */
+  | "OPSEC_REDACTED";
 
 export interface ImpactMetrics {
   employerConnections: number;
@@ -188,6 +190,8 @@ export interface ImpactMetrics {
   interviewsScheduled: number;
   placementsReported: number;
   mentorRequests: number;
+  /** Sensitive terms caught and blocked so far (anonymous count, no text, no veteran). */
+  opsecRedactions: number;
 }
 
 export interface CatalogSourceBreakdown {

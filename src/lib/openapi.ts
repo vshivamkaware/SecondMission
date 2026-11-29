@@ -1000,10 +1000,12 @@ export const openApiSpec = {
         type: "object",
         required: ["metrics", "context", "saas", "catalog"],
         properties: {
+          opsecByCategory: { type: "object", additionalProperties: { type: "integer" }, description: "Caught sensitive terms per OPSEC category (SERVICE_NUMBER, UNIT_FORMATION, OPERATIONAL_TERM, LOCATION, PERSONAL_DATA)." },
           metrics: {
             type: "object",
-            required: ["employerConnections", "pathwaysStarted", "interviewsScheduled", "placementsReported", "mentorRequests"],
+            required: ["employerConnections", "pathwaysStarted", "interviewsScheduled", "placementsReported", "mentorRequests", "opsecRedactions"],
             properties: {
+              opsecRedactions: { type: "integer", description: "Sensitive terms the OPSEC shield caught in the translator and profile saves. Anonymous: only a count per category is kept, never the text or the veteran." },
               employerConnections: { type: "integer" },
               pathwaysStarted: { type: "integer" },
               interviewsScheduled: { type: "integer" },

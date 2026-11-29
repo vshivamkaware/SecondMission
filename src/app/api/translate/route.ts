@@ -1,6 +1,7 @@
 import { enhanceBullets } from "@/lib/enhance";
 import { authorizeVeteran, fail, ok, readJson } from "@/lib/http";
 import { scanForSensitiveContent } from "@/lib/opsec";
+import { logOpsecCatches } from "@/lib/repo";
 import { translateExperience } from "@/lib/translator";
 import { parseTranslatorInput } from "@/lib/validate";
 
@@ -15,6 +16,8 @@ export async function POST(request: Request): Promise<Response> {
   if (!parsed.ok) return fail(400, parsed.error);
 
   const scan = scanForSensitiveContent(parsed.value.accomplishments);
+  // Anonymous tally for the impact page: categories only, never the caught text.
+  if (!scan.safe) logOpsecCatches(scan.findings.map((f) => f.category));
   const translation = translateExperience(parsed.value);
   const enhanced = await enhanceBullets(translation.bullets);
 

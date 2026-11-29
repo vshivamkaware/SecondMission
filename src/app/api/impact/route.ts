@@ -1,5 +1,5 @@
 import { authorize, ok } from "@/lib/http";
-import { catalogFreshness, impactContext, impactMetrics } from "@/lib/repo";
+import { catalogFreshness, impactContext, impactMetrics, opsecRedactionsByCategory } from "@/lib/repo";
 import { buildSaasModel } from "@/lib/saas";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ export async function GET(request: Request): Promise<Response> {
     metrics,
     context,
     saas: buildSaasModel(metrics, context.verifiedEmployers),
+    opsecByCategory: opsecRedactionsByCategory(),
     catalog: catalogFreshness(),
   });
 }

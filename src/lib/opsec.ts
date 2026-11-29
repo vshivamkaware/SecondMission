@@ -148,6 +148,26 @@ export function scanForSensitiveContent(text: string): OpsecScanResult {
   return { safe: findings.length === 0, findings, redactedText };
 }
 
+export const OPSEC_CATEGORY_LABEL: Record<OpsecFinding["category"], string> = {
+  SERVICE_NUMBER: "Service number",
+  UNIT_FORMATION: "Unit / formation",
+  OPERATIONAL_TERM: "Operational term",
+  LOCATION: "Location",
+  PERSONAL_DATA: "Personal data",
+};
+
+export interface RedactionDiffRow {
+  category: OpsecFinding["category"];
+  label: string;
+  before: string;
+  after: string;
+}
+
+/** The before and after of every redaction, in text order: what was flagged and what replaces it. */
+export function redactionDiff(findings: readonly OpsecFinding[]): RedactionDiffRow[] {
+  return findings.map((f) => ({ category: f.category, label: OPSEC_CATEGORY_LABEL[f.category], before: f.match, after: REDACTION_TOKEN }));
+}
+
 export function redactSensitiveContent(text: string): string {
   return scanForSensitiveContent(text).redactedText;
 }

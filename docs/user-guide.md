@@ -139,6 +139,10 @@ When a verified employer invites you to interview, you are told straight away: t
 
 An employer can add how the interview will be held (**Video call**, **On-site** or **Phone call**) and a short **proposed window** such as *Next Tue–Thu, 11:00–13:00 IST*. You see it on the invite in **Verified Jobs**, in the **Notification**, and the employer sees it on the **Invites** page. The window is checked for sensitive details like any other free text.
 
+### The redaction preview
+
+If you type something sensitive, the red OPSEC banner lists each flagged phrase under its category and shows what it becomes (`[REDACTED]`) before you press **Redact Flagged Terms**. The **Impact** page and the front page show how many sensitive terms have been blocked in total; it is an anonymous count and no text is kept.
+
 ### Mentor sessions
 
 When you request a mentor, choose what you want help with: a **Career chat**, a **Mock interview**, a **Resume review** or an **Onboarding buddy** for your first weeks in a job. Your message is still checked for sensitive details. The mentor card then shows a **Requested: …** badge with the type you chose.

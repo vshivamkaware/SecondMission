@@ -72,6 +72,12 @@ Each flagged span is replaced by `[REDACTED]`. Overlapping matches (for example 
 
 Keyboard-accessible controls with visible focus, labelled fields, proper heading order, high-contrast colours and a skip link make the tool usable by veterans with disabilities and on any device.
 
+## Redaction preview and the anonymous counter
+
+When the shield flags text, the banner shows a **before → after preview**: each flagged span with its category (service number, unit / formation, operational term, location, personal data) and the `[REDACTED]` text that replaces it. **Redact Flagged Terms** applies exactly that.
+
+Every term the server catches in the translator or in a profile save also adds to an **anonymous counter** shown on the Impact page and in `GET /api/impact` (`opsecRedactions`). Only the category name is stored, filed under a fixed `anonymous` id with a random reference: the caught text and the veteran are never recorded, so the counter shows that the shield works without keeping anything sensitive.
+
 ## What this demo does not do
 
 Be clear about the limits before using it beyond a demo:
