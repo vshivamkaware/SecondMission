@@ -71,6 +71,7 @@ The badge shows `DRAFT`, `DRAFT (unsaved changes)` or `PUBLISHED`.
 | Consent checkbox | *"I confirm this profile contains no classified, unit, or deployment details and approve it for publishing."* It unlocks only when the shield is clear and the title, summary and at least one bullet are filled in. |
 | **Publish profile** | Saves and publishes. Verified employers can now see it. Requires the consent box. |
 | **Unpublish** | Returns the profile to `DRAFT` and hides it from employers. |
+| **Copy Plain-Text ATS Resume** | Copies a clean, ASCII-only, single-column version (standard headings, `-` bullets) to your clipboard for online application forms. The button shows *Copied* for a moment. It is disabled while the OPSEC Shield flags anything or the title, summary or bullets are missing. |
 | **Print / Export PDF** | Opens the browser print dialog. A print stylesheet hides everything except the resume preview, giving a clean one-page civilian resume. Choose *Save as PDF* as the destination. |
 
 Editing a published profile and saving it makes it a draft again and removes your consent, so you must tick the box again to re-publish.
@@ -80,9 +81,10 @@ Editing a published profile and saving it makes it a draft again and removes you
 Each job card shows:
 
 - Title, employer, city, sector, salary range (₹ lakh per annum) and a *Verified employer* badge.
+- A **provenance line**, for example *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026 (not a live feed)*: where the listing came from, when it was last checked, and whether it is verified to charge you no recruitment or placement fee. Demo listings are never presented as live jobs.
 - **Match %**: the share of the job's required skills you hold, for example "3 of 5 required skills = 60%".
 - **Skills you match** (green with a tick) and **Skill gaps** (amber with an alert icon).
-- **Close these gaps**: up to two courses that teach the missing skills, each with a **Start Pathway** button.
+- **Recommended Reskilling Bridge**: up to two courses that close *this job's* missing skills, showing which gaps each closes (for example "Closes 2 of 2 gaps"), whether it is open to your cadre, its own provenance line, a **Start Pathway** button, and **View in Reskilling**, which jumps to the Reskilling tab and highlights that course.
 - **Express Interest / Apply**: sends your interest to the employer. After applying, **I got this job** lets you voluntarily report a placement.
 - A note **Interview invite received** appears if an employer invited you.
 

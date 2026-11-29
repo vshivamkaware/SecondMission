@@ -15,8 +15,9 @@ SecondMission translates **non-sensitive** experience into civilian competencies
 | --- | --- |
 | **OPSEC Shield**: live scan + 1-click redaction in the browser, re-enforced on the server before any write | `src/lib/opsec.ts`, `OpsecBanner` |
 | **Guided Skill Translator**: branch × cadre × role family × tasks → top-3 civilian role families with fit %, competencies (NSQF-aligned), plain-language bullets | `src/lib/translator.ts` |
-| **Resume Studio**: editable draft, `DRAFT` until the veteran ticks the consent gate, print-ready one-page PDF | `ResumeStudio` + `@media print` |
-| **Matcher**: transparent job score (share of required skills held), skill gaps → gap-closing courses, mentor ranking | `src/lib/matcher.ts` |
+| **Resume Studio**: editable draft, `DRAFT` until the veteran ticks the consent gate, print-ready one-page PDF, and a **Copy Plain-Text ATS Resume** button (ASCII-only, standard headings) | `ResumeStudio`, `src/lib/resume-text.ts` |
+| **Matcher**: transparent job score (share of required skills held), matched vs missing skills, a per-job **Recommended Reskilling Bridge** (courses that close that job's own gaps, with Start Pathway and a jump to the Reskilling tab), mentor ranking | `src/lib/matcher.ts` |
+| **Trust & provenance**: every job and course shows its source, last-verified date and zero-fee status, e.g. *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026*, so demo data is never mistaken for a live feed | `src/lib/provenance.ts`, `ProvenanceBadge` |
 | **Family Transition Hub**: ECHS, SPARSH, Zila Sainik Board, housing, schooling, finance; veteran-owned sharing lock enforced by the API | `FamilyHub`, `/api/family` |
 | **Verified Employer Portal**: consented profiles only, filter by competency, interview invites | `/employer` |
 | **Impact & SaaS Metrics**: live DB outcomes + B2B sustainability model + responsible-design audit | `/impact` |
@@ -57,38 +58,46 @@ Open http://localhost:3000. The SQLite database (`data/secondmission.db`) is cre
 ## Architecture
 
 ```
- Browser (React client components)
- ┌──────────────────────────────────────────────────────────────────────┐
- │ NavBar role switcher · SkillTranslator · ResumeStudio · Jobs/Courses │
- │ /Mentors · FamilyHub · EmployerPortal                                │
- │ live OPSEC scan  ← src/lib/opsec.ts (pure, shared with the server)   │
- └───────────────┬──────────────────────────────────────────────────────┘
-                 │ fetch + x-demo-role header
-                 ▼
- Next.js App Router (server)
- ┌──────────────────────────────────────────────────────────────────────┐
- │ Server pages  /  /employer  /impact ───────────────┐                 │
- │ Route handlers /api/*                              │                 │
- │   validate.ts → opsec.ts (enforce) → repo.ts ──────┤                 │
- │   translator.ts · matcher.ts (pure, deterministic) │                 │
- │   enhance.ts (optional LLM, OPSEC-gated both ways) │                 │
- └────────────────────────────────────────────────────┼─────────────────┘
-                                                      ▼
-                         SQLite via node:sqlite (WAL) · data/secondmission.db
-                         schema in db.ts · idempotent seed in seed.ts
+ BROWSER (React client components)
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │ NavBar role switcher: /  ·  /employer  ·  /family  ·  /impact          │
+ │ SkillTranslator · ResumeStudio · Jobs/Reskilling/Mentors · FamilyHub   │
+ │ OPSEC Shield (live)  <-- src/lib/opsec.ts, same pure code as server    │
+ └──────────────────────────────┬─────────────────────────────────────────┘
+                                │ fetch + x-demo-role header
+                                v
+ NEXT.JS SERVER
+ ┌────────────────────────────────────────────────────────────────────────┐
+ │ Server pages:  /  /employer  /impact  ── read via repo.ts ──────┐      │
+ │ Client page:   /family  ── GET/PATCH /api/family (privacy-gated) │      │
+ │                                                                  │      │
+ │ /api/* route handlers                                            │      │
+ │   validate.ts -> opsec.ts (ENFORCE, 422 before any write)        │      │
+ │   translator.ts, matcher.ts : pure, deterministic, offline       │      │
+ │   enhanceBullets() : OPTIONAL OpenAI/Gemini polish, only if a    │      │
+ │     key is set; input redacted, output re-scanned, else fallback │      │
+ │   repo.ts ───────────────────────────────────────────────────────┤      │
+ └──────────────────────────────────────────────────────────────────┼──────┘
+                                                                    v
+                    SQLite via node:sqlite (WAL) · data/secondmission.db
+                    schema + additive migrations in db.ts · idempotent seed.ts
 ```
 
-Source map: `src/lib` (domain logic and data access), `src/app/api` (REST), `src/components` (UI), `src/types` (shared types), `scripts/seed.ts` (`npm run db:seed` prints table counts).
+Data flow in one line: **dropdowns and tasks -> OPSEC Shield -> deterministic translator -> editable draft -> consent gate -> published profile -> employer portal / impact metrics**, with every write re-checked on the server.
+
+Source map: `src/lib` (domain logic and data access), `src/app/api` (REST), `src/components` (UI), `src/types` (shared types), `scripts` (`npm run db:seed`, `npm run openapi:export`).
 
 ## OPSEC safeguards
 
 1. **Nothing sensitive is requested.** The translator uses dropdowns and task checkboxes, never unit, posting, mission or ID fields.
-2. **Live Shield.** Free text is scanned as you type. Service numbers (`IC-12345`, `1234567A`), formations (`Battalion`, `Regiment`, `Squadron`, `Brigade`, `INS …`, `Command HQ`), operational terms (`classified`, `secret`, `deployment`, `Operation …`, `patrol coordinates`, `LOC`/`LAC`) and sensitive locations are flagged, with a *Redact Flagged Terms* button.
+2. **Live Shield.** Free text is scanned as you type, with a *Redact Flagged Terms* button. It flags service numbers (`IC-12345`, `1234567A`); formations and shorthands (`Battalion`, `Regiment`, `5 Para`, `3 GR`, `Sikh Regt`, `Gorkha Rifles`, `Regt`, `Bn`, `Armd`, `Arty`, `AFB`, `INS …`, `Command HQ`); operations and lines (`Operation Vijay`, `Op Rakshak`, `Op-Parakram`, `Line of Control`, `LAC`, `classified`, `deployment`, `patrol coordinates`); and sensitive places (`forward post`, `border sector`, `sector HQ`, `Siachen`, GPS pairs). Ordinary words are only flagged in unit or operational context, so Pune, Bengaluru, "banking sector" and "Operations Manager" pass.
 3. **Server enforcement.** Profile saves, publishing and mentor messages are rejected with `422` and the flagged spans if they contain sensitive content. `/api/translate` redacts before translating.
 4. **Consent-gated publishing.** `PUT /api/profile` refuses to publish without explicit consent and re-scans stored fields. Editing a published profile returns it to `DRAFT` and revokes consent.
 5. **Employers see only consented, published profiles.** Drafts never leave the veteran workspace.
 6. **Veteran-owned family sharing.** When the lock is OFF the API returns no tasks or progress to the family role.
 7. **No hidden AI.** The optional LLM sees only redacted text, and its output is re-scanned before use.
+
+**Honest limits.** The shield is a pattern-based safety net, not a guarantee: it cannot recognise every sensitive detail, and a deliberate evasion (for example spelling out a codename in a novel way) can slip through. The veteran's consent confirmation is the final human check. A number directly before a regiment name ("12 Jat") is treated as a unit, which can occasionally flag harmless text.
 
 > The role switcher is a **demo device**, not authentication. The API honours an `x-demo-role` header only to prove the cross-role rules above (unknown or missing = family, the least privileged role). A production system would use real identity.
 
@@ -100,7 +109,8 @@ Source map: `src/lib` (domain logic and data access), `src/app/api` (REST), `src
 | 0:10 | Type `Led 30 jawans in 5th Battalion IC-12345 deployment` in accomplishments | Banner flags three terms live. Click **Redact Flagged Terms**. |
 | 0:25 | **Translate to civilian profile** | Top-3 role families with fit %, NSQF alignment, plain-language bullets. |
 | 0:40 | In **Resume Studio** tick the consent box → **Publish profile** | Status flips to `PUBLISHED`; try typing a unit name and watch consent lock. |
-| 0:55 | **Verified Jobs** tab → open the top match → **Express Interest / Apply** | Transparent score, matched vs missing skills, linked gap-closing course → **Start Pathway**. |
+| 0:50 | Click **Copy Plain-Text ATS Resume** | Button flips to *Copied*; the text is ASCII-only with standard headings for application forms. |
+| 0:55 | **Verified Jobs** tab → open the top match | Match %, matched vs missing skills, the provenance line (*Curated Demo Data · Zero-Fee Verified · Updated …*), and the **Recommended Reskilling Bridge**: **Start Pathway** or **View in Reskilling**, then **Express Interest / Apply**. |
 | 1:05 | **Veteran Mentors** → **Request intro** | Message is OPSEC-guarded; request persists in SQLite. |
 | 1:12 | **Family Hub** → switch the lock **OFF**, then use the nav to open **Family View** | The family sees "Progress is private". |
 | 1:20 | **Verified Employer Portal** → filter *Supply Chain Optimization* → **Send interview invite** | Only consented profiles appear. |
@@ -124,7 +134,7 @@ All GET handlers are `force-dynamic` so demo mutations show immediately. Databas
 ## Testing and verification
 
 ```bash
-npm test            # 62 tests: OPSEC, translator, matcher, database, API integration, OpenAPI contract
+npm test            # 114 tests: OPSEC, translator, matcher, bridge, provenance, ATS text, database migration, API integration, OpenAPI contract
 npx tsc --noEmit    # type check
 npm run lint
 npm run build
@@ -137,4 +147,5 @@ API integration tests run the real route handlers against an in-memory database 
 - Employers, jobs, mentors and courses are **illustrative demo data**; company names do not imply any hiring relationship, and mentors are composite profiles.
 - DGR/resettlement eligibility notes are indicative. Veterans should confirm current terms with DGR or their Zila Sainik Board.
 - SaaS prices (₹1,20,000 per employer per year; ₹4,000 per sponsored pathway) are assumptions for the sustainability model.
+- **Demo mode vs production.** Every job and course is curated demo data (`curated_demo`) or a DGR-modelled reference (`dgr_reference`); there is no live feed (`partner_feed` is reserved for a future integration). "Zero-Fee Verified" is a seeded demo attribute meaning no recruitment or placement fee is charged to the veteran; a real deployment must verify it per employer and keep `lastVerifiedAt` current. Real use also needs authentication, per-user data ownership, employer verification, backups and HTTPS.
 - Seed data includes one sample veteran (`vet-demo`, a draft) and three published peer profiles so the employer portal is populated from the start.

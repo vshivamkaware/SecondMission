@@ -98,7 +98,7 @@ Edit the `RULES` array in `src/lib/opsec.ts` and add a test case in `core.test.t
 
 ### Change the database schema
 
-The schema is the `SCHEMA` string in `src/lib/db.ts` (`CREATE TABLE IF NOT EXISTS`). Adding a column to an existing table needs a manual `ALTER TABLE` on existing databases (or a reset in development). There is no migration tool in this demo.
+The schema is the `SCHEMA` string in `src/lib/db.ts` (`CREATE TABLE IF NOT EXISTS`). To add a column without breaking existing databases, add it to `SCHEMA` **and** to the additive migration `migrateSchema()` (it checks `PRAGMA table_info` and runs `ALTER TABLE ... ADD COLUMN` only if the column is missing; the provenance columns are the worked example). `db.test.ts` has a test that upgrades an old-schema database in place. There is no general migration tool in this demo.
 
 ## Resetting the database
 
@@ -129,7 +129,7 @@ The app is a standard Next.js server (`npm run build` then `npm start`). Notes:
 | `Cannot find module 'node:sqlite'` or an experimental-feature error | Upgrade to Node 22.13+ |
 | `EADDRINUSE` / port already in use | Use another port (`npx next dev -p 3100`) or stop the other process |
 | Page says the demo profile is missing | The database is damaged or empty; reset it (above) |
-| Changes to `seed.ts` do not show up | Seeding never overwrites existing rows; reset the database |
+| Changes to `seed.ts` do not show up | Seeding never overwrites existing rows (only job/course provenance columns are refreshed); reset the database |
 | `database is locked` | Make sure only one server uses the same database file |
 | Matches tab shows an error with *Retry* | The API call failed; check the server console, then click Retry |
 | Resume print shows the whole page | Print from the **Translator & Resume** tab, which is where the print button lives |

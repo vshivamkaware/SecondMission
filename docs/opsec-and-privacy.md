@@ -20,11 +20,13 @@ Implemented in `src/lib/opsec.ts` as pure functions, used in two places:
 | Category | Examples | Rule |
 | --- | --- | --- |
 | `SERVICE_NUMBER` | `IC-12345`, `JC 98765`, `1234567A` | Prefixes `IC`, `JC`, `NJ`, `NRS`, `SS`, `MR`, `NR`, `AC`, `AF`, `NA`, `PC` followed by 4–7 digits; or 6–8 digits ending in a letter |
-| `UNIT_FORMATION` | `5th Battalion`, `Rajput Regiment`, `No. 7 Squadron`, `Brigade`, `Platoon`, `Flotilla`, `INS Vikrant`, `Command HQ`, `HQ` | Formation words (with an optional leading number), `INS <Name>`, and command/corps/division headquarters |
-| `OPERATIONAL_TERM` | `classified`, `secret`, `top secret`, `deployment`, `deployed`, `Operation Vijay`, `patrol coordinates`, `LOC`, `LAC` | Keywords; `Operation` must be followed by a capitalised codename, and `LOC`/`LAC` must be uppercase |
-| `LOCATION` | `air base`, `cantonment`, `naval base`, `forward base`, `army camp`, `Siachen`, `Kargil`, `Galwan`, `Doklam`, `Pangong`, `Tawang`, `Sir Creek`, GPS coordinate pairs | Base terms, a short list of sensitive geographies, and decimal latitude/longitude |
+| `UNIT_FORMATION` | `5th Battalion`, `Rajput Regiment`, `No. 7 Squadron`, `Brigade`, `Platoon`, `Flotilla`, `INS Vikrant`, `Command HQ`, `HQ`, `5 Para`, `3 GR`, `Sikh Regt`, `Gorkha Rifles`, `Maratha Light Infantry`, `Para (SF)`, `Regt`, `Bn`, `Armd`, `Arty`, `Rif`, `AFB` | Formation words (with an optional leading number), `INS <Name>`, command/corps/division headquarters, unambiguous abbreviations (`Regt`, `Bn`, `Armd`, `Arty`, `Rif`, `AFB`), a number before a regiment name (`5 Para`, `3 GR`), and a regiment name followed by a unit word (`Sikh Regt`, `Gorkha Rifles`) |
+| `OPERATIONAL_TERM` | `classified`, `secret`, `top secret`, `deployment`, `deployed`, `Operation Vijay`, `Op Rakshak`, `Op-Parakram`, `patrol coordinates`, `LOC`, `LAC`, `Line of Control`, `Line of Actual Control` | Keywords; `Operation`/`Op` must be followed by a capitalised codename (ordinary phrases such as *Operation Manager* are not flagged), and `LOC`/`LAC` must be uppercase |
+| `LOCATION` | `air base`, `naval base`, `forward base`, `forward post`, `army camp`, `border sector`, `sector HQ`, `cantonment sector`, `Siachen`, `Kargil`, `Galwan`, `Doklam`, `Pangong`, `Tawang`, `Sir Creek`, GPS coordinate pairs | Base and post terms, a short list of sensitive geographies, decimal latitude/longitude, and `sector` or `cantonment` **only next to operational words** |
 
-Ordinary civilian text is left alone: *"ISO 45001 audits"* and *"logistics operations"* are not flagged.
+Ordinary civilian text is left alone: *"ISO 45001 audits"*, *"logistics operations"*, *"banking sector"*, *"Pune cantonment area"*, *"Operation Manager"* and the cities Pune and Bengaluru are not flagged. Words that are also community names or ordinary vocabulary (`Para`, `GR`, `Jat`, `Sikh`, `Mahar`, `sector`, `cantonment`) are flagged only in clear unit or operational context.
+
+**Known trade-off:** a number directly before a regiment name is read as a unit, so harmless text such as "trained 12 Jat students" is flagged. The veteran can rephrase it.
 
 ### Redaction
 

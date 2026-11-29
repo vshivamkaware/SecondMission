@@ -112,9 +112,13 @@ score % = round(100 × matched required skills ÷ total required skills)
 - **Courses:** ranked by how many gap skills they teach; courses open to the veteran's cadre rank above equal ones that are not.
 - **Mentors:** `relevance = shared skills + 2 × gap skills they cover + 1 if same branch`.
 
-### 5. Resume bullets
+### 5. Reskilling bridge (per job)
 
-Each ticked task has a fixed HR-ready bullet. Accomplishment text is **redacted first**, split into sentences, stripped of dangling phrases left by redaction, and jargon is rewritten (for example *jawans / troops* → *team members*, *SOP* → *standard operating procedures*). At least three bullets are always produced; the first mentions the years of service.
+`recommendBridge(match, courses, cadre)` ranks courses by how many of **that job's own** missing skills they teach (ties: cadre-eligible first, then id) and returns the top two. It is separate from the headline gaps in step 4, which rank courses for the veteran overall.
+
+### 6. Resume bullets
+
+Each ticked task has a fixed HR-ready bullet. A sentence from which too little real content survives redaction (fewer than 3 meaningful words) is dropped rather than shown as a fragment. The **plain-text ATS resume** (`resume-text.ts`) is built from the same draft: standard headings, `-` bullets and ASCII-only punctuation. Accomplishment text is **redacted first**, split into sentences, stripped of dangling phrases left by redaction, and jargon is rewritten (for example *jawans / troops* → *team members*, *SOP* → *standard operating procedures*). At least three bullets are always produced; the first mentions the years of service.
 
 ## Data model
 
@@ -123,8 +127,8 @@ SQLite file `data/secondmission.db` (WAL mode, foreign keys ON). JSON arrays are
 | Table | Purpose | Key columns |
 | --- | --- | --- |
 | `veteran_profiles` | One row per veteran profile | `id`, `display_name`, `branch`, `cadre`, `role_family`, `years_of_service`, `task_ids`, `civilian_title`, `summary`, `competencies`, `bullets`, `status` (`DRAFT`/`PUBLISHED`), `consent_given`, `share_family_progress`, `updated_at` |
-| `jobs` | Verified employer roles | `id`, `title`, `employer`, `location`, `sector`, `family_id`, `required_skills`, `salary_range_lpa`, `verified` |
-| `reskilling_courses` | Pathways | `id`, `title`, `provider`, `duration_weeks`, `teaches_skills`, `eligibility_note`, `cadres` |
+| `jobs` | Verified employer roles | `id`, `title`, `employer`, `location`, `sector`, `family_id`, `required_skills`, `salary_range_lpa`, `verified`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified` |
+| `reskilling_courses` | Pathways | `id`, `title`, `provider`, `duration_weeks`, `teaches_skills`, `eligibility_note`, `cadres`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified` |
 | `mentors` | Veteran mentors | `id`, `name`, `from_branch`, `from_role`, `to_role`, `employer`, `skills`, `bio` |
 | `mentorship_requests` | Intro requests | `mentor_id`, `veteran_id`, `message`, `status`; **unique** per mentor + veteran |
 | `applications` | Applications and employer invites | `job_id`, `veteran_id`, `kind` (`APPLICATION`/`EMPLOYER_INVITE`), `status` (`SUBMITTED`/`PLACED`); **unique** per job + veteran + kind |
@@ -137,9 +141,13 @@ Database-level `CHECK` constraints and foreign keys protect integrity independen
 
 Every action that counts towards impact inserts into `impact_events` with `INSERT OR IGNORE` on `(type, veteran_id, ref_id)`. Clicking *Apply* twice, or sending the same request twice, can therefore never inflate the numbers. The seeded baseline (65 events from the demo cohort) uses the veteran id `cohort`.
 
+### Provenance and migrations
+
+Jobs and courses carry `source_type` (`curated_demo` | `dgr_reference` | `partner_feed`), `last_verified_at` and `zero_fee_verified`. Databases created before these columns existed are upgraded in place by `migrateSchema()` in `db.ts`: it checks `PRAGMA table_info` and runs `ALTER TABLE ... ADD COLUMN` only when a column is missing, so it is safe to run repeatedly and never loses rows.
+
 ### Seed data
 
-`seed.ts` inserts 4 profiles (1 draft demo veteran + 3 published peers), 13 jobs, 9 courses, 7 mentors, 8 family tasks and baseline impact events. It runs inside one transaction with `INSERT OR IGNORE`, so running it repeatedly changes nothing and never overwrites live data.
+`seed.ts` inserts 4 profiles (1 draft demo veteran + 3 published peers), 13 jobs, 9 courses, 7 mentors, 8 family tasks and baseline impact events. It runs inside one transaction. Rows are inserted with `INSERT OR IGNORE` (or, for jobs and courses, an upsert that refreshes only the three provenance columns), so running it repeatedly changes nothing and never overwrites veteran data.
 
 ## Pages versus API
 

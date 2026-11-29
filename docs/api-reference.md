@@ -226,13 +226,15 @@ curl -s -X PUT http://localhost:3000/api/profile \
 | `heldSkills` | Skills the veteran can credibly claim |
 | `gapSkills` | Most frequently missing skills across the 5 best-matching jobs |
 | `jobs` | Every job as `{ job, scorePercent, matchedSkills, missingSkills }`, best first |
-| `jobCourseIds` | Job id → ids of courses that close at least one of that job's gaps |
+| `jobBridges` | Job id → the **Recommended Reskilling Bridge**: up to 2 `{ course, closesSkills, eligibleForCadre }` that close that job's *own* missing skills (best first; empty when there are no gaps or no matching course) |
 | `catalogue` | All reskilling courses |
 | `courses` | Courses ranked by gaps closed: `{ course, closesSkills, eligibleForCadre }` |
 | `mentors` | Mentors ranked: `{ mentor, sharedSkills, gapSkillsCovered, sameBranch, relevanceScore }` |
 | `applications` / `invites` | `{ id, jobId, status }`, the veteran's applications and received invites (`status` is `SUBMITTED` or `PLACED`) |
 | `startedCourseIds` | Pathways already started |
 | `requestedMentorIds` | Mentors already requested |
+
+Every `job` and `course` carries **provenance** fields: `sourceType` (`curated_demo`, `dgr_reference` or `partner_feed`), `lastVerifiedAt` (`YYYY-MM-DD`) and `zeroFeeVerified` (no recruitment or placement fee charged to the veteran). Seeded data is `curated_demo` or `dgr_reference`; neither is a live feed.
 
 ```bash
 curl -s http://localhost:3000/api/matches -H "x-demo-role: veteran"
