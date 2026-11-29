@@ -1,40 +1,121 @@
 "use client";
 
-import { useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { VeteranProfile } from "@/types/domain";
+import { JobMatchList } from "./JobMatchList";
+import { MentorList } from "./MentorList";
+import { ReskillingList } from "./ReskillingList";
 import { ResumeStudio, toDraft, type ResumeDraft } from "./ResumeStudio";
 import { SkillTranslator } from "./SkillTranslator";
+import { useMatches } from "./useMatches";
+
+const TABS = [
+  { id: "studio", label: "Translator & Resume" },
+  { id: "jobs", label: "Verified Jobs" },
+  { id: "courses", label: "Reskilling Pathways" },
+  { id: "mentors", label: "Veteran Mentors" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
 
 export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }) {
   const [saved, setSaved] = useState(initialProfile);
   const [draft, setDraft] = useState<ResumeDraft>(toDraft(initialProfile));
+  const [tab, setTab] = useState<TabId>("studio");
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const matches = useMatches(`${saved.updatedAt}|${saved.taskIds.join(",")}`);
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
+    const offset = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+    if (offset === 0) return;
+    event.preventDefault();
+    const next = TABS[(index + offset + TABS.length) % TABS.length];
+    setTab(next.id);
+    tabRefs.current[next.id]?.focus();
+  }
+
+  const matchPanel = (render: (data: NonNullable<typeof matches.data>) => ReactNode): ReactNode => {
+    if (matches.loading) {
+      return (
+        <p role="status" className="flex items-center gap-2 text-sm text-slate-ink">
+          <Loader2 aria-hidden className="size-4 animate-spin" /> Loading your matches…
+        </p>
+      );
+    }
+    if (matches.error || !matches.data) {
+      return (
+        <div role="alert" className="card flex flex-wrap items-center gap-3">
+          <p className="text-sm font-medium text-red-900">{matches.error ?? "Matches are unavailable."}</p>
+          <button type="button" className="btn-secondary" onClick={matches.reload}>Retry</button>
+        </div>
+      );
+    }
+    return render(matches.data);
+  };
 
   return (
-    <div className="space-y-8">
-      <SkillTranslator
-        initial={{
-          branch: draft.branch,
-          cadre: draft.cadre,
-          roleFamily: draft.roleFamily,
-          yearsOfService: draft.yearsOfService,
-          taskIds: draft.taskIds,
-        }}
-        onApply={(input, result) =>
-          setDraft((d) => ({
-            ...d,
-            branch: input.branch,
-            cadre: input.cadre,
-            roleFamily: input.roleFamily,
-            yearsOfService: input.yearsOfService,
-            taskIds: input.taskIds,
-            civilianTitle: result.suggestedTitle,
-            summary: result.summary,
-            competencies: result.competencies,
-            bullets: result.bullets,
-          }))
-        }
-      />
-      <ResumeStudio draft={draft} onDraftChange={setDraft} saved={saved} onSaved={setSaved} />
+    <div className="space-y-6">
+      <div role="tablist" aria-label="Veteran workspace sections" className="no-print flex flex-wrap gap-1 rounded-lg bg-slate-200 p-1">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[t.id] = el;
+            }}
+            id={`tab-${t.id}`}
+            type="button"
+            role="tab"
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
+            onClick={() => setTab(t.id)}
+            onKeyDown={(e) => onTabKeyDown(e, i)}
+            className={`min-h-11 rounded-md px-4 py-2 text-sm font-semibold transition-colors ${
+              tab === t.id ? "bg-navy text-white" : "text-navy hover:bg-white"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      <div id="panel-studio" role="tabpanel" aria-labelledby="tab-studio" hidden={tab !== "studio"} className="space-y-8">
+        <SkillTranslator
+          initial={{
+            branch: draft.branch,
+            cadre: draft.cadre,
+            roleFamily: draft.roleFamily,
+            yearsOfService: draft.yearsOfService,
+            taskIds: draft.taskIds,
+          }}
+          onApply={(input, result) =>
+            setDraft((d) => ({
+              ...d,
+              branch: input.branch,
+              cadre: input.cadre,
+              roleFamily: input.roleFamily,
+              yearsOfService: input.yearsOfService,
+              taskIds: input.taskIds,
+              civilianTitle: result.suggestedTitle,
+              summary: result.summary,
+              competencies: result.competencies,
+              bullets: result.bullets,
+            }))
+          }
+        />
+        <ResumeStudio draft={draft} onDraftChange={setDraft} saved={saved} onSaved={setSaved} />
+      </div>
+
+      <div id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden={tab !== "jobs"} className="no-print">
+        {tab === "jobs" ? matchPanel((data) => <JobMatchList data={data} onChanged={matches.reload} />) : null}
+      </div>
+      <div id="panel-courses" role="tabpanel" aria-labelledby="tab-courses" hidden={tab !== "courses"} className="no-print">
+        {tab === "courses" ? matchPanel((data) => <ReskillingList data={data} cadre={saved.cadre} onChanged={matches.reload} />) : null}
+      </div>
+      <div id="panel-mentors" role="tabpanel" aria-labelledby="tab-mentors" hidden={tab !== "mentors"} className="no-print">
+        {tab === "mentors" ? matchPanel((data) => <MentorList data={data} onChanged={matches.reload} />) : null}
+      </div>
     </div>
   );
 }

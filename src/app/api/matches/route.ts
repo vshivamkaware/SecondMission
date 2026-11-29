@@ -33,6 +33,7 @@ export async function GET(request: Request): Promise<Response> {
     gapSkills,
     jobs,
     jobCourseIds,
+    catalogue,
     courses: recommendCourses(gapSkills, catalogue, profile.cadre),
     mentors: matchMentors(listMentors(), held, gapSkills, profile.branch),
     applications: listApplications(ACTIVE_VETERAN_ID, "APPLICATION"),
