@@ -137,7 +137,7 @@ When a verified employer invites you to interview, you are told straight away: t
 
 ### Finding the right job
 
-**Verified Jobs** has a filter bar that stays in view as you scroll: search by role, employer or city, filter by sector and minimum match, sort by best match, highest salary or role name, and narrow to *Not applied*, *Applied* or *Invited to interview*. **Reset** clears it.
+**Verified Jobs** has a filter bar that stays in view as you scroll. **Role track** switches between *All*, *Full-Time* and *Pre-Exit Fellowship (T-180d)*: a 12-week fellowship you can start about 180 days before you leave service (the pay is a stipend). **Inclusion** chips (*Women Veterans*, *PwD-Inclusive*, *GCC / Tech Fast-Track*, *Agniveer-Friendly*) keep roles that carry **any** of the chips you pick. You can also: search by role, employer or city, filter by sector and minimum match, sort by best match, highest salary or role name, and narrow to *Not applied*, *Applied* or *Invited to interview*. **Reset** clears it.
 
 ### Hiding the sidebar
 
@@ -155,7 +155,7 @@ An employer account belongs to a **company**, entered when you register (use the
 | **Candidates** | Veterans who published their profile **with consent**. Search by name, title or skill, filter by competency or branch, sort by experience, then invite one to an open role of your company. |
 | **Applications** | Veterans who applied to your roles, with their profile and a skill match against the role. Filter by status or role. **Shortlist**, **Move to interview** or **Decline**: each step is checked by the server and the veteran is notified. |
 | **Invites** | Every interview invite you sent, with the reply (*Awaiting reply*, *Accepted*, *Declined*). |
-| **Roles** | Your roles with application counts. **Close** a role to hide it from veterans at once, **Reopen** it later, or **Post a role** (title, city, sector, role family, salary range and 3 to 8 required skills). |
+| **Roles** | Your roles with application counts. **Close** a role to hide it from veterans at once, **Reopen** it later, or **Post a role** (title, city, sector, role family, role track, inclusion tags, salary range and 3 to 8 required skills). |
 
 **How the pipeline works.** A new application is *New*. You can *Shortlist* or *Decline* it; a shortlisted one can go to *Interview* or be declined; an application at interview can only be declined. *Declined* is final, and *Placed* is reported by the veteran. You cannot skip a step.
 

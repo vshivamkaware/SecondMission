@@ -6,9 +6,9 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/client";
 import type { ManagedRole } from "@/lib/employer";
 import { SKILLS, SKILL_GROUPS } from "@/lib/skills";
-import { CIVILIAN_FAMILIES } from "@/lib/taxonomy";
+import { CIVILIAN_FAMILIES, INCLUSION_TAGS, ROLE_TRACK_LABEL, ROLE_TRACKS } from "@/lib/taxonomy";
 import { SECTORS } from "@/lib/validate";
-import type { CivilianRoleFamilyId, Job } from "@/types/domain";
+import type { CivilianRoleFamilyId, Job, RoleTrack } from "@/types/domain";
 
 const FAMILY_IDS = Object.keys(CIVILIAN_FAMILIES) as CivilianRoleFamilyId[];
 
@@ -26,6 +26,8 @@ export function RolesManager({ initial, company }: { initial: ManagedRole[]; com
   const [low, setLow] = useState("");
   const [high, setHigh] = useState("");
   const [skills, setSkills] = useState<string[]>([]);
+  const [roleTrack, setRoleTrack] = useState<RoleTrack>("FULL_TIME");
+  const [tags, setTags] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -44,7 +46,7 @@ export function RolesManager({ initial, company }: { initial: ManagedRole[]; com
     try {
       const { job } = await api<{ job: Job }>("/api/employer/jobs", {
         method: "POST",
-        body: { title, location, sector, familyId, requiredSkills: skills, salaryRangeLpa: `${low}-${high}` },
+        body: { title, location, sector, familyId, requiredSkills: skills, salaryRangeLpa: `${low}-${high}`, roleTrack, inclusionTags: tags },
       });
       setRoles((prev) => [{ job, applicants: 0, newApplicants: 0, invitesSent: 0 }, ...prev]);
       setTitle("");
@@ -52,6 +54,8 @@ export function RolesManager({ initial, company }: { initial: ManagedRole[]; com
       setLow("");
       setHigh("");
       setSkills([]);
+      setRoleTrack("FULL_TIME");
+      setTags([]);
       setShowForm(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Could not post the role.");
@@ -115,6 +119,31 @@ export function RolesManager({ initial, company }: { initial: ManagedRole[]; com
                 {FAMILY_IDS.map((id) => <option key={id} value={id}>{CIVILIAN_FAMILIES[id].title}</option>)}
               </select>
             </div>
+            <div>
+              <label htmlFor="role-track" className="field-label">Role track</label>
+              <select id="role-track" className="field" value={roleTrack} onChange={(e) => setRoleTrack(e.target.value as RoleTrack)}>
+                {ROLE_TRACKS.map((t) => <option key={t} value={t}>{ROLE_TRACK_LABEL[t]}</option>)}
+              </select>
+              <p className="mt-1 text-xs text-slate-ink">
+                {roleTrack === "PRE_EXIT_FELLOWSHIP" ? "A 12-week fellowship for people who are still serving, starting about 180 days before they leave. The pay is a stipend." : "A normal job for someone who has left service."}
+              </p>
+            </div>
+            <fieldset className="sm:col-span-2">
+              <legend className="field-label">Inclusion tracks you support <span className="font-normal text-slate-ink">(optional)</span></legend>
+              <ul className="mt-1.5 flex flex-wrap gap-2">
+                {INCLUSION_TAGS.map((tag) => {
+                  const on = tags.includes(tag);
+                  return (
+                    <li key={tag}>
+                      <label className={`inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm ring-1 ${on ? "bg-ok-bg font-semibold text-ok-ink ring-ok/40" : "bg-card text-ink ring-line"}`}>
+                        <input type="checkbox" className="size-4 accent-amber-dark" checked={on} onChange={() => setTags((t) => (on ? t.filter((x) => x !== tag) : [...t, tag]))} />
+                        {tag}
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </fieldset>
             <div className="sm:col-span-2">
               <span id="salary-label" className="field-label">Salary range (lakh rupees per year)</span>
               <div role="group" aria-labelledby="salary-label" className="flex items-center gap-2">
@@ -184,6 +213,12 @@ export function RolesManager({ initial, company }: { initial: ManagedRole[]; com
                       <span>{job.sector}</span>
                       <span className="tabular-nums">₹{job.salaryRangeLpa} LPA</span>
                     </p>
+                    {job.roleTrack === "PRE_EXIT_FELLOWSHIP" || job.inclusionTags.length > 0 ? (
+                      <ul className="flex flex-wrap gap-1.5" aria-label="Track and inclusion tags">
+                        {job.roleTrack === "PRE_EXIT_FELLOWSHIP" ? <li className="badge-warn font-semibold">{ROLE_TRACK_LABEL.PRE_EXIT_FELLOWSHIP}</li> : null}
+                        {job.inclusionTags.map((t) => <li key={t} className="badge-muted">{t}</li>)}
+                      </ul>
+                    ) : null}
                     <ul className="flex flex-wrap gap-1.5" aria-label="Required skills">
                       {job.requiredSkills.map((s) => <li key={s} className="badge-muted">{s}</li>)}
                     </ul>

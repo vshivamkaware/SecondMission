@@ -1,6 +1,6 @@
-import type { CadreLevel, CivilianRoleFamilyId, RoleFamilyId, ServiceBranch, TranslatorInput } from "../types/domain";
+import type { CadreLevel, CivilianRoleFamilyId, RoleFamilyId, RoleTrack, ServiceBranch, TranslatorInput } from "../types/domain";
 import { resolveSkillName } from "./skills";
-import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, ROLE_FAMILIES, TASKS } from "./taxonomy";
+import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, INCLUSION_TAGS, ROLE_FAMILIES, ROLE_TRACKS, TASKS } from "./taxonomy";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -143,6 +143,8 @@ export interface RoleInput {
   requiredSkills: string[];
   /** Lakh rupees per annum, normalised to "low–high". */
   salaryRangeLpa: string;
+  roleTrack: RoleTrack;
+  inclusionTags: string[];
 }
 
 const PLAIN_TEXT = /^[\p{L}\p{N} &,.()/+'’-]+$/u;
@@ -178,5 +180,20 @@ export function parseRoleInput(body: unknown): Parsed<RoleInput> {
     return { ok: false, error: "salaryRangeLpa must look like 12-18 (lakh rupees per year, low to high, at most 200)." };
   }
 
-  return { ok: true, value: { title, location, sector, familyId, requiredSkills: skills, salaryRangeLpa: `${low}–${high}` } };
+  const roleTrack = o.roleTrack === undefined ? "FULL_TIME" : enumValue(o.roleTrack, [...ROLE_TRACKS]);
+  if (!roleTrack) return { ok: false, error: "roleTrack must be FULL_TIME or PRE_EXIT_FELLOWSHIP." };
+
+  const tags: string[] = [];
+  if (o.inclusionTags !== undefined) {
+    if (!Array.isArray(o.inclusionTags) || o.inclusionTags.length > INCLUSION_TAGS.length) {
+      return { ok: false, error: "inclusionTags must be a list of known inclusion tags." };
+    }
+    for (const raw of o.inclusionTags) {
+      const tag = (INCLUSION_TAGS as readonly string[]).find((t) => t === raw);
+      if (!tag) return { ok: false, error: `Unknown inclusion tag: ${String(raw).slice(0, 40)}.` };
+      if (!tags.includes(tag)) tags.push(tag);
+    }
+  }
+
+  return { ok: true, value: { title, location, sector, familyId, requiredSkills: skills, salaryRangeLpa: `${low}–${high}`, roleTrack, inclusionTags: tags } };
 }

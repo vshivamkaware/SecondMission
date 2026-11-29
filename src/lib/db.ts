@@ -51,7 +51,9 @@ CREATE TABLE IF NOT EXISTS jobs (
   zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1)),
   source_url TEXT,
   closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1)),
-  owner_user_id TEXT
+  owner_user_id TEXT,
+  role_track TEXT NOT NULL DEFAULT 'FULL_TIME' CHECK (role_track IN ('FULL_TIME','PRE_EXIT_FELLOWSHIP')),
+  inclusion_tags TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE IF NOT EXISTS reskilling_courses (
@@ -150,7 +152,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 6;
+const SCHEMA_VERSION = 7;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -233,6 +235,11 @@ export function migrateSchema(db: DatabaseSync): void {
   if (!hasColumn(db, "users", "company")) db.exec("ALTER TABLE users ADD COLUMN company TEXT");
   if (!hasColumn(db, "jobs", "closed")) db.exec("ALTER TABLE jobs ADD COLUMN closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))");
   if (!hasColumn(db, "jobs", "owner_user_id")) db.exec("ALTER TABLE jobs ADD COLUMN owner_user_id TEXT");
+  // Role tracks and inclusion tags.
+  if (!hasColumn(db, "jobs", "role_track")) {
+    db.exec("ALTER TABLE jobs ADD COLUMN role_track TEXT NOT NULL DEFAULT 'FULL_TIME' CHECK (role_track IN ('FULL_TIME','PRE_EXIT_FELLOWSHIP'))");
+  }
+  if (!hasColumn(db, "jobs", "inclusion_tags")) db.exec("ALTER TABLE jobs ADD COLUMN inclusion_tags TEXT NOT NULL DEFAULT '[]'");
   if (!hasColumn(db, "applications", "updated_at")) db.exec("ALTER TABLE applications ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
   db.exec("UPDATE applications SET updated_at = created_at WHERE updated_at = ''");
 }

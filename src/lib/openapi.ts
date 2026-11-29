@@ -565,7 +565,9 @@ export const openApiSpec = {
           sector: { type: "string", example: "Logistics" },
           familyId: ref("CivilianRoleFamily"),
           requiredSkills: { type: "array", minItems: 3, maxItems: 8, items: { type: "string" } },
-          salaryRangeLpa: { type: "string", example: "10-15", description: "Lakh rupees per year, low-high, at most 200." },
+          salaryRangeLpa: { type: "string", example: "10-15", description: "Lakh rupees per year, low-high, at most 200. For a fellowship this is the stipend." },
+          roleTrack: { type: "string", enum: ["FULL_TIME", "PRE_EXIT_FELLOWSHIP"], default: "FULL_TIME" },
+          inclusionTags: { type: "array", maxItems: 4, items: { type: "string", enum: ["Women Veterans", "PwD-Inclusive", "GCC / Tech Fast-Track", "Agniveer-Friendly"] } },
         },
       },
       ManagedRole: {
@@ -779,7 +781,7 @@ export const openApiSpec = {
       },
       Job: {
         type: "object",
-        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "closed", "postedByEmployer", "sourceType", "lastVerifiedAt", "zeroFeeVerified", "sourceUrl"],
+        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "closed", "postedByEmployer", "roleTrack", "inclusionTags", "sourceType", "lastVerifiedAt", "zeroFeeVerified", "sourceUrl"],
         properties: {
           sourceType: ref("SourceType"),
           lastVerifiedAt: { type: "string", format: "date", example: "2026-11-20" },
@@ -800,6 +802,8 @@ export const openApiSpec = {
           verified: { type: "boolean" },
           closed: { type: "boolean", description: "Closed roles are hidden from veterans and take no applications or invites." },
           postedByEmployer: { type: "boolean", description: "True for a role an employer account posted itself: not verified by SecondMission, fee status unverified." },
+          roleTrack: { type: "string", enum: ["FULL_TIME", "PRE_EXIT_FELLOWSHIP"], description: "FULL_TIME, or a 12-week PRE_EXIT_FELLOWSHIP that a serving person can start about 180 days before leaving." },
+          inclusionTags: { type: "array", items: { type: "string", enum: ["Women Veterans", "PwD-Inclusive", "GCC / Tech Fast-Track", "Agniveer-Friendly"] } },
         },
       },
       JobMatch: {

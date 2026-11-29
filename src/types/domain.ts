@@ -115,7 +115,13 @@ export interface Job extends ListingProvenance {
   closed: boolean;
   /** True for a role posted by an employer account (not curated demo data). */
   postedByEmployer: boolean;
+  /** FULL_TIME, or a 12-week PRE_EXIT_FELLOWSHIP for people who are still serving (about 180 days before leaving). */
+  roleTrack: RoleTrack;
+  /** Inclusion tracks the employer supports, from the INCLUSION_TAGS list. */
+  inclusionTags: string[];
 }
+
+export type RoleTrack = "FULL_TIME" | "PRE_EXIT_FELLOWSHIP";
 
 export interface JobMatch {
   job: Job;

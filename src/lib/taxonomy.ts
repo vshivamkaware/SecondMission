@@ -1,4 +1,5 @@
 import type {
+  RoleTrack,
   CadreLevel,
   CivilianRoleFamilyId,
   RoleFamilyId,
@@ -162,3 +163,14 @@ export const CIVILIAN_FAMILIES: Record<CivilianRoleFamilyId, CivilianFamilyDef> 
   HR_LEARNING: { nco: { code: "1212", title: "Human Resource Managers" }, title: "HR & Learning Development", skills: ["HR Administration", "Training & Development", "Documentation & Compliance", "Data Analysis", "Team Leadership"] },
   HEALTHCARE_OPS: { nco: { code: "1342", title: "Health Services Managers" }, title: "Healthcare Operations", skills: ["Healthcare Administration", "Inventory Management", "Emergency Response", "Documentation & Compliance", "Procurement"] },
 };
+
+/** Role tracks: a normal job, or a 12-week fellowship a serving person can start about 180 days before leaving. */
+export const ROLE_TRACKS: readonly RoleTrack[] = ["FULL_TIME", "PRE_EXIT_FELLOWSHIP"];
+
+export const ROLE_TRACK_LABEL: Record<RoleTrack, string> = {
+  FULL_TIME: "Full-time",
+  PRE_EXIT_FELLOWSHIP: "Pre-exit fellowship (T-180 days)",
+};
+
+/** Inclusion and track tags an employer can attach to a role. */
+export const INCLUSION_TAGS = ["Women Veterans", "PwD-Inclusive", "GCC / Tech Fast-Track", "Agniveer-Friendly"] as const;

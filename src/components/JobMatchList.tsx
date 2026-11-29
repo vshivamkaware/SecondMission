@@ -5,7 +5,9 @@ import { useMemo, useState } from "react";
 import { api } from "@/lib/client";
 import type { MatchesResponse } from "@/types/api";
 import type { CourseRecommendation, JobMatch } from "@/types/domain";
+import { matchesTrackAndTags, type TrackFilter } from "@/lib/job-filters";
 import { VETERAN_APPLICATION_LABEL, type ApplicationStatus } from "@/lib/pipeline";
+import { INCLUSION_TAGS, ROLE_TRACK_LABEL } from "@/lib/taxonomy";
 import { ProvenanceBadge } from "./ProvenanceBadge";
 
 interface Props {
@@ -37,6 +39,8 @@ export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
   const [sector, setSector] = useState("");
   const [minScore, setMinScore] = useState(0);
   const [status, setStatus] = useState<StatusFilter>("ALL");
+  const [track, setTrack] = useState<TrackFilter>("ALL");
+  const [tags, setTags] = useState<string[]>([]);
   const [sort, setSort] = useState<SortKey>("MATCH");
   const [error, setError] = useState<string | null>(null);
 
@@ -50,6 +54,7 @@ export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
       .filter((m) => {
         if (needle && ![m.job.title, m.job.employer, m.job.location, m.job.sector].some((t) => t.toLowerCase().includes(needle))) return false;
         if (sector && m.job.sector !== sector) return false;
+        if (!matchesTrackAndTags(m.job, track, tags)) return false;
         if (m.scorePercent < minScore) return false;
         if (status === "APPLIED") return applied.has(m.job.id);
         if (status === "INVITED") return invited.has(m.job.id);
@@ -63,15 +68,17 @@ export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
             ? a.job.title.localeCompare(b.job.title)
             : b.scorePercent - a.scorePercent || a.job.title.localeCompare(b.job.title),
       );
-  }, [data, query, sector, minScore, status, sort]);
+  }, [data, query, sector, minScore, status, sort, track, tags]);
 
-  const filtering = query !== "" || sector !== "" || minScore !== 0 || status !== "ALL" || sort !== "MATCH";
+  const filtering = query !== "" || sector !== "" || minScore !== 0 || status !== "ALL" || sort !== "MATCH" || track !== "ALL" || tags.length > 0;
   const reset = (): void => {
     setQuery("");
     setSector("");
     setMinScore(0);
     setStatus("ALL");
     setSort("MATCH");
+    setTrack("ALL");
+    setTags([]);
   };
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
@@ -124,6 +131,39 @@ export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
               <option value="SALARY">Highest salary</option>
               <option value="TITLE">Role A to Z</option>
             </select>
+          </div>
+        </div>
+        <div className="space-y-2">
+          <div role="group" aria-label="Role track" className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-sm font-semibold">Role track</span>
+            {([["ALL", "All"], ["FULL_TIME", "Full-Time"], ["PRE_EXIT_FELLOWSHIP", "Pre-Exit Fellowship (T-180d)"]] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={track === key}
+                onClick={() => setTrack(key)}
+                className={`rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-colors ${track === key ? "bg-ok-bg font-semibold text-ok-ink ring-ok/40" : "bg-card text-slate-ink ring-line hover:text-ink"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div role="group" aria-label="Inclusion tracks" className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-sm font-semibold">Inclusion</span>
+            {INCLUSION_TAGS.map((tag) => {
+              const on = tags.includes(tag);
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setTags((t) => (on ? t.filter((x) => x !== tag) : [...t, tag]))}
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-colors ${on ? "bg-ok-bg font-semibold text-ok-ink ring-ok/40" : "bg-card text-slate-ink ring-line hover:text-ink"}`}
+                >
+                  {tag}
+                </button>
+              );
+            })}
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -212,11 +252,17 @@ function JobCard({ match, applicationId, applicationStatus, invite, onRespond, p
           </p>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-ink">
             <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-4" />{job.location}</span>
-            <span className="tabular-nums">₹{job.salaryRangeLpa} LPA</span>
+            <span className="tabular-nums">{job.roleTrack === "PRE_EXIT_FELLOWSHIP" ? "Stipend " : ""}₹{job.salaryRangeLpa} LPA</span>
             {job.verified ? (
               <span className="badge-ok"><BadgeCheck aria-hidden className="size-3.5" />Verified employer</span>
             ) : null}
           </p>
+          {job.roleTrack === "PRE_EXIT_FELLOWSHIP" || job.inclusionTags.length > 0 ? (
+            <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Track and inclusion tags">
+              {job.roleTrack === "PRE_EXIT_FELLOWSHIP" ? <li className="badge-warn font-semibold">{ROLE_TRACK_LABEL.PRE_EXIT_FELLOWSHIP} · 12 weeks</li> : null}
+              {job.inclusionTags.map((t) => <li key={t} className="badge-muted">{t}</li>)}
+            </ul>
+          ) : null}
         </div>
         <div className="w-48 shrink-0 text-right sm:w-56">
           <p className="text-3xl font-bold tracking-tight tabular-nums">

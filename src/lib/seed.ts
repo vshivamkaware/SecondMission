@@ -152,8 +152,29 @@ const JOBS = [
   ["job-tatalogistics-transport", "Regional Transport Manager", "Tata Logistics", "Nagpur", "Logistics", "SUPPLY_CHAIN", ["Fleet Management", "Logistics Planning", "Team Leadership", "Route Optimization", "Documentation & Compliance"], "11–17"],
   ["job-tatalogistics-wh", "Warehouse & Inventory Lead", "Tata Logistics", "Bhiwandi", "Logistics", "SUPPLY_CHAIN", ["Warehouse Operations", "Inventory Management", "ERP Systems", "Team Leadership", "Safety Compliance"], "9–14"],
   ["job-tatalogistics-safety", "Fleet Safety & Compliance Officer", "Tata Logistics", "Pune", "Logistics", "FACILITIES_EHS", ["Safety Compliance", "Fleet Management", "Risk Assessment", "Documentation & Compliance", "Training & Development"], "8–13"],
+  ["job-delhivery-fellowship-network", "Pre-Exit Fellowship: Network Planning (12 weeks)", "Delhivery", "Gurugram", "Logistics", "SUPPLY_CHAIN", ["Route Optimization", "Demand Forecasting", "Data Analysis", "Logistics Planning"], "3–5"],
+  ["job-infosys-fellowship-secops", "Pre-Exit Fellowship: Security Operations (12 weeks)", "Infosys", "Bengaluru", "IT Services", "CYBERSECURITY", ["Network Security", "Incident Response", "Risk Assessment", "Security Operations Monitoring"], "4–6"],
+  ["job-mahindra-fellowship-fleet", "Pre-Exit Fellowship: Fleet Operations (12 weeks)", "Mahindra Logistics", "Pune", "Logistics", "SUPPLY_CHAIN", ["Fleet Management", "Logistics Planning", "Preventive Maintenance", "Data Analysis"], "3–5"],
   ["job-lt-contracts", "Contracts & Vendor Manager", "Larsen & Toubro", "Mumbai", "Infrastructure", "PROGRAM_MANAGEMENT", ["Contract Management", "Stakeholder Management", "Vendor Management", "Budgeting", "Risk Assessment"], "15–22"],
 ] as const;
+
+/** 12-week pre-exit fellowships: a serving person can start about 180 days (T-180) before leaving. */
+const FELLOWSHIP_IDS: ReadonlySet<string> = new Set(["job-delhivery-fellowship-network", "job-infosys-fellowship-secops", "job-mahindra-fellowship-fleet"]);
+
+/** Inclusion and track tags on curated demo roles. */
+const JOB_TAGS: Record<string, readonly string[]> = {
+  "job-infosys-ld": ["Women Veterans"],
+  "job-hdfc-grc": ["Women Veterans"],
+  "job-apollo-ops": ["Women Veterans", "PwD-Inclusive"],
+  "job-tcs-soc": ["PwD-Inclusive", "GCC / Tech Fast-Track"],
+  "job-cbre-fm": ["PwD-Inclusive"],
+  "job-wipro-bcp": ["GCC / Tech Fast-Track"],
+  "job-infosys-fellowship-secops": ["GCC / Tech Fast-Track"],
+  "job-mahindra-fellowship-fleet": ["Agniveer-Friendly"],
+  "job-delhivery-fellowship-network": ["Agniveer-Friendly", "Women Veterans"],
+  "job-bluedart-wh": ["Agniveer-Friendly"],
+  "job-tatalogistics-wh": ["Agniveer-Friendly"],
+};
 
 /** Ids of the curated demo jobs; the offline sync CLI will not overwrite them unless explicitly told to. */
 export const SEED_JOB_IDS: ReadonlySet<string> = new Set(JOBS.map((job) => job[0]));
@@ -240,15 +261,16 @@ export function seedDatabase(db: DatabaseSync): void {
     // databases created before these columns existed pick up the correct labels.
     const job = db.prepare(
       `INSERT INTO jobs (id, title, employer, location, sector, family_id, required_skills, salary_range_lpa, verified,
-         source_type, last_verified_at, zero_fee_verified)
-       VALUES (?,?,?,?,?,?,?,?,1,?,?,?)
+         source_type, last_verified_at, zero_fee_verified, role_track, inclusion_tags)
+       VALUES (?,?,?,?,?,?,?,?,1,?,?,?,?,?)
        ON CONFLICT(id) DO UPDATE SET source_type = excluded.source_type,
-         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified
+         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified,
+         role_track = excluded.role_track, inclusion_tags = excluded.inclusion_tags
          WHERE jobs.source_type = 'curated_demo'`,
     );
     // The WHERE above means a row later taken over by the offline sync CLI is never reset by the seed.
     for (const [id, title, employer, location, sector, family, skills, salary] of JOBS) {
-      job.run(id, title, employer, location, sector, family, j(skills), salary, JOB_PROVENANCE.sourceType, JOB_PROVENANCE.lastVerifiedAt, JOB_PROVENANCE.zeroFeeVerified);
+      job.run(id, title, employer, location, sector, family, j(skills), salary, JOB_PROVENANCE.sourceType, JOB_PROVENANCE.lastVerifiedAt, JOB_PROVENANCE.zeroFeeVerified, FELLOWSHIP_IDS.has(id) ? "PRE_EXIT_FELLOWSHIP" : "FULL_TIME", j(JOB_TAGS[id] ?? []));
     }
 
     const course = db.prepare(

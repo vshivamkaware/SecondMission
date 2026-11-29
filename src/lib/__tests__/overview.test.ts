@@ -16,7 +16,7 @@ const job = (id: string, title: string, employer: string): Job => ({
   sourceType: "curated_demo",
   lastVerifiedAt: "2026-11-20",
   zeroFeeVerified: true,
-  sourceUrl: null, closed: false, postedByEmployer: false,
+  sourceUrl: null, closed: false, postedByEmployer: false, roleTrack: "FULL_TIME", inclusionTags: [],
 });
 
 const match = (score: number, j: Job): JobMatch => ({ job: j, scorePercent: score, matchedSkills: [], missingSkills: [] });

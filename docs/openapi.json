@@ -1860,7 +1860,28 @@
           "salaryRangeLpa": {
             "type": "string",
             "example": "10-15",
-            "description": "Lakh rupees per year, low-high, at most 200."
+            "description": "Lakh rupees per year, low-high, at most 200. For a fellowship this is the stipend."
+          },
+          "roleTrack": {
+            "type": "string",
+            "enum": [
+              "FULL_TIME",
+              "PRE_EXIT_FELLOWSHIP"
+            ],
+            "default": "FULL_TIME"
+          },
+          "inclusionTags": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string",
+              "enum": [
+                "Women Veterans",
+                "PwD-Inclusive",
+                "GCC / Tech Fast-Track",
+                "Agniveer-Friendly"
+              ]
+            }
           }
         }
       },
@@ -2581,6 +2602,8 @@
           "verified",
           "closed",
           "postedByEmployer",
+          "roleTrack",
+          "inclusionTags",
           "sourceType",
           "lastVerifiedAt",
           "zeroFeeVerified",
@@ -2647,6 +2670,26 @@
           "postedByEmployer": {
             "type": "boolean",
             "description": "True for a role an employer account posted itself: not verified by SecondMission, fee status unverified."
+          },
+          "roleTrack": {
+            "type": "string",
+            "enum": [
+              "FULL_TIME",
+              "PRE_EXIT_FELLOWSHIP"
+            ],
+            "description": "FULL_TIME, or a 12-week PRE_EXIT_FELLOWSHIP that a serving person can start about 180 days before leaving."
+          },
+          "inclusionTags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Women Veterans",
+                "PwD-Inclusive",
+                "GCC / Tech Fast-Track",
+                "Agniveer-Friendly"
+              ]
+            }
           }
         }
       },

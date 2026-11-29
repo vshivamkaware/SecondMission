@@ -393,6 +393,8 @@ curl -s -X POST http://localhost:3000/api/employer/jobs -b employer-cookies.txt 
   -d '{"title":"Depot Operations Manager","location":"Nagpur","sector":"Logistics","familyId":"SUPPLY_CHAIN","requiredSkills":["Warehouse Operations","Inventory Management","Team Leadership"],"salaryRangeLpa":"10-15"}'
 ```
 
+Optional fields: `roleTrack` (`FULL_TIME` default, or `PRE_EXIT_FELLOWSHIP`: a 12-week fellowship a serving person can start about 180 days before leaving; the salary is then a stipend) and `inclusionTags` (any of `Women Veterans`, `PwD-Inclusive`, `GCC / Tech Fast-Track`, `Agniveer-Friendly`; others are `400`). Every job returned by the API carries `roleTrack` and `inclusionTags`.
+
 `201` with `{ "job": {…} }`. The job is `verified: false`, `zeroFeeVerified: false`, `postedByEmployer: true`, so veterans see it labelled as unverified. Validation (`400`): title 3 to 80 plain characters, city 2 to 60, `sector` from the sector list, `familyId` a civilian role family, **3 to 8** different skills from the platform vocabulary, salary `low-high` in lakh rupees (low at least 1, high at most 200, high not below low).
 
 ### PATCH /api/employer/jobs: close or reopen

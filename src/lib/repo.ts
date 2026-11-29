@@ -155,6 +155,8 @@ interface JobRow {
   source_url: string | null;
   closed: number;
   owner_user_id: string | null;
+  role_track: Job["roleTrack"];
+  inclusion_tags: string;
 }
 
 export function toJob(r: JobRow): Job {
@@ -174,6 +176,8 @@ export function toJob(r: JobRow): Job {
     sourceUrl: r.source_url ?? null,
     closed: r.closed === 1,
     postedByEmployer: r.owner_user_id !== null,
+    roleTrack: r.role_track,
+    inclusionTags: list(r.inclusion_tags),
   };
 }
 

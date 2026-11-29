@@ -53,8 +53,8 @@ export function createRole(userId: string, company: string, input: RoleInput): J
   const id = `job-${slug}-${crypto.randomUUID().replace(/-/g, "").slice(0, 8)}`;
   run(
     `INSERT INTO jobs (id, title, employer, location, sector, family_id, required_skills, salary_range_lpa, verified,
-       source_type, last_verified_at, zero_fee_verified, closed, owner_user_id)
-     VALUES (?,?,?,?,?,?,?,?,0,'partner_feed',?,0,0,?)`,
+       source_type, last_verified_at, zero_fee_verified, closed, owner_user_id, role_track, inclusion_tags)
+     VALUES (?,?,?,?,?,?,?,?,0,'partner_feed',?,0,0,?,?,?)`,
     id,
     input.title,
     company,
@@ -65,6 +65,8 @@ export function createRole(userId: string, company: string, input: RoleInput): J
     input.salaryRangeLpa,
     new Date().toISOString().slice(0, 10),
     userId,
+    input.roleTrack,
+    JSON.stringify(input.inclusionTags),
   );
   return getJob(id) as Job;
 }
