@@ -3,6 +3,7 @@
 import { Loader2 } from "lucide-react";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { VeteranProfile } from "@/types/domain";
+import { FamilyHub } from "./FamilyHub";
 import { JobMatchList } from "./JobMatchList";
 import { MentorList } from "./MentorList";
 import { ReskillingList } from "./ReskillingList";
@@ -15,6 +16,7 @@ const TABS = [
   { id: "jobs", label: "Verified Jobs" },
   { id: "courses", label: "Reskilling Pathways" },
   { id: "mentors", label: "Veteran Mentors" },
+  { id: "family", label: "Family Hub" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -115,6 +117,9 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
       </div>
       <div id="panel-mentors" role="tabpanel" aria-labelledby="tab-mentors" hidden={tab !== "mentors"} className="no-print">
         {tab === "mentors" ? matchPanel((data) => <MentorList data={data} onChanged={matches.reload} />) : null}
+      </div>
+      <div id="panel-family" role="tabpanel" aria-labelledby="tab-family" hidden={tab !== "family"} className="no-print">
+        {tab === "family" ? <FamilyHub mode="veteran" /> : null}
       </div>
     </div>
   );
