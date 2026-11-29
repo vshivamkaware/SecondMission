@@ -60,6 +60,9 @@ const JARGON: Array<[RegExp, string]> = [
   [/\badjutant\b/gi, "administrative lead"],
 ];
 
+/** Prepositions left hanging once a redacted phrase is removed from a sentence. */
+const DANGLING_TAIL = /(?:\s+(?:in|at|during|with|from|to|of|on|and|under|near|for|by))+$/i;
+
 const MIN_BULLETS = 3;
 const MAX_BULLETS = 8;
 
@@ -129,7 +132,15 @@ function plainLanguage(text: string): string {
 function accomplishmentBullets(accomplishments: string): string[] {
   return redactSensitiveContent(accomplishments)
     .split(/[\n.;]+/)
-    .map((line) => plainLanguage(line.replace(/\[REDACTED\]/g, "").replace(/\s+/g, " ").trim()))
+    .map((line) =>
+      plainLanguage(
+        line
+          .replace(/\[REDACTED\]/g, "")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(DANGLING_TAIL, ""),
+      ),
+    )
     .filter((line) => line.length >= 12)
     .map((line) => line.charAt(0).toUpperCase() + line.slice(1));
 }

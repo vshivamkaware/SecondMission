@@ -148,6 +148,7 @@ describe("skill translator", () => {
     const joined = bullets.join(" ");
     expect(joined).not.toMatch(/Battalion|Vijay|jawans|SOPs/i);
     expect(joined).toContain("team members");
+    expect(bullets.every((b) => !/\s(?:in|at|during|with)$/i.test(b))).toBe(true);
     expect(joined).toContain("Cut vehicle turnaround time by 20 percent");
   });
 
