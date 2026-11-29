@@ -16,7 +16,7 @@ const TABS: { href: string; label: string; icon: LucideIcon }[] = [
 export function EmployerTabs({ newApplications }: { newApplications: number }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Employer sections" className="no-print no-scrollbar -mx-1 flex gap-1 overflow-x-auto border-b border-line px-1 lg:hidden">
+    <nav aria-label="Employer sections" className="no-print -mx-1 flex flex-wrap gap-1 border-b border-line px-1 lg:hidden">
       {TABS.map(({ href, label, icon: Icon }) => {
         const active = pathname === href;
         return (

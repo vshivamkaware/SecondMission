@@ -130,7 +130,7 @@ const STORIES = [
     who: "Agniveer · 4-year exit · Vehicle maintenance",
     from: "Fleet maintenance and training",
     to: "Fleet maintenance associate",
-    tone: "bg-[#047857]",
+    tone: "bg-ok",
     skills: ["Preventive Maintenance", "Safety Compliance", "Training & Development"],
     helped: "A 12-week pre-exit fellowship started before leaving service, and an NSQF credit bridge kept the door to a degree open.",
   },

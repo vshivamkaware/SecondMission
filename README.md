@@ -20,8 +20,9 @@ SecondMission translates **non-sensitive** experience into civilian competencies
 | **Trust & provenance**: every job and course shows its source, last-verified date and zero-fee status, e.g. *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026*, so demo data is never mistaken for a live feed | `src/lib/provenance.ts`, `ProvenanceBadge` |
 | **Dashboard UI**: fixed sidebar (your workspace, workspace shortcuts, trust links), sticky top bar with a **Ctrl/Cmd+K command palette**, mobile drawer, and **light and dark themes** (system default, remembered, WCAG-checked by tests) | `AppShell`, `src/lib/nav.ts`, `src/lib/theme.ts` |
 | **Family Transition Hub**: ECHS, SPARSH, Zila Sainik Board, housing, schooling, finance; veteran-owned sharing lock enforced by the API | `FamilyHub`, `/api/family` |
-| **Verified Employer Portal**: consented profiles only, filter by competency, interview invites | `/employer` |
-| **Impact & SaaS Metrics**: live DB outcomes + B2B sustainability model + responsible-design audit | `/impact` |
+| **Verified Employer Portal** | Consented profiles only, filter by competency, shortlist/interview/decline pipeline, interview invites and role posting (`/employer`) |
+| **Provider & Support Portals** | Skilling providers manage pathways and learners (`/provider`); veteran-support organisations manage resources and help requests (`/organization`) |
+| **Impact & SaaS Metrics** | Live DB outcomes + B2B sustainability model + responsible-design audit (`/impact`) |
 
 All translation, redaction, matching and phrasing is **deterministic and works with zero API keys**.
 
@@ -70,6 +71,8 @@ npm run jobs:sync -- --url https://example.org/feed.json                 # expli
 
 Every job records `sourceType`, `sourceUrl`, `lastVerifiedAt` and `zeroFeeVerified` (the last defaults to **false**). Seeded demo jobs are never overwritten unless `--overwrite-demo` is passed. See [Job sync](docs/job-sync.md).
 
+An optional Python utility (`python scripts/sync_real_data.py`, standard library only) is also included to verify official Indian portal URLs (DGR, SWAYAM, NIELIT, IGNOU, Skill India Digital) and upsert public job feeds with provenance into `data/secondmission.db`.
+
 ## Architecture
 
 ```
@@ -114,7 +117,7 @@ Source map: `src/lib` (domain logic and data access), `src/data/skills.json` (lo
 
 **Honest limits.** The shield is a pattern-based safety net, not a guarantee: it cannot recognise every sensitive detail, and a deliberate evasion (for example spelling out a codename in a novel way) can slip through. The veteran's consent confirmation is the final human check. A number directly before a regiment name ("12 Jat") is treated as a unit, which can occasionally flag harmless text.
 
-> Sign-in uses real sessions: every veteran, employer and family account works only on its own data, enforced by the API (`401` signed out, `403` wrong account type). Seeded demo accounts (password `demo1234`): `rajesh.veteran@secondmission.in`, `hr@tatalogistics.in` (employer for Tata Logistics, which owns three seeded roles), `sunita.family@secondmission.in`. Employers register with a company and get a workspace with a dashboard, candidates, applications (shortlist / interview / decline, with veteran notifications), invites and role posting. There is no email verification, password reset or MFA yet.
+> Sign-in uses real sessions: all six account types (`veteran`, `employer`, `family`, `provider`, `organization`, `admin`) work only on their own data, enforced by the API (`401` signed out, `403` wrong account type). Seeded demo accounts (password `demo1234`, available via 1-click sign-in on `/login`): `rajesh.veteran@secondmission.in` (Veteran), `hr@tatalogistics.in` (Employer — Tata Logistics), `sunita.family@secondmission.in` (Family), plus seeded Provider, Support Organisation and Admin demo accounts. There is no email verification, password reset or MFA yet.
 
 ## 90-second demo script
 
@@ -149,10 +152,10 @@ All GET handlers are `force-dynamic` so demo mutations show immediately. Databas
 ## Testing and verification
 
 ```bash
-npm test            # 227 tests: OPSEC + PII, translator, skills vocabulary, matcher, bridge, provenance, ATS text, job feed + sync, database migration, API integration, OpenAPI contract, offline guards
+npm test            # 427 tests across 33 files: OPSEC + PII, translator, skills vocabulary, NCO/Agniveer, matcher, tracks, bridge, provenance, ATS text, job feed + sync, database migration, API integration, role isolation, OpenAPI contract, theme tokens, nav, offline guards
 npx tsc --noEmit    # type check
-npm run lint
-npm run build
+npm run lint        # ESLint
+npm run build       # production Next.js build
 ```
 
 API integration tests run the real route handlers against an in-memory database and cover consent enforcement, OPSEC rejection before writes, role gates, idempotent writes, the family lock and BigInt-safe JSON.

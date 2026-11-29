@@ -178,7 +178,7 @@ export function LoginForm({ initialMode = "login", initialRole = "veteran" }: { 
           ) : null}
 
           {/* Honeypot: hidden from people and assistive tech; bots that fill every field get refused. */}
-          <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <div aria-hidden className="sr-only">
             <label htmlFor="auth-website">Website</label>
             <input id="auth-website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
           </div>

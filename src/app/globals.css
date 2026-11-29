@@ -202,13 +202,38 @@ body::-webkit-scrollbar,
   color: #ff9b9b !important;
 }
 .swagger-ui select {
-  appearance: none !important;
-  -webkit-appearance: none !important;
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+  background-image: none !important;
+}
+.swagger-ui .opblock-summary {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+.swagger-ui .opblock-summary-path {
+  max-width: 100% !important;
+  word-break: break-word !important;
+}
+.swagger-ui .table-container {
+  overflow-x: auto !important;
+}
+.swagger-ui pre,
+.swagger-ui code {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
 }
 .swagger-ui .copy-to-clipboard {
   background: #f3f4f6 !important;
   border: 1px solid #cbd5e1 !important;
   border-radius: 6px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  flex-shrink: 0 !important;
+  padding: 4px !important;
+}
+.swagger-ui .copy-to-clipboard button {
+  min-width: 20px !important;
+  min-height: 20px !important;
 }
 .swagger-ui .model-box-control,
 .swagger-ui .models-control {
@@ -217,7 +242,7 @@ body::-webkit-scrollbar,
 
 /* Surfaces */
 @utility card {
-  @apply rounded-xl border border-line bg-card p-5 shadow-xs sm:p-6;
+  @apply min-w-0 rounded-xl border border-line bg-card p-5 shadow-xs sm:p-6;
 }
 @utility card-inset {
   @apply rounded-lg border border-line bg-surface-muted p-4;
