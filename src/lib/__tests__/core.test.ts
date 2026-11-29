@@ -59,6 +59,65 @@ describe("OPSEC guard", () => {
   });
 });
 
+describe("OPSEC guard: expanded Indian Armed Forces patterns", () => {
+  it.each([
+    ["Op Rakshak", "OPERATIONAL_TERM"],
+    ["Op-Parakram", "OPERATIONAL_TERM"],
+    ["Operation Vijay", "OPERATIONAL_TERM"],
+    ["Line of Control", "OPERATIONAL_TERM"],
+    ["line of actual control", "OPERATIONAL_TERM"],
+    ["5 Para", "UNIT_FORMATION"],
+    ["3 GR", "UNIT_FORMATION"],
+    ["10 Sikh", "UNIT_FORMATION"],
+    ["Mahar Regiment", "UNIT_FORMATION"],
+    ["Sikh Regt", "UNIT_FORMATION"],
+    ["Gorkha Rifles", "UNIT_FORMATION"],
+    ["Maratha Light Infantry", "UNIT_FORMATION"],
+    ["Para (SF)", "UNIT_FORMATION"],
+    ["Para Commando", "UNIT_FORMATION"],
+    ["Armd", "UNIT_FORMATION"],
+    ["Arty", "UNIT_FORMATION"],
+    ["Rif", "UNIT_FORMATION"],
+    ["Bn", "UNIT_FORMATION"],
+    ["Regt", "UNIT_FORMATION"],
+    ["AFB", "UNIT_FORMATION"],
+    ["forward post", "LOCATION"],
+    ["border sector", "LOCATION"],
+    ["sector HQ", "LOCATION"],
+    ["cantonment sector", "LOCATION"],
+    ["ops cantonment", "LOCATION"],
+  ])("flags %s as %s", (text, category) => {
+    const result = scanForSensitiveContent(`I served at ${text} for years`);
+    expect(result.safe).toBe(false);
+    expect(result.findings.some((f) => f.category === category)).toBe(true);
+    expect(result.redactedText).toContain("[REDACTED]");
+  });
+
+  it.each([
+    "Managed a warehouse in Pune and a hub in Bengaluru",
+    "Worked in the banking sector and the private sector",
+    "Led operations for a plant in Navi Mumbai",
+    "Operation Manager for a logistics firm",
+    "Op Ed writer and Op Amp circuit design",
+    "Lived near the Pune cantonment area",
+    "Wrote a paragraph about the Sikh community festival",
+    "Supply chain optimization with ISO 45001 audits",
+  ])("does not flag ordinary civilian text: %s", (text) => {
+    expect(scanForSensitiveContent(text).safe).toBe(true);
+  });
+
+  it("documents the accepted trade-off: a number directly before a regiment name reads as a unit", () => {
+    const { findings } = scanForSensitiveContent("Trained 12 Jat students in welding");
+    expect(findings.map((f) => f.match)).toEqual(["12 Jat"]);
+  });
+
+  it("redacts shorthand units and codenames together without leaving fragments", () => {
+    const redacted = redactSensitiveContent("Posted to 5 Para during Op Rakshak near the Line of Control.");
+    expect(redacted).not.toMatch(/Para|Rakshak|Line of Control/);
+    expect(scanForSensitiveContent(redacted).safe).toBe(true);
+  });
+});
+
 const base: TranslatorInput = {
   branch: "ARMY",
   cadre: "JCO",
