@@ -416,8 +416,8 @@ curl -s -X PATCH http://localhost:3000/api/family \
 ### Seed ids you can use in examples
 
 - **Veterans:** `vet-demo` (draft), `vet-peer-1`, `vet-peer-2`, `vet-peer-3` (published)
-- **Jobs:** `job-flipkart-scm`, `job-mahindra-fleet`, `job-lt-reliability`, `job-tatamotors-qa`, `job-tcs-soc`, `job-hdfc-grc`, `job-aiesl-ame`, `job-tasl-avionics`, `job-jsw-ehs`, `job-cbre-fm`, `job-tataprojects-pm`, `job-infosys-ld`, `job-apollo-ops`
-- **Courses:** `course-dgr-scm`, `course-pmp`, `course-lss`, `course-sec`, `course-iso45001`, `course-car66`, `course-healthadmin`, `course-hr`, `course-facilities`
+- **Jobs:** `job-flipkart-scm`, `job-mahindra-fleet`, `job-lt-reliability`, `job-tatamotors-qa`, `job-tcs-soc`, `job-hdfc-grc`, `job-aiesl-ame`, `job-tasl-avionics`, `job-jsw-ehs`, `job-cbre-fm`, `job-tataprojects-pm`, `job-infosys-ld`, `job-apollo-ops`, `job-bluedart-wh`, `job-delhivery-planning`, `job-itc-qms`, `job-wipro-bcp`, `job-lt-contracts`
+- **Courses:** `course-dgr-scm`, `course-pmp`, `course-lss`, `course-sec`, `course-iso45001`, `course-car66`, `course-healthadmin`, `course-hr`, `course-facilities`, `course-erp`, `course-iso9001`, `course-bcm`, `course-contracts`
 - **Mentors:** `mentor-army-scm`, `mentor-navy-reliability`, `mentor-iaf-ame`, `mentor-army-soc`, `mentor-army-fleet`, `mentor-navy-pm`, `mentor-iaf-ld`
 - **Family tasks:** `fam-housing`, `fam-school`, `fam-echs`, `fam-sparsh`, `fam-zsb`, `fam-finance`, `fam-insurance`, `fam-docs`
 

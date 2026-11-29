@@ -162,7 +162,7 @@ Jobs and courses carry `source_type` (`curated_demo` | `dgr_reference` | `partne
 
 ### Seed data
 
-`seed.ts` inserts 4 profiles (1 draft demo veteran + 3 published peers), 13 jobs, 9 courses, 7 mentors, 8 family tasks and baseline impact events. It runs inside one transaction. Rows are inserted with `INSERT OR IGNORE` (or, for jobs and courses, an upsert that refreshes only the three provenance columns), so running it repeatedly changes nothing and never overwrites veteran data.
+`seed.ts` inserts 4 profiles (1 draft demo veteran + 3 published peers), 18 jobs, 13 courses, 7 mentors, 8 family tasks and baseline impact events. It runs inside one transaction. Rows are inserted with `INSERT OR IGNORE` (or, for jobs and courses, an upsert that refreshes only the three provenance columns), so running it repeatedly changes nothing and never overwrites veteran data.
 
 ## Pages versus API
 

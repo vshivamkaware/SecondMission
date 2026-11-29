@@ -126,6 +126,11 @@ const JOBS = [
   ["job-tataprojects-pm", "Program Manager, Infrastructure", "Tata Projects", "Hyderabad", "Infrastructure", "PROGRAM_MANAGEMENT", ["Project Management", "Budgeting", "Risk Assessment", "Team Leadership", "Vendor Management"], "16–24"],
   ["job-infosys-ld", "Learning & Development Manager", "Infosys", "Bengaluru", "IT Services", "HR_LEARNING", ["Training & Development", "HR Administration", "Data Analysis", "Documentation & Compliance", "Team Leadership"], "12–18"],
   ["job-apollo-ops", "Hospital Operations Manager", "Apollo Hospitals", "Chennai", "Healthcare", "HEALTHCARE_OPS", ["Healthcare Administration", "Inventory Management", "Emergency Response", "Documentation & Compliance", "Procurement"], "10–16"],
+  ["job-bluedart-wh", "Warehouse Operations Manager", "Blue Dart", "Bhiwandi", "Logistics", "SUPPLY_CHAIN", ["Warehouse Operations", "Inventory Management", "ERP Systems", "Team Leadership", "Safety Compliance"], "10–15"],
+  ["job-delhivery-planning", "Demand & Network Planning Analyst", "Delhivery", "Gurugram", "Logistics", "SUPPLY_CHAIN", ["Demand Forecasting", "Route Optimization", "Data Analysis", "Logistics Planning", "ERP Systems"], "9–14"],
+  ["job-itc-qms", "Quality Systems Manager", "ITC", "Bengaluru", "FMCG Manufacturing", "MANUFACTURING_OPS", ["Quality Management Systems", "Root Cause Analysis", "Compliance Auditing", "Lean Process Improvement", "Team Leadership"], "12–18"],
+  ["job-wipro-bcp", "Business Continuity & Security Operations Lead", "Wipro", "Pune", "IT Services", "CYBERSECURITY", ["Business Continuity Planning", "Security Operations Monitoring", "Access Control", "Risk Assessment", "Incident Response"], "13–20"],
+  ["job-lt-contracts", "Contracts & Vendor Manager", "Larsen & Toubro", "Mumbai", "Infrastructure", "PROGRAM_MANAGEMENT", ["Contract Management", "Stakeholder Management", "Vendor Management", "Budgeting", "Risk Assessment"], "15–22"],
 ] as const;
 
 const COURSES = [
@@ -138,6 +143,10 @@ const COURSES = [
   ["course-healthadmin", "Hospital & Healthcare Administration", "DGR-empanelled institute", 16, ["Healthcare Administration", "Procurement", "Emergency Response", "Documentation & Compliance"], "Subsidised for JCO/OR medical and field logistics trades; Officers can join self-funded batches.", ["JCO", "OR", "OFFICER"]],
   ["course-hr", "HR Analytics & Labour Law for Managers", "Management institute extension programme", 8, ["HR Administration", "Training & Development", "Data Analysis", "Team Leadership"], "Suitable for Personnel & Training Administration trades across all cadres.", ["OFFICER", "JCO", "OR"]],
   ["course-facilities", "Facilities & Electrical Systems Management", "Skill-council certified provider", 10, ["Electrical Systems", "Preventive Maintenance", "Civil Works Supervision", "Safety Compliance"], "NSQF-aligned; subsidised seats for JCO/OR from engineering trades.", ["JCO", "OR"]],
+  ["course-erp", "ERP Foundations for Supply Chain (SAP MM/WM)", "Industry training partner", 8, ["ERP Systems", "Warehouse Operations", "Inventory Management", "Demand Forecasting"], "Open to all cadres; hands-on with stock, warehouse and planning transactions. Self-funded unless a sponsor covers it.", ["OFFICER", "JCO", "OR"]],
+  ["course-iso9001", "ISO 9001 Lead Auditor & Root Cause Analysis", "IRCA-recognised provider", 5, ["Quality Management Systems", "Compliance Auditing", "Root Cause Analysis"], "Open to all cadres; a common step from maintenance and inspection trades into quality roles.", ["OFFICER", "JCO", "OR"]],
+  ["course-bcm", "Business Continuity & Security Operations Foundations", "Industry training partner", 6, ["Business Continuity Planning", "Security Operations Monitoring", "Access Control"], "Suits security, signals and risk-management trades; subsidised seats may be available for JCO/OR through resettlement tie-ups.", ["OFFICER", "JCO", "OR"]],
+  ["course-contracts", "Contract & Stakeholder Management for Procurement Professionals", "Management institute extension programme", 6, ["Contract Management", "Stakeholder Management", "Vendor Management"], "Aimed at Officers and senior JCOs moving into procurement or programme roles; self-funded.", ["OFFICER", "JCO"]],
 ] as const;
 
 const MENTORS = [
