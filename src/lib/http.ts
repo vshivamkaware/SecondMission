@@ -81,3 +81,13 @@ export function requireVerified(actor: Actor): Response | null {
     { verification: actor.verification },
   );
 }
+
+/** A skilling-provider actor, guaranteed to belong to an organisation. Pathways and learners are scoped to the account. */
+export type ProviderActor = Actor & { company: string };
+
+export function authorizeProvider(request: Request, forbidden?: string): ProviderActor | Response {
+  const actor = authorize(request, ["provider"], forbidden);
+  if (actor instanceof Response) return actor;
+  if (!actor.company) return fail(403, "Your provider account has no organisation name.");
+  return { ...actor, company: actor.company };
+}

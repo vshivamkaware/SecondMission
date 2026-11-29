@@ -379,6 +379,22 @@ curl -s -X PATCH http://localhost:3000/api/family \
 
 ---
 
+## Skilling providers
+
+Provider accounts (register with `role: "provider"` and an organisation name) start `PENDING` like employers and cannot post until verified. They only ever reach their own pathways and those pathways' learners.
+
+| Call | What it does |
+| --- | --- |
+| `GET /api/provider/courses` | The provider's pathways, open first, with `learners`, `completed` and `confirmed` counts |
+| `POST /api/provider/courses` | Post a pathway: `{ title, durationWeeks, teachesSkills[1-6], eligibilityNote, cadres[] }`. `201`; veterans see it labelled provider-posted and unverified. `403` until verified, `422` with `reasons` for fees, links, phone numbers or chat-app contact, `429` after 10 a day |
+| `PATCH /api/provider/courses` | `{ courseId, status: "OPEN" \| "CLOSED" }`. A closed pathway is hidden and cannot be started (`400`) |
+| `GET /api/provider/learners` | Veterans on the provider's pathways: `enrollmentId`, `courseTitle`, `veteranName` (display name only), `status`, `confirmed` |
+| `PATCH /api/provider/learners` | `{ enrollmentId, confirmed: true }` confirms a completion the veteran reported (`409` if not yet reported, `404` if not the provider's learner) |
+
+### PATCH /api/pathways: report a completion
+
+**Veteran only.** `{ "courseId": "course-dgr-scm", "status": "COMPLETED" }`. The veteran must have started the pathway (`404` otherwise). It is voluntary, counted once (`TRAINING_COMPLETED`), and the provider may then confirm it. `GET /api/matches` returns `enrollments: [{ courseId, status, confirmed }]`.
+
 ## Trust and abuse limits
 
 | Limit | Value | Response |

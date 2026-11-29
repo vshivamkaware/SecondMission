@@ -195,6 +195,8 @@ const CREDIT_BRIDGE_COURSES: ReadonlySet<string> = new Set([
   "course-iso45001",
 ]);
 
+const DEMO_PROVIDER_COURSES = ["course-erp", "course-iso9001"] as const;
+
 const COURSES = [
   ["course-dgr-scm", "Logistics, Fleet & Supply Chain Management (DGR Resettlement)", "DGR-empanelled training partner", 12, ["Procurement", "Vendor Management", "Inventory Management", "Fleet Management", "Data Analysis"], "Resettlement courses are typically subsidised for JCO/OR; Officers usually self-fund. Confirm current terms with DGR / Zila Sainik Board.", ["JCO", "OR", "OFFICER"]],
   ["course-pmp", "PMP Certification Prep", "PMI Authorized Training Partner", 6, ["Project Management", "Budgeting", "Risk Assessment", "Vendor Management"], "Officer and senior JCO pathway; 35 contact hours satisfy the PMP prerequisite. Self-funded, partly DGR-assisted.", ["OFFICER", "JCO"]],
@@ -340,6 +342,11 @@ export function seedDatabase(db: DatabaseSync): void {
     userStmt.run("user-emp", "Priya Menon (Employer)", "hr@tatalogistics.in", demoPassHash, "employer", NOW);
     userStmt.run("user-fam", "Sunita N. (Family)", "sunita.family@secondmission.in", demoPassHash, "family", NOW);
     userStmt.run("user-admin", "Platform Admin", "admin@secondmission.in", demoPassHash, "admin", NOW);
+    userStmt.run("user-prov", "Asha Rao (Skilling provider)", "provider@secondmission.in", demoPassHash, "provider", NOW);
+    // The demo provider owns two pathways so its workspace is not empty.
+    db.prepare("UPDATE users SET company = 'SkillBridge Academy (demo)' WHERE id = 'user-prov' AND company IS NULL").run();
+    const ownedCourse = db.prepare("UPDATE reskilling_courses SET provider_user_id = 'user-prov' WHERE id = ? AND provider_user_id IS NULL");
+    for (const id of DEMO_PROVIDER_COURSES) ownedCourse.run(id);
     // The demo employer works for Tata Logistics, which owns three seeded roles.
     db.prepare("UPDATE users SET company = 'Tata Logistics' WHERE id = 'user-emp' AND company IS NULL").run();
     // Demo accounts: the veteran owns the demo profile and the family member follows that same veteran.

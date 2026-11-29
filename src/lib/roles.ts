@@ -29,4 +29,4 @@ export function isPublicPath(pathname: string): boolean {
 }
 
 /** Account types a visitor may create. Admin accounts are never self-registered. */
-export const REGISTRABLE_ROLES: readonly DemoRole[] = ["veteran", "family", "employer"];
+export const REGISTRABLE_ROLES: readonly DemoRole[] = ["veteran", "family", "employer", "provider"];

@@ -203,6 +203,18 @@ Veterans are told about everything you do: an invite, a shortlist, an interview 
 
 ---
 
+## Skilling provider workspace (`/provider`)
+
+For training institutes and skilling providers. Register as **Skilling provider** with your organisation name; a new account is *pending* until the SecondMission team verifies it (you can look around, but posting is locked). Tabs:
+
+- **Dashboard**: open pathways, learners, reported completions, completion rate, popular pathways, recent activity, and how many completions wait for your confirmation.
+- **Pathways**: **Post a pathway** (title, weeks, who it is open to, who it suits, 1 to 6 skills it teaches), close or reopen it. Veterans see it labelled *provider-posted, not yet verified by SecondMission*. Text that asks for a fee, a link, a phone number or WhatsApp is refused.
+- **Learners**: veterans who started your pathways, by display name only. When a veteran reports a completion, **Confirm completion** so it counts as verified.
+
+Veterans start a pathway in **Reskilling Pathways**, can press **I completed this** when done, and see *Completion confirmed by the provider* once you confirm.
+
+---
+
 ## 3. Family View
 
 A **read-only** view of the veteran's transition checklist.

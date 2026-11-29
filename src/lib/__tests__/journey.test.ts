@@ -12,7 +12,7 @@ const full = {
 };
 const matches = (over: Partial<MatchesResponse> = {}): MatchesResponse => ({
   heldSkills: [], gapSkills: [], jobs: [], jobBridges: {}, catalogue: [], courses: [], mentors: [],
-  applications: [], invites: [], startedCourseIds: [], requestedMentorIds: [], requestedMentors: [], ...over,
+  applications: [], invites: [], startedCourseIds: [], requestedMentorIds: [], requestedMentors: [], enrollments: [], ...over,
 });
 
 describe("transition journey", () => {

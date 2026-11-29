@@ -87,7 +87,20 @@ CREATE TABLE IF NOT EXISTS reskilling_courses (
   last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
   zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1)),
   credit_bridge TEXT,
-  source_url TEXT
+  source_url TEXT,
+  provider_user_id TEXT,
+  closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))
+);
+
+CREATE TABLE IF NOT EXISTS enrollments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  course_id TEXT NOT NULL REFERENCES reskilling_courses(id),
+  veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
+  status TEXT NOT NULL DEFAULT 'STARTED' CHECK (status IN ('STARTED','COMPLETED')),
+  started_at TEXT NOT NULL,
+  completed_at TEXT,
+  confirmed INTEGER NOT NULL DEFAULT 0 CHECK (confirmed IN (0,1)),
+  UNIQUE (course_id, veteran_id)
 );
 
 CREATE TABLE IF NOT EXISTS mentors (
@@ -125,7 +138,7 @@ CREATE TABLE IF NOT EXISTS family_tasks (
 
 CREATE TABLE IF NOT EXISTS impact_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  type TEXT NOT NULL CHECK (type IN ('EMPLOYER_CONNECTION','PATHWAY_STARTED','INTERVIEW_SCHEDULED','PLACEMENT_REPORTED','MENTOR_REQUESTED','OPSEC_REDACTED')),
+  type TEXT NOT NULL CHECK (type IN ('EMPLOYER_CONNECTION','PATHWAY_STARTED','INTERVIEW_SCHEDULED','PLACEMENT_REPORTED','MENTOR_REQUESTED','OPSEC_REDACTED','TRAINING_COMPLETED','EMPLOYMENT_RETAINED','SUPPORT_REQUESTED')),
   veteran_id TEXT NOT NULL,
   ref_id TEXT NOT NULL,
   created_at TEXT NOT NULL,
@@ -179,7 +192,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 11;
+const SCHEMA_VERSION = 12;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -235,8 +248,8 @@ export function migrateSchema(db: DatabaseSync): void {
 
   // A new event type for the anonymous OPSEC counter. The CHECK is widened by rebuilding this one table (nothing references it).
   const impactSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'impact_events'").get() as { sql: string } | undefined)?.sql ?? "";
-  if (impactSql && !impactSql.includes("OPSEC_REDACTED")) {
-    const widened = impactSql.replace("'MENTOR_REQUESTED')", "'MENTOR_REQUESTED','OPSEC_REDACTED')");
+  if (impactSql && !impactSql.includes("SUPPORT_REQUESTED")) {
+    const widened = impactSql.replace(/CHECK \(type IN \([^)]*\)\)/, "CHECK (type IN ('EMPLOYER_CONNECTION','PATHWAY_STARTED','INTERVIEW_SCHEDULED','PLACEMENT_REPORTED','MENTOR_REQUESTED','OPSEC_REDACTED','TRAINING_COMPLETED','EMPLOYMENT_RETAINED','SUPPORT_REQUESTED'))");
     if (widened !== impactSql) {
       db.exec("BEGIN");
       try {
@@ -299,6 +312,19 @@ export function migrateSchema(db: DatabaseSync): void {
   if (!hasColumn(db, "jobs", "inclusion_tags")) db.exec("ALTER TABLE jobs ADD COLUMN inclusion_tags TEXT NOT NULL DEFAULT '[]'");
   if (!hasColumn(db, "applications", "updated_at")) db.exec("ALTER TABLE applications ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
   db.exec("UPDATE applications SET updated_at = created_at WHERE updated_at = ''");
+
+  // Skilling providers own pathways they post, and enrollments track each veteran's progress on them.
+  if (!hasColumn(db, "reskilling_courses", "provider_user_id")) db.exec("ALTER TABLE reskilling_courses ADD COLUMN provider_user_id TEXT");
+  if (!hasColumn(db, "reskilling_courses", "closed")) db.exec("ALTER TABLE reskilling_courses ADD COLUMN closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))");
+  // Pathways started before enrollments existed become STARTED enrollments (cohort baseline rows are not real veterans).
+  db.exec(`
+    INSERT OR IGNORE INTO enrollments (course_id, veteran_id, status, started_at)
+    SELECT e.ref_id, e.veteran_id, 'STARTED', e.created_at
+    FROM impact_events e
+    JOIN reskilling_courses c ON c.id = e.ref_id
+    JOIN veteran_profiles p ON p.id = e.veteran_id
+    WHERE e.type = 'PATHWAY_STARTED'
+  `);
 
   // Veterans can pause employer invites.
   if (!hasColumn(db, "veteran_profiles", "invites_open")) {

@@ -64,6 +64,16 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "provider",
+    label: "Skilling",
+    ariaLabel: "Skilling provider tools",
+    items: [
+      { href: "/provider", label: "Provider Dashboard", description: "Learners, completions and your pathways at a glance", icon: "chart", keywords: ["provider", "skilling", "training", "dashboard"], roles: ["provider"] },
+      { href: "/provider/pathways", label: "Pathways", description: "Post, close and reopen your reskilling pathways", icon: "graduation", keywords: ["pathways", "post", "training", "institute"], roles: ["provider"] },
+      { href: "/provider/learners", label: "Learners", description: "Veterans on your pathways, and completions to confirm", icon: "users", keywords: ["learners", "students", "completion", "confirm"], roles: ["provider"] },
+    ],
+  },
+  {
     id: "hiring",
     label: "Hiring",
     ariaLabel: "Hiring tools",

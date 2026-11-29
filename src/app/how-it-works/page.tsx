@@ -69,6 +69,15 @@ const FLOWS: Partial<Record<DemoRole, { heading: string; intro: string; steps: S
       },
     ],
   },
+  provider: {
+    heading: "For skilling providers",
+    intro: "Reach veterans with pathways that close real skill gaps, and show completions that count.",
+    steps: [
+      { href: "/provider/pathways", title: "1. Post a pathway", body: "Describe the course, its length, who it suits and the skills it teaches. Veterans see it labelled as provider-posted until SecondMission verifies it, and any request for fees or links is refused.", cta: "Open Pathways" },
+      { href: "/provider/learners", title: "2. See who started", body: "Veterans who start your pathway appear with their display name and progress. You never see their resume, applications or contact details.", cta: "See learners" },
+      { href: "/provider/learners", title: "3. Confirm completions", body: "Veterans report a completion voluntarily. Confirm the ones you can vouch for so they count as verified training completions in the impact numbers.", cta: "Confirm completions" },
+    ],
+  },
   family: {
     heading: "For families",
     intro: "Follow the transition together, with the veteran’s permission.",
@@ -98,7 +107,7 @@ const FLOWS: Partial<Record<DemoRole, { heading: string; intro: string; steps: S
 export default async function HowItWorksPage() {
   const user = await getPageUser();
   // The signed-in account's own flow comes first; everyone can read the others.
-  const order: DemoRole[] = user ? [user.role, ...(["veteran", "employer", "family"] as const).filter((r) => r !== user.role)] : ["veteran", "employer", "family"];
+  const order: DemoRole[] = user ? [user.role, ...(["veteran", "employer", "provider", "family"] as const).filter((r) => r !== user.role)] : ["veteran", "employer", "provider", "family"];
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-6 sm:px-6 sm:py-8">
@@ -106,7 +115,7 @@ export default async function HowItWorksPage() {
         <p className="kicker">Workflow</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">How SecondMission works</h1>
         <p className="mt-2 max-w-prose leading-relaxed text-slate-ink">
-          Three kinds of account, each with its own private workspace. Translation, matching and resume phrasing are deterministic and need no API key.
+          Veterans, employers, skilling providers and families each have their own private workspace. Translation, matching and resume phrasing are deterministic and need no API key.
         </p>
         {user ? null : (
           <p className="mt-4 flex flex-wrap gap-3">

@@ -26,7 +26,7 @@ const course = (id: string, teachesSkills: string[], cadres: ReskillingCourse["c
   teachesSkills,
   eligibilityNote: "",
   cadres,
-  creditBridge: null, sourceUrl: null,
+  creditBridge: null, sourceUrl: null, postedByProvider: false, closed: false,
   sourceType: "dgr_reference",
   lastVerifiedAt: "2026-11-15",
   zeroFeeVerified: true,

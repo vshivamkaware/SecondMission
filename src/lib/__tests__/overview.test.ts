@@ -33,7 +33,7 @@ const matches = (over: Partial<MatchesResponse> = {}): MatchesResponse => ({
   invites: [],
   startedCourseIds: [],
   requestedMentorIds: [],
-  requestedMentors: [],
+  requestedMentors: [], enrollments: [],
   ...over,
 });
 

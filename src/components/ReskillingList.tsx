@@ -30,6 +30,19 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
   const recommendedIds = new Set(data.courses.map((r) => r.course.id));
   const others = data.catalogue.filter((c) => !recommendedIds.has(c.id));
 
+  async function complete(courseId: string): Promise<void> {
+    setBusyId(courseId);
+    setError(null);
+    try {
+      await api("/api/pathways", { method: "PATCH", body: { courseId, status: "COMPLETED" } });
+      onChanged();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function start(courseId: string): Promise<void> {
     setBusyId(courseId);
     setError(null);
@@ -45,6 +58,7 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
 
   const renderCard = (course: ReskillingCourse, closesSkills: string[], eligible: boolean) => {
     const started = data.startedCourseIds.includes(course.id);
+    const enrollment = data.enrollments?.find((e) => e.courseId === course.id);
     return (
       <li
         key={course.id}
@@ -60,10 +74,18 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
               <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{course.durationWeeks} weeks</span>
             </p>
           </div>
-          <button type="button" className="btn-primary" disabled={started || busyId === course.id} onClick={() => start(course.id)}>
-            <GraduationCap aria-hidden className="size-4" />
-            {started ? "Pathway started" : "Start Pathway"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="btn-primary" disabled={started || busyId === course.id} onClick={() => start(course.id)}>
+              <GraduationCap aria-hidden className="size-4" />
+              {started ? "Pathway started" : "Start Pathway"}
+            </button>
+            {enrollment?.status === "STARTED" ? (
+              <button type="button" className="btn-secondary" disabled={busyId === course.id} onClick={() => complete(course.id)}>I completed this</button>
+            ) : null}
+            {enrollment?.status === "COMPLETED" ? (
+              <span className={enrollment.confirmed ? "badge-ok" : "badge-warn"}>{enrollment.confirmed ? "Completion confirmed by the provider" : "You reported this complete"}</span>
+            ) : null}
+          </div>
         </div>
         {closesSkills.length > 0 ? (
           <div>
@@ -88,7 +110,11 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
           </p>
         ) : null}
         <div className="space-y-1">
-          <ProvenanceBadge provenance={course} />
+          {course.postedByProvider ? (
+            <p className="text-xs font-semibold text-warn-ink">Posted directly by {course.provider}. Not yet verified by SecondMission, so never pay anyone to enrol.</p>
+          ) : (
+            <ProvenanceBadge provenance={course} />
+          )}
           {course.sourceUrl && /^https?:\/\//.test(course.sourceUrl) ? (
             <p className="text-xs">
               <a

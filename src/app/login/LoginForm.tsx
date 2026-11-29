@@ -38,7 +38,7 @@ export function LoginForm({ initialMode = "login", initialRole = "veteran" }: { 
       const payload =
         mode === "login"
           ? { email, password }
-          : { name, email, password, role, website, ...(role === "family" ? { veteranEmail } : {}), ...(role === "employer" ? { company } : {}) };
+          : { name, email, password, role, website, ...(role === "family" ? { veteranEmail } : {}), ...(role === "employer" || role === "provider" ? { company } : {}) };
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -122,20 +122,23 @@ export function LoginForm({ initialMode = "login", initialRole = "veteran" }: { 
                 <label htmlFor="auth-role" className="field-label">Account role</label>
                 <select id="auth-role" className="field" value={role} onChange={(e) => setRole(e.target.value as DemoRole)}>
                   <option value="veteran">Veteran / Transitioning Personnel</option>
-                  <option value="employer">Verified Employer / Recruiter</option>
+                  <option value="employer">Employer / Recruiter</option>
+                  <option value="provider">Skilling provider (training institute)</option>
                   <option value="family">Family Member</option>
                 </select>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-ink">
                   {role === "veteran"
                     ? "You get your own private profile, resume and checklist."
+                    : role === "provider"
+                      ? "You post reskilling pathways and see the display names of veterans who start them. New provider accounts are verified before they can publish."
                     : role === "employer"
-                      ? "You can browse only profiles that veterans have published with consent."
+                      ? "You can browse only profiles that veterans have published with consent. New employer accounts are verified before they can invite."
                       : "You follow one veteran and see their checklist only while they share it."}
                 </p>
               </div>
-              {role === "employer" ? (
+              {role === "employer" || role === "provider" ? (
                 <div>
-                  <label htmlFor="auth-company" className="field-label">Company name</label>
+                  <label htmlFor="auth-company" className="field-label">{role === "provider" ? "Organisation name" : "Company name"}</label>
                   <input
                     id="auth-company"
                     type="text"

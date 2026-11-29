@@ -146,6 +146,9 @@ export interface ReskillingCourse extends ListingProvenance {
   creditBridge: string | null;
   /** Official course or portal URL when verified, or null for illustrative entries. */
   sourceUrl?: string | null;
+  /** True when a skilling-provider account posted it: not verified by SecondMission, fee status unverified. */
+  postedByProvider: boolean;
+  closed: boolean;
 }
 
 export interface CourseRecommendation {
@@ -187,6 +190,12 @@ export type ImpactEventType =
   | "INTERVIEW_SCHEDULED"
   | "PLACEMENT_REPORTED"
   | "MENTOR_REQUESTED"
+  /** A veteran said they finished a pathway (voluntary). */
+  | "TRAINING_COMPLETED"
+  /** A veteran voluntarily reported still being in work after 3, 6 or 12 months. */
+  | "EMPLOYMENT_RETAINED"
+  /** A veteran asked a support organisation for help. */
+  | "SUPPORT_REQUESTED"
   /** An anonymous tally of a sensitive term the OPSEC shield caught. The raw text is never stored. */
   | "OPSEC_REDACTED";
 
@@ -238,3 +247,12 @@ export interface MentorRequestSummary {
 
 /** How an interview will be held. */
 export type InterviewMode = "VIDEO" | "ONSITE" | "PHONE";
+
+export type EnrollmentStatus = "STARTED" | "COMPLETED";
+
+/** A veteran's progress on one pathway. `confirmed` is true once the provider has confirmed the completion. */
+export interface Enrollment {
+  courseId: string;
+  status: EnrollmentStatus;
+  confirmed: boolean;
+}

@@ -4,6 +4,7 @@ import {
   getProfile,
   listApplications,
   listCourses,
+  listEnrollments,
   listImpactRefs,
   listJobs,
   listMentorRequestIds,
@@ -42,5 +43,6 @@ export async function GET(request: Request): Promise<Response> {
     startedCourseIds: listImpactRefs("PATHWAY_STARTED", veteranId),
     requestedMentorIds: listMentorRequestIds(veteranId),
     requestedMentors: listMentorRequests(veteranId),
+    enrollments: listEnrollments(veteranId),
   });
 }

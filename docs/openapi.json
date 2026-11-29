@@ -14,6 +14,10 @@
   ],
   "tags": [
     {
+      "name": "Provider",
+      "description": "A skilling-provider account's pathways, learners and completions (account-scoped)"
+    },
+    {
       "name": "Trust",
       "description": "Verification, abuse limits and veteran-controlled contact"
     },
@@ -836,6 +840,546 @@
           },
           "403": {
             "description": "Only the veteran can start a pathway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Matching"
+        ],
+        "operationId": "completePathway",
+        "summary": "Report that a started pathway was completed",
+        "description": "Voluntary and veteran-only. Requires that the veteran started the pathway (`404` otherwise). Logs `TRAINING_COMPLETED` once; the provider may then confirm it.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "courseId",
+                  "status"
+                ],
+                "properties": {
+                  "courseId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "COMPLETED"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "courseId": "course-dgr-scm",
+                "status": "COMPLETED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "courseId": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "alreadyCompleted": {
+                      "type": "boolean"
+                    },
+                    "enrollments": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Enrollment"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "courseId and status COMPLETED are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the veteran can report a completion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The pathway was not started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/provider/courses": {
+      "get": {
+        "tags": [
+          "Provider"
+        ],
+        "operationId": "listProviderPathways",
+        "summary": "The provider's pathways with learner counts",
+        "description": "Skilling-provider accounts only; never another provider's pathways.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pathways, open first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "organisation": {
+                      "type": "string"
+                    },
+                    "pathways": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ManagedPathway"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only skilling-provider accounts manage pathways",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Provider"
+        ],
+        "operationId": "postProviderPathway",
+        "summary": "Post a reskilling pathway",
+        "description": "Needs a verified account (`403` with `verification` otherwise). Veterans see it as provider-posted and unverified. Text that asks for money, includes a link, phone number or email, or moves contact to a chat app is refused (`422` with `reasons`). At most 10 per day (`429`).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathwayInput"
+              },
+              "example": {
+                "title": "Warehouse Management Fundamentals",
+                "durationWeeks": 8,
+                "teachesSkills": [
+                  "Warehouse Operations",
+                  "Inventory Management"
+                ],
+                "eligibilityNote": "Suits stores and logistics trades. Weekend batches available.",
+                "cadres": [
+                  "JCO",
+                  "OR",
+                  "AGNIVEER"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new pathway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "course": {
+                      "$ref": "#/components/schemas/Course"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error; the message names the field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a provider account, or the account is not verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The text looks like a scam",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Provider"
+        ],
+        "operationId": "setProviderPathwayStatus",
+        "summary": "Close or reopen a pathway",
+        "description": "A closed pathway is hidden from veterans and cannot be started. Own pathways only.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "courseId",
+                  "status"
+                ],
+                "properties": {
+                  "courseId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "CLOSED"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "courseId": "course-skillbridge-…",
+                "status": "CLOSED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated pathway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "course": {
+                      "$ref": "#/components/schemas/Course"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "courseId and status OPEN or CLOSED are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only skilling-provider accounts can change pathways",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Pathway not found for your account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/provider/learners": {
+      "get": {
+        "tags": [
+          "Provider"
+        ],
+        "operationId": "listProviderLearners",
+        "summary": "Veterans on the provider's pathways",
+        "description": "Only display names and progress, never profiles.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Learners, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "learners": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Learner"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only skilling-provider accounts see learners",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Provider"
+        ],
+        "operationId": "confirmCompletion",
+        "summary": "Confirm a completion a veteran reported",
+        "description": "Only on the provider's own pathways, and only once the veteran reported the completion (`409` otherwise).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "enrollmentId",
+                  "confirmed"
+                ],
+                "properties": {
+                  "enrollmentId": {
+                    "type": "integer"
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "enrollmentId": 3,
+                "confirmed": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated learners",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "learners": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Learner"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "enrollmentId and confirmed: true are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only skilling-provider accounts confirm completions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Learner not found on your pathways",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The learner has not reported a completion yet",
             "content": {
               "application/json": {
                 "schema": {
@@ -2677,6 +3221,144 @@
       }
     },
     "schemas": {
+      "Enrollment": {
+        "type": "object",
+        "required": [
+          "courseId",
+          "status",
+          "confirmed"
+        ],
+        "properties": {
+          "courseId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "STARTED",
+              "COMPLETED"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean",
+            "description": "True once the provider confirmed the completion."
+          }
+        }
+      },
+      "PathwayInput": {
+        "type": "object",
+        "required": [
+          "title",
+          "durationWeeks",
+          "teachesSkills",
+          "eligibilityNote",
+          "cadres"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 100
+          },
+          "durationWeeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 104
+          },
+          "teachesSkills": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "type": "string"
+            }
+          },
+          "eligibilityNote": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 300
+          },
+          "cadres": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/Cadre"
+            }
+          }
+        }
+      },
+      "ManagedPathway": {
+        "type": "object",
+        "required": [
+          "course",
+          "learners",
+          "completed",
+          "confirmed"
+        ],
+        "properties": {
+          "course": {
+            "$ref": "#/components/schemas/Course"
+          },
+          "learners": {
+            "type": "integer"
+          },
+          "completed": {
+            "type": "integer"
+          },
+          "confirmed": {
+            "type": "integer"
+          }
+        }
+      },
+      "Learner": {
+        "type": "object",
+        "required": [
+          "enrollmentId",
+          "courseId",
+          "courseTitle",
+          "veteranName",
+          "status",
+          "confirmed",
+          "startedAt",
+          "completedAt"
+        ],
+        "properties": {
+          "enrollmentId": {
+            "type": "integer"
+          },
+          "courseId": {
+            "type": "string"
+          },
+          "courseTitle": {
+            "type": "string"
+          },
+          "veteranName": {
+            "type": "string",
+            "description": "Display name only."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "STARTED",
+              "COMPLETED"
+            ]
+          },
+          "confirmed": {
+            "type": "boolean"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "ContactPreferences": {
         "type": "object",
         "required": [
@@ -3741,6 +4423,8 @@
           "teachesSkills",
           "eligibilityNote",
           "cadres",
+          "postedByProvider",
+          "closed",
           "creditBridge",
           "sourceType",
           "lastVerifiedAt",
@@ -3786,6 +4470,13 @@
             "items": {
               "$ref": "#/components/schemas/Cadre"
             }
+          },
+          "postedByProvider": {
+            "type": "boolean",
+            "description": "True for a pathway a provider account posted itself: unverified, fee status unverified."
+          },
+          "closed": {
+            "type": "boolean"
           },
           "creditBridge": {
             "type": [
@@ -3965,7 +4656,8 @@
           "invites",
           "startedCourseIds",
           "requestedMentorIds",
-          "requestedMentors"
+          "requestedMentors",
+          "enrollments"
         ],
         "properties": {
           "heldSkills": {
@@ -4034,6 +4726,13 @@
             "items": {
               "type": "string"
             }
+          },
+          "enrollments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Enrollment"
+            },
+            "description": "Progress on every pathway the veteran started."
           },
           "requestedMentorIds": {
             "type": "array",

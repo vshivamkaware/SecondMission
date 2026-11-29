@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type {
   AppNotification,
+  Enrollment,
   InterviewMode,
   MentorRequestSummary,
   MentorSessionType,
@@ -210,10 +211,14 @@ interface CourseRow {
   zero_fee_verified: number;
   credit_bridge: string | null;
   source_url: string | null;
+  provider_user_id: string | null;
+  closed: number;
 }
 
-export function listCourses(): ReskillingCourse[] {
-  return all<CourseRow>("SELECT * FROM reskilling_courses ORDER BY id").map((r) => ({
+export type { CourseRow };
+
+export function toCourse(r: CourseRow): ReskillingCourse {
+  return {
     id: r.id,
     title: r.title,
     provider: r.provider,
@@ -226,11 +231,42 @@ export function listCourses(): ReskillingCourse[] {
     sourceType: r.source_type,
     lastVerifiedAt: r.last_verified_at,
     zeroFeeVerified: r.zero_fee_verified === 1,
-  }));
+    postedByProvider: r.provider_user_id !== null && r.source_type === "partner_feed",
+    closed: r.closed === 1,
+  };
+}
+
+/** Open pathways. Closed ones are hidden from veterans. */
+export function listCourses(): ReskillingCourse[] {
+  return all<CourseRow>("SELECT * FROM reskilling_courses WHERE closed = 0 ORDER BY id").map(toCourse);
 }
 
 export function courseExists(id: string): boolean {
-  return count("SELECT COUNT(*) AS n FROM reskilling_courses WHERE id = ?", id) > 0;
+  return count("SELECT COUNT(*) AS n FROM reskilling_courses WHERE id = ? AND closed = 0", id) > 0;
+}
+
+/** The veteran's progress on every pathway they started. */
+export function listEnrollments(veteranId: string): Enrollment[] {
+  return all<{ course_id: string; status: Enrollment["status"]; confirmed: number }>(
+    "SELECT course_id, status, confirmed FROM enrollments WHERE veteran_id = ? ORDER BY id",
+    veteranId,
+  ).map((r) => ({ courseId: r.course_id, status: r.status, confirmed: r.confirmed === 1 }));
+}
+
+/** Records the start of a pathway (idempotent). Returns true the first time. */
+export function startEnrollment(courseId: string, veteranId: string): boolean {
+  return run("INSERT OR IGNORE INTO enrollments (course_id, veteran_id, status, started_at) VALUES (?, ?, 'STARTED', ?)", courseId, veteranId, new Date().toISOString()).changes > 0;
+}
+
+export type CompleteResult = "COMPLETED" | "ALREADY" | "NOT_STARTED";
+
+/** The veteran says they finished a pathway they started. It stays voluntary: the provider may later confirm it. */
+export function completeEnrollment(courseId: string, veteranId: string): CompleteResult {
+  const row = get<{ status: string }>("SELECT status FROM enrollments WHERE course_id = ? AND veteran_id = ?", courseId, veteranId);
+  if (!row) return "NOT_STARTED";
+  if (row.status === "COMPLETED") return "ALREADY";
+  run("UPDATE enrollments SET status = 'COMPLETED', completed_at = ? WHERE course_id = ? AND veteran_id = ?", new Date().toISOString(), courseId, veteranId);
+  return "COMPLETED";
 }
 
 interface MentorRow {
