@@ -105,7 +105,7 @@ function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
       <div className="mt-2">
         <OpsecBanner scan={scan} onRedact={() => setMessage(redactSensitiveContent(message))} />
       </div>
-      {error ? <p role="alert" className="mt-2 text-sm font-medium text-red-900">{error}</p> : null}
+      {error ? <p role="alert" className="mt-2 text-sm font-medium text-danger-ink">{error}</p> : null}
       <div className="mt-4 flex justify-end gap-3">
         <button type="button" className="btn-secondary" onClick={() => ref.current?.close()}>Cancel</button>
         <button type="button" className="btn-primary" disabled={busy || !scan.safe || message.trim() === ""} onClick={send}>Send request</button>

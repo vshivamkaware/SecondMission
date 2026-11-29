@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, Loader2, Lock } from "lucide-react";
+import { CheckCircle2, Circle, Loader2, Lock, LockOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import type { FamilyTask } from "@/types/domain";
@@ -60,7 +60,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
   if (error && !data) {
     return (
       <div role="alert" className="card flex flex-wrap items-center gap-3">
-        <p className="text-sm font-medium text-red-900">{error}</p>
+        <p className="text-sm font-medium text-danger-ink">{error}</p>
         <button type="button" className="btn-secondary" onClick={() => setAttempt((n) => n + 1)}>Retry</button>
       </div>
     );
@@ -74,16 +74,26 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
   }
 
   const { shareEnabled, tasks, progress } = data;
+  const percent = progress && progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
     <div className="space-y-6">
       {mode === "veteran" ? (
-        <div className="card flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p id="share-label" className="text-base font-bold">
-              Share transition progress with family view: {shareEnabled ? "ON" : "OFF"}
-            </p>
-            <p className="text-sm text-slate-ink">You decide what your family can see. Turning this OFF hides all progress from the Family View immediately.</p>
+        <div className={`card flex flex-wrap items-center justify-between gap-4 ${shareEnabled ? "" : "border-amber-dark/50 bg-warn-bg"}`}>
+          <div className="flex items-start gap-3">
+            {shareEnabled ? (
+              <LockOpen aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
+            ) : (
+              <Lock aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-dark" />
+            )}
+            <div>
+              <p id="share-label" className="text-base font-bold">
+                Share transition progress with family view: {shareEnabled ? "ON" : "OFF"}
+              </p>
+              <p className="max-w-prose text-sm leading-relaxed text-slate-ink">
+                You decide what your family can see. Turning this OFF hides all progress from the Family View immediately.
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -92,38 +102,47 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
             aria-labelledby="share-label"
             disabled={busy}
             onClick={() => patch({ shareFamilyProgress: !shareEnabled })}
-            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${shareEnabled ? "bg-amber-dark" : "bg-slate-500"}`}
+            className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${shareEnabled ? "bg-ok" : "bg-slate-500"}`}
           >
-            <span aria-hidden className={`absolute top-1 size-6 rounded-full bg-white transition-all ${shareEnabled ? "left-7" : "left-1"}`} />
+            <span aria-hidden className={`absolute top-1 size-6 rounded-full bg-white shadow-xs transition-all ${shareEnabled ? "left-7" : "left-1"}`} />
           </button>
         </div>
       ) : null}
 
       {mode === "family" && !shareEnabled ? (
-        <div role="status" className="card flex items-start gap-3">
-          <Lock aria-hidden className="mt-0.5 size-5 shrink-0 text-amber-dark" />
-          <div>
-            <p className="font-bold">Progress is private</p>
-            <p className="text-sm text-slate-ink">The veteran has chosen not to share their transition progress right now. Ask them to turn sharing on if you would like to follow along.</p>
-          </div>
+        <div role="status" className="card mx-auto max-w-md space-y-3 py-8 text-center">
+          <span aria-hidden className="mx-auto grid size-14 place-items-center rounded-full bg-warn-bg ring-1 ring-amber-dark/40">
+            <Lock className="size-7 text-amber-dark" />
+          </span>
+          <p className="text-lg font-bold tracking-tight">Progress is private</p>
+          <p className="text-sm leading-relaxed text-slate-ink">
+            The veteran has chosen not to share their transition progress right now. Ask them to turn sharing on if you would like to follow along.
+          </p>
         </div>
       ) : null}
 
       {tasks && progress ? (
         <>
-          <div>
-            <p className="text-sm font-semibold">{progress.done} of {progress.total} steps complete</p>
-            <div role="progressbar" aria-label="Transition progress" aria-valuenow={progress.done} aria-valuemin={0} aria-valuemax={progress.total} className="mt-1 h-3 rounded-full bg-slate-200">
-              <div className="h-3 rounded-full bg-amber-dark" style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
+          <div className="card">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm font-bold tabular-nums">{progress.done} of {progress.total} steps complete</p>
+              <p className="text-sm font-semibold text-slate-ink tabular-nums">{percent}%</p>
+            </div>
+            <div role="progressbar" aria-label="Transition progress" aria-valuenow={progress.done} aria-valuemin={0} aria-valuemax={progress.total} className="mt-2 h-3 rounded-full bg-surface-muted ring-1 ring-line">
+              <div className="h-full rounded-full bg-ok transition-all" style={{ width: `${percent}%` }} />
             </div>
           </div>
           {CATEGORY_ORDER.map((category) => {
             const items = tasks.filter((t) => t.category === category);
             if (items.length === 0) return null;
+            const done = items.filter((t) => t.done).length;
             return (
               <section key={category} aria-labelledby={`cat-${category}`} className="card">
-                <h2 id={`cat-${category}`} className="text-lg font-bold">{CATEGORY_LABEL[category]}</h2>
-                <ul className="mt-3 space-y-3">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 id={`cat-${category}`} className="text-lg font-bold tracking-tight">{CATEGORY_LABEL[category]}</h2>
+                  <span className="badge-muted tabular-nums">{done}/{items.length}</span>
+                </div>
+                <ul className="mt-4 space-y-3">
                   {items.map((task) => (
                     <li key={task.id}>
                       {mode === "veteran" ? (
@@ -140,7 +159,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
                       ) : (
                         <div className="flex items-start gap-3">
                           {task.done ? (
-                            <CheckCircle2 aria-label="Done" className="mt-0.5 size-5 shrink-0 text-emerald-700" />
+                            <CheckCircle2 aria-label="Done" className="mt-0.5 size-5 shrink-0 text-ok" />
                           ) : (
                             <Circle aria-label="Not done" className="mt-0.5 size-5 shrink-0 text-slate-500" />
                           )}
@@ -155,7 +174,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
           })}
         </>
       ) : null}
-      {error ? <p role="alert" className="text-sm font-medium text-red-900">{error}</p> : null}
+      {error ? <p role="alert" className="text-sm font-medium text-danger-ink">{error}</p> : null}
     </div>
   );
 }
@@ -164,7 +183,7 @@ function TaskText({ task }: { task: FamilyTask }) {
   return (
     <span>
       <span className={`block font-semibold ${task.done ? "text-slate-ink line-through" : ""}`}>{task.title}</span>
-      <span className="block text-sm text-slate-ink">{task.detail}</span>
+      <span className="block max-w-prose text-sm leading-relaxed text-slate-ink">{task.detail}</span>
     </span>
   );
 }

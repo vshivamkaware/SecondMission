@@ -70,13 +70,13 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
             <p className="text-sm font-semibold">Closes your skill gaps</p>
             <ul className="mt-1 flex flex-wrap gap-2">
               {closesSkills.map((s) => (
-                <li key={s} className="rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-950 ring-1 ring-amber-dark">{s}</li>
+                <li key={s} className="badge-warn">{s}</li>
               ))}
             </ul>
           </div>
         ) : null}
         <p className="text-sm">
-          <span className={`mr-2 rounded px-2 py-0.5 text-xs font-bold ${eligible ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-navy"}`}>
+          <span className={`mr-2 ${eligible ? "badge-ok" : "badge-muted"}`}>
             {eligible ? `Open to ${CADRE_LABELS[cadre].split(" (")[0]}` : "Check eligibility for your cadre"}
           </span>
           {course.eligibilityNote}
@@ -88,10 +88,10 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-slate-ink">
+      <p className="max-w-prose text-sm leading-relaxed text-slate-ink">
         Pathways ranked by how many of your top skill gaps ({data.gapSkills.slice(0, 6).join(", ") || "none"}) they close. DGR resettlement terms change; confirm eligibility with your Zila Sainik Board.
       </p>
-      {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-900">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg border border-danger/30 bg-danger-bg px-3 py-2 text-sm font-medium text-danger-ink">{error}</p> : null}
       <ul className="space-y-4">
         {data.courses.map((r) => renderCard(r.course, r.closesSkills, r.eligibleForCadre))}
       </ul>

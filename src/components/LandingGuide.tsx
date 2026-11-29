@@ -211,7 +211,7 @@ export function LandingGuide() {
       <section id="responsible-design" aria-labelledby="responsible-design-heading" className="scroll-mt-6 space-y-4">
         <h2 id="responsible-design-heading" className="text-2xl font-bold">Responsible design &amp; data transparency</h2>
 
-        <div role="note" className="flex gap-3 rounded-xl border-2 border-amber-dark bg-amber-50 p-5">
+        <div role="note" className="flex gap-3 rounded-xl border-2 border-amber-dark/50 bg-warn-bg p-5">
           <ShieldAlert aria-hidden className="mt-0.5 size-6 shrink-0 text-amber-dark" />
           <div>
             <p className="font-bold">Never enter classified, unit, location or service-number details.</p>

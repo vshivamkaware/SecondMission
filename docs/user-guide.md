@@ -29,6 +29,8 @@ In-page links open the right part of the workspace automatically. You can also s
 
 ## 1. Veteran Workspace
 
+A four-step guide runs above the tabs: **1. OPSEC-guarded input**, **2. Competency translation**, **3. Consent and ATS resume**, **4. Matches and reskilling**. It shows where you are (and ticks steps you have finished), and each step is a link. The tab bar stays pinned to the top of the screen while you scroll, so you can switch sections without scrolling back up.
+
 The workspace has five tabs: **Translator & Resume**, **Verified Jobs**, **Reskilling Pathways**, **Veteran Mentors** and **Family Hub**. Use the mouse or the left/right arrow keys to move between tabs.
 
 ### 1.1 Translate your experience
@@ -74,7 +76,9 @@ The left side is the editor, the right side is a live preview of the finished re
 - The same OPSEC Shield watches every field. While anything is flagged, saving and publishing are disabled.
 - An **ATS readiness** panel runs 8 quick checks on how an applicant-tracking system will read your resume: a name and title, a 40-600 character summary, at least 4 skills and 3 bullets, bullets of one or two lines that start with a capital letter, and plain characters. It is **advice only**: it never blocks saving, consent or publishing. The preview uses the standard headings *Summary*, *Skills* and *Experience*.
 
-The badge shows `DRAFT`, `DRAFT (unsaved changes)` or `PUBLISHED`.
+The badge beside the heading says who can see your profile: `DRAFT (Private)`, `DRAFT (Private, unsaved changes)` or `PUBLISHED (Visible to Verified Employers)`.
+
+The studio has two zones. On the left are the editor and the **Consent and publishing** box (save, consent, publish). On the right is your resume as a one-page sheet, with a small **Your resume** toolbar above it holding the document tools (**Print / Export PDF** and **Copy Plain-Text ATS Resume**). Exporting never changes who can see your profile.
 
 ### 1.4 Save, publish and print
 

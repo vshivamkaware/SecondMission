@@ -113,6 +113,17 @@ rm data/secondmission.db data/secondmission.db-wal data/secondmission.db-shm
 
 On Windows PowerShell: `Remove-Item data\secondmission.db*`.
 
+## Design system
+
+Styling lives in `src/app/globals.css`: semantic **tokens** (`--navy`, `--amber`, `--ok`, `--danger`, `--surface`, `--line` and friends, exposed to Tailwind as `bg-navy`, `text-ok-ink`, `bg-warn-bg` and so on) and shared **utilities** (`card`, `card-inset`, `btn-primary` / `btn-secondary` / `btn-ghost`, `badge-ok` / `badge-warn` / `badge-danger` / `badge-muted`, `chip`, `kicker`, `field`, `field-label`). Rules to keep it consistent:
+
+- **Amber is for the one primary action in a zone and for key highlights.** Use `btn-secondary` or `btn-ghost` for everything else.
+- **Emerald means verified, consented or matched**; rose and amber mean OPSEC or warnings. Never rely on colour alone: pair it with text or an icon.
+- Body text is `text-slate-ink` (#475569) or darker. Text on navy uses `text-white` or `text-amber-on-dark`. Form-control borders use `border-line-strong` so they reach 3:1.
+- Use `tabular-nums` for any number that is compared or counted (match %, KPIs), and `max-w-prose` on paragraphs.
+- Touch targets are at least 44px (`min-h-11`); keep the global `:focus-visible` ring.
+- Anything that must not appear in print gets `no-print`; the resume sheet is `print-resume` (see below).
+
 ## Printing the resume to PDF
 
 Click **Print / Export PDF** in the Resume Studio. A print stylesheet in `src/app/globals.css` (`@media print`) hides the navigation, forms and tabs; only the preview card remains. Choose *Save as PDF*. The print rules produce one plain column in Arial with black text and no shadows or boxes; `resume-text.test.ts` checks them so a later style change cannot quietly break ATS-friendly output. Never add multi-column layouts, tables or icons to `.print-resume`.

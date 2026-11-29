@@ -8,7 +8,7 @@ export function ProvenanceBadge({ provenance }: { provenance: ListingProvenance 
   return (
     <p
       className={`flex flex-wrap items-center gap-1.5 text-xs font-semibold ${
-        provenance.zeroFeeVerified ? "text-emerald-900" : "text-amber-950"
+        provenance.zeroFeeVerified ? "text-ok-ink" : "text-warn-ink"
       }`}
     >
       <Icon aria-hidden className="size-4 shrink-0" />

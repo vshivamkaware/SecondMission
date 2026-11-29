@@ -1,4 +1,4 @@
-import { BadgeCheck, Building2, CalendarCheck, GraduationCap, Handshake, ShieldCheck, Trophy, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Building2, CalendarCheck, CheckCircle2, GraduationCap, Handshake, ShieldCheck, Trophy, type LucideIcon } from "lucide-react";
 import { impactContext, impactMetrics } from "@/lib/repo";
 import { buildSaasModel } from "@/lib/saas";
 
@@ -15,6 +15,7 @@ const SAFEGUARDS = [
   "Skill translation, matching and resume phrasing are deterministic and explainable; no API key is required and no data leaves the server by default.",
   "Veterans use the platform free. Revenue comes from employers and sponsors, never from veterans’ data.",
   "Keyboard-accessible controls, visible focus, labelled form fields and WCAG AA contrast throughout.",
+  "Listings are labelled with their source, last-verified date and zero-fee status, so demo data is never mistaken for a live feed.",
 ];
 
 export default function ImpactPage() {
@@ -29,12 +30,19 @@ export default function ImpactPage() {
     { label: "Voluntary Placements Reported", value: metrics.placementsReported, icon: Trophy },
   ];
 
+  const ecosystem: { label: string; value: number; icon: LucideIcon }[] = [
+    { label: "Mentor intros requested", value: metrics.mentorRequests, icon: Handshake },
+    { label: "Veteran-approved profiles", value: publishedProfiles, icon: BadgeCheck },
+    { label: "Verified employers", value: verifiedEmployers, icon: Building2 },
+  ];
+
   const funnel = [
     { label: "Employer connections", value: metrics.employerConnections },
     { label: "Interviews scheduled", value: metrics.interviewsScheduled },
     { label: "Placements reported", value: metrics.placementsReported },
   ];
   const funnelMax = Math.max(...funnel.map((f) => f.value), 1);
+  const base = funnel[0].value;
 
   const streams = [
     { label: "Employer hiring subscriptions", detail: `${saas.employerSubscriptions.employers} verified employers × ${inr.format(saas.employerSubscriptions.pricePerYearInr)} / year`, total: saas.employerSubscriptions.totalInr },
@@ -42,76 +50,92 @@ export default function ImpactPage() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-8">
+    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       <div className="max-w-3xl">
-        <h1 className="text-3xl font-bold tracking-tight">Impact &amp; SaaS Metrics</h1>
-        <p className="mt-2 text-slate-ink">
+        <p className="kicker">Programme impact</p>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Impact &amp; SaaS Metrics</h1>
+        <p className="mt-2 max-w-prose leading-relaxed text-slate-ink">
           Live outcomes from the SecondMission database, plus the B2B model that keeps the service free for veterans.
         </p>
       </div>
 
       <section aria-labelledby="outcomes-heading" className="space-y-4">
-        <h2 id="outcomes-heading" className="text-xl font-bold">Outcomes</h2>
+        <h2 id="outcomes-heading" className="text-xl font-bold tracking-tight">Outcomes</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {headline.map(({ label, value, icon: Icon }) => (
-            <li key={label} className="card">
-              <Icon aria-hidden className="size-6 text-amber-dark" />
-              <p className="mt-3 text-4xl font-bold">{num.format(value)}</p>
+            <li key={label} className="card border-t-4 border-t-navy">
+              <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-surface-muted ring-1 ring-line">
+                <Icon className="size-5 text-navy" />
+              </span>
+              <p className="mt-4 text-4xl font-bold tracking-tight tabular-nums">{num.format(value)}</p>
               <p className="mt-1 text-sm font-semibold text-slate-ink">{label}</p>
             </li>
           ))}
         </ul>
-        <p className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-slate-ink">
-          <span className="inline-flex items-center gap-1"><Handshake aria-hidden className="size-4" />{num.format(metrics.mentorRequests)} mentor intros requested</span>
-          <span className="inline-flex items-center gap-1"><BadgeCheck aria-hidden className="size-4" />{num.format(publishedProfiles)} veteran-approved profiles</span>
-          <span className="inline-flex items-center gap-1"><Building2 aria-hidden className="size-4" />{num.format(verifiedEmployers)} verified employers</span>
-        </p>
+        <ul aria-label="Ecosystem metrics" className="grid gap-3 sm:grid-cols-3">
+          {ecosystem.map(({ label, value, icon: Icon }) => (
+            <li key={label} className="card-inset flex items-center gap-3">
+              <Icon aria-hidden className="size-5 shrink-0 text-ok" />
+              <p>
+                <span className="block text-2xl font-bold tabular-nums">{num.format(value)}</span>
+                <span className="block text-sm font-medium text-slate-ink">{label}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section aria-labelledby="funnel-heading" className="card space-y-4">
-        <h2 id="funnel-heading" className="text-xl font-bold">Transition funnel</h2>
-        <ul className="space-y-3">
-          {funnel.map((f) => (
-            <li key={f.label}>
-              <div className="flex justify-between text-sm font-semibold">
-                <span>{f.label}</span>
-                <span>{num.format(f.value)}</span>
-              </div>
-              <div role="progressbar" aria-label={f.label} aria-valuenow={f.value} aria-valuemin={0} aria-valuemax={funnelMax} className="mt-1 h-3 rounded-full bg-slate-200">
-                <div className="h-3 rounded-full bg-navy" style={{ width: `${(f.value / funnelMax) * 100}%` }} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section aria-labelledby="saas-heading" className="card space-y-4">
-        <h2 id="saas-heading" className="text-xl font-bold">SaaS sustainability model</h2>
-        <p className="text-sm text-slate-ink">{saas.assumptionsNote}</p>
+        <h2 id="funnel-heading" className="text-xl font-bold tracking-tight">Transition funnel</h2>
         <ul className="space-y-4">
-          {streams.map((s) => (
-            <li key={s.label}>
-              <div className="flex flex-wrap justify-between gap-2 text-sm font-semibold">
-                <span>{s.label}</span>
-                <span>{inr.format(s.total)}</span>
+          {funnel.map((f, i) => (
+            <li key={f.label}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm font-semibold">
+                <span>{f.label}</span>
+                <span className="tabular-nums">
+                  {num.format(f.value)}
+                  {i > 0 && base > 0 ? <span className="ml-2 font-medium text-slate-ink">({Math.round((f.value / base) * 100)}% of connections)</span> : null}
+                </span>
               </div>
-              <div role="progressbar" aria-label={s.label} aria-valuenow={s.total} aria-valuemin={0} aria-valuemax={saas.totalAnnualInr} className="mt-1 h-3 rounded-full bg-slate-200">
-                <div className="h-3 rounded-full bg-amber-dark" style={{ width: `${saas.totalAnnualInr ? (s.total / saas.totalAnnualInr) * 100 : 0}%` }} />
+              <div role="progressbar" aria-label={f.label} aria-valuenow={f.value} aria-valuemin={0} aria-valuemax={funnelMax} className="mt-1.5 h-3 rounded-full bg-surface-muted ring-1 ring-line">
+                <div className={`h-full rounded-full ${i === funnel.length - 1 ? "bg-ok" : "bg-navy"}`} style={{ width: `${(f.value / funnelMax) * 100}%` }} />
               </div>
-              <p className="mt-1 text-xs text-slate-ink">{s.detail}</p>
             </li>
           ))}
         </ul>
-        <p className="border-t border-line pt-3 text-lg font-bold">Projected annual revenue: {inr.format(saas.totalAnnualInr)}</p>
       </section>
 
-      <section aria-labelledby="audit-heading" className="card space-y-3">
-        <h2 id="audit-heading" className="flex items-center gap-2 text-xl font-bold">
-          <ShieldCheck aria-hidden className="size-5 text-amber-dark" /> Responsible design audit
+      <section aria-labelledby="saas-heading" className="space-y-4">
+        <div>
+          <h2 id="saas-heading" className="text-xl font-bold tracking-tight">SaaS sustainability model</h2>
+          <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-ink">{saas.assumptionsNote}</p>
+        </div>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {streams.map((s) => (
+            <li key={s.label} className="card">
+              <p className="kicker">Revenue pillar</p>
+              <p className="mt-1 text-base font-bold">{s.label}</p>
+              <p className="mt-3 text-3xl font-bold tracking-tight tabular-nums">{inr.format(s.total)}</p>
+              <div role="progressbar" aria-label={s.label} aria-valuenow={s.total} aria-valuemin={0} aria-valuemax={saas.totalAnnualInr} className="mt-3 h-2.5 rounded-full bg-surface-muted ring-1 ring-line">
+                <div className="h-full rounded-full bg-amber-brand" style={{ width: `${saas.totalAnnualInr ? (s.total / saas.totalAnnualInr) * 100 : 0}%` }} />
+              </div>
+              <p className="mt-2 text-xs font-medium text-slate-ink tabular-nums">{s.detail}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="card-inset text-lg font-bold tabular-nums">Projected annual revenue: {inr.format(saas.totalAnnualInr)}</p>
+      </section>
+
+      <section aria-labelledby="audit-heading" className="card space-y-4">
+        <h2 id="audit-heading" className="flex items-center gap-2 text-xl font-bold tracking-tight">
+          <ShieldCheck aria-hidden className="size-5 text-ok" /> Responsible design audit
         </h2>
-        <ul className="list-disc space-y-2 pl-5 text-sm">
+        <ul className="grid gap-x-8 gap-y-3 md:grid-cols-2">
           {SAFEGUARDS.map((s) => (
-            <li key={s}>{s}</li>
+            <li key={s} className="flex items-start gap-2.5 text-sm leading-relaxed">
+              <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
+              <span>{s}</span>
+            </li>
           ))}
         </ul>
       </section>
