@@ -39,7 +39,7 @@ export function LandingHero() {
             <li key={a.href}>
               <a
                 href={a.href}
-                className="inline-flex min-h-11 items-center rounded-full border border-line bg-white px-4 text-sm font-semibold text-navy shadow-xs hover:border-navy/40 hover:bg-surface-muted"
+                className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink shadow-xs hover:border-ink/40 hover:bg-surface-muted"
               >
                 {a.label}
               </a>

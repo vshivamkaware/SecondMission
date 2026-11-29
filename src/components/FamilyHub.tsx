@@ -104,7 +104,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
             onClick={() => patch({ shareFamilyProgress: !shareEnabled })}
             className={`relative h-8 w-14 shrink-0 rounded-full transition-colors disabled:opacity-50 ${shareEnabled ? "bg-ok" : "bg-slate-500"}`}
           >
-            <span aria-hidden className={`absolute top-1 size-6 rounded-full bg-white shadow-xs transition-all ${shareEnabled ? "left-7" : "left-1"}`} />
+            <span aria-hidden className={`absolute top-1 size-6 rounded-full bg-card shadow-xs transition-all ${shareEnabled ? "left-7" : "left-1"}`} />
           </button>
         </div>
       ) : null}

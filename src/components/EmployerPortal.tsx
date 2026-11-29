@@ -106,7 +106,7 @@ export function EmployerPortal({ profiles, jobs, invited: initialInvited }: Prop
                     ))}
                   </ul>
 
-                  <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-navy">
+                  <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-ink">
                     {p.bullets.slice(0, 3).map((b) => (
                       <li key={b}>{b}</li>
                     ))}

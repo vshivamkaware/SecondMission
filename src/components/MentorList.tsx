@@ -96,7 +96,7 @@ function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
       ref={ref}
       aria-labelledby="intro-heading"
       onClose={onClose}
-      className="m-auto w-[min(32rem,92vw)] rounded-xl border border-line p-6 backdrop:bg-navy/60"
+      className="m-auto w-[min(32rem,92vw)] rounded-xl border border-line bg-card p-6 text-ink backdrop:bg-navy/60"
     >
       <h2 id="intro-heading" className="text-lg font-bold">Request an intro to {mentor.name}</h2>
       <p className="mt-1 text-sm text-slate-ink">Keep it non-sensitive: no unit, location, service number or mission details.</p>

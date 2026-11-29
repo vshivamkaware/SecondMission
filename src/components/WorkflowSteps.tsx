@@ -29,13 +29,13 @@ export function WorkflowSteps({ current, done }: Props) {
                 href={step.href}
                 aria-current={isCurrent ? "step" : undefined}
                 className={`flex h-full items-start gap-3 rounded-xl border p-3 transition-colors ${
-                  isCurrent ? "border-navy bg-white shadow-xs" : "border-line bg-white/70 hover:bg-white"
+                  isCurrent ? "border-ink bg-card shadow-xs" : "border-line bg-card/70 hover:bg-card"
                 }`}
               >
                 <span
                   aria-hidden
                   className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums ${
-                    isDone ? "bg-ok text-white" : isCurrent ? "bg-navy text-white" : "bg-surface-muted text-navy ring-1 ring-line"
+                    isDone ? "bg-ok text-card" : isCurrent ? "bg-ink text-card" : "bg-surface-muted text-ink ring-1 ring-line"
                   }`}
                 >
                   {isDone ? <Check className="size-4" /> : number}

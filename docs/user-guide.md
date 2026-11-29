@@ -6,7 +6,7 @@ SecondMission is laid out like a dashboard. On a large screen a dark **sidebar**
 - **Workspace shortcuts**: jump straight to the Skill Translator, Resume Studio, Verified Jobs, Reskilling Pathways, Veteran Mentors or Family Hub (from any page; the right tab opens for you).
 - **Trust & developers**: Safeguards, How it works, and the API documentation.
 
-The **top bar** stays visible as you scroll. It has a **search box** (also **Ctrl+K**, or **⌘K** on a Mac) that opens a quick-jump palette: type a few letters such as "resume" or "family", use the up and down arrows, and press Enter to open the page or workspace tab. Escape closes it. The top bar also holds the **OPSEC Shield Active** badge (it links to the safeguards) and a **Start translating** shortcut.
+The **top bar** stays visible as you scroll. It has a **search box** (also **Ctrl+K**, or **⌘K** on a Mac) that opens a quick-jump palette: type a few letters such as "resume" or "family", use the up and down arrows, and press Enter to open the page or workspace tab. Escape closes it. The top bar also holds the **OPSEC Shield Active** badge (it links to the safeguards) and a **Start translating** shortcut. The **sun/moon button** switches between a light and a dark theme: the first visit follows your device's setting, and your choice is remembered. Your printed or PDF resume is always black on white, whichever theme you are using, and the on-screen resume sheet stays white like a sheet of paper.
 
 SecondMission has four views:
 

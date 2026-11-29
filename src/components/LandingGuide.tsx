@@ -101,7 +101,7 @@ const QUICK_LINKS: { href: string; label: string; detail: string; icon: LucideIc
   { href: "/api-docs", label: "API Documentation", detail: "OpenAPI 3.1 explorer", icon: BookOpen, route: true },
 ];
 
-const linkClass = "font-semibold text-navy underline underline-offset-2 hover:text-amber-dark";
+const linkClass = "font-semibold text-ink underline underline-offset-2 hover:text-amber-dark";
 
 /** Longer explanation placed below the interactive workspace so the tools stay one click away. */
 export function LandingGuide() {
@@ -131,7 +131,7 @@ export function LandingGuide() {
               <ul className="space-y-2 text-sm leading-relaxed">
                 {a.points.map((p) => (
                   <li key={p} className="flex gap-2">
-                    <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+                    <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
                     <span>{p}</span>
                   </li>
                 ))}
@@ -191,7 +191,7 @@ export function LandingGuide() {
                     </span>
                   </>
                 );
-                const cls = "flex min-h-14 items-center gap-3 rounded-lg border border-line bg-white p-3 text-sm hover:border-navy hover:bg-slate-50";
+                const cls = "flex min-h-14 items-center gap-3 rounded-lg border border-line bg-card p-3 text-sm hover:border-ink hover:bg-surface-muted";
                 return (
                   <li key={href}>
                     {route ? <Link href={href} className={cls}>{body}</Link> : <a href={href} className={cls}>{body}</a>}

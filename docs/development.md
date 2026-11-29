@@ -128,6 +128,16 @@ Styling lives in `src/app/globals.css`: semantic **tokens** (`--navy`, `--amber`
 - Touch targets are at least 44px (`min-h-11`); keep the global `:focus-visible` ring.
 - Anything that must not appear in print gets `no-print`; the resume sheet is `print-resume` (see below).
 
+### Themes (light and dark)
+
+The theme is the `data-theme` attribute on `<html>` (`light` or `dark`). `THEME_INIT_SCRIPT` in `src/lib/theme.ts` sets it in `<head>` before first paint from the saved choice (`localStorage` key `sm-theme`) or the operating-system preference, so there is no flash; `ThemeToggle` switches it.
+
+- Use the **themed tokens**: `text-ink` for text, `bg-card` / `bg-surface` / `bg-surface-muted` for surfaces, `border-line`, and the status tokens (`ok`, `warn`, `danger`, `amber-dark`). Never hard-code `bg-white` or `text-slate-*` on a surface that has to flip.
+- `--navy` is the **constant** brand colour (sidebar, hero, avatars, text on the amber button) and never changes with the theme.
+- For a document that must stay white in both themes (the resume sheet, the API explorer), add the `paper` class: it re-declares the light tokens for everything inside it.
+- Adding or changing a themed token means setting it in **both** the light block (`:root, .paper`) and the `[data-theme="dark"]` block of `globals.css`. `theme-tokens.test.ts` fails if the sets differ, and it checks WCAG contrast (4.5:1 text, 3:1 graphics) for every pair in both themes.
+- Dark-theme screens are checked the same way as light ones; note that a hidden or background browser tab does not advance CSS transitions, so audit with `transition: none` if you test that way.
+
 ## Printing the resume to PDF
 
 Click **Print / Export PDF** in the Resume Studio. A print stylesheet in `src/app/globals.css` (`@media print`) hides the navigation, forms and tabs; only the preview card remains. Choose *Save as PDF*. The print rules produce one plain column in Arial with black text and no shadows or boxes; `resume-text.test.ts` checks them so a later style change cannot quietly break ATS-friendly output. Never add multi-column layouts, tables or icons to `.print-resume`.

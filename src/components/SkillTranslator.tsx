@@ -60,7 +60,7 @@ export function SkillTranslator({ initial, onApply }: Props) {
       <div>
         <p className="kicker">Step 1 · OPSEC-guarded input</p>
         <h2 id="translator-heading" className="mt-1 flex items-center gap-2 text-xl font-bold tracking-tight">
-          <Languages aria-hidden className="size-5 text-navy" />
+          <Languages aria-hidden className="size-5 text-ink" />
           Guided Skill Translator
         </h2>
         <p className="mt-1 text-sm text-slate-ink">
@@ -111,7 +111,7 @@ export function SkillTranslator({ initial, onApply }: Props) {
         <legend className="field-label">Leadership and technical tasks you performed</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {TASKS.map((task) => (
-            <label key={task.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm transition-colors hover:bg-surface-muted has-[:checked]:border-navy has-[:checked]:bg-surface-muted has-[:checked]:font-medium">
+            <label key={task.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-line bg-card px-3 py-2 text-sm transition-colors hover:bg-surface-muted has-[:checked]:border-ink has-[:checked]:bg-surface-muted has-[:checked]:font-medium">
               <input
                 type="checkbox"
                 className="mt-0.5 size-4 accent-amber-dark"
@@ -177,7 +177,7 @@ function TranslationOutput({ result }: { result: TranslateResponse }) {
                 <span className="tabular-nums">{m.fitPercent}% fit</span>
               </div>
               <div role="progressbar" aria-label={`${m.title} fit`} aria-valuenow={m.fitPercent} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2.5 rounded-full bg-surface-muted ring-1 ring-line">
-                <div className={`h-full rounded-full ${i === 0 ? "bg-ok" : "bg-navy/60"}`} style={{ width: `${m.fitPercent}%` }} />
+                <div className={`h-full rounded-full ${i === 0 ? "bg-ok" : "bg-bar/70"}`} style={{ width: `${m.fitPercent}%` }} />
               </div>
               <p className="mt-1.5 max-w-prose text-sm text-slate-ink">{m.rationale}</p>
             </li>
@@ -208,7 +208,7 @@ function TranslationOutput({ result }: { result: TranslateResponse }) {
 
       <div>
         <h3 className="text-base font-bold tracking-tight">Plain-language resume bullets</h3>
-        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-navy">
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-ink">
           {result.bullets.map((b) => (
             <li key={b}>{b}</li>
           ))}

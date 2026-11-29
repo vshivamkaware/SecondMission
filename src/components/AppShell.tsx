@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-screen flex-col">
         <TopBar onOpenMenu={() => setMenuOpen(true)} onOpenSearch={() => setSearchOpen(true)} />
         <div id="main" className="flex flex-1 flex-col">{children}</div>
-        <footer className="no-print border-t border-line bg-white px-6 py-5 text-center text-xs leading-relaxed text-slate-ink">
+        <footer className="no-print border-t border-line bg-card px-6 py-5 text-center text-xs leading-relaxed text-slate-ink">
           Employers and mentors shown are illustrative demo data. SecondMission never asks for classified, unit, location or service-number details.
         </footer>
       </div>

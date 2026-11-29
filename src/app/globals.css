@@ -1,27 +1,27 @@
 @import "tailwindcss";
 
 /*
- * SecondMission design tokens: a calm "civic and executive" palette.
- *  - navy for headers, navigation and ink
+ * SecondMission design tokens: a calm "civic and executive" palette with light and dark themes.
+ *  - --navy is the constant brand colour (sidebar, hero, avatars) and never changes with the theme
+ *  - --ink is the themed text colour; --card, --surface and --surface-muted are the themed surfaces
  *  - amber ONLY for the primary action in a zone and for key highlights
- *  - emerald for verified / consented / matched states
- *  - rose and amber for OPSEC and warning states
- * Body text is slate #475569 or darker (>= 7:1 on white); amber text on dark uses --amber-on-dark.
+ *  - emerald (--ok) for verified / consented / matched states; rose (--danger) and amber for OPSEC and warnings
+ * Every themed token is defined for light (:root and .paper) and dark ([data-theme="dark"]).
+ * src/lib/__tests__/theme-tokens.test.ts checks both sets and their contrast, so keep them in sync.
+ * ".paper" re-declares the light tokens for documents that must stay white, such as the resume sheet.
  */
-:root {
-  --navy: #0f172a;
-  --navy-soft: #1e293b;
+:root,
+.paper {
+  --ink: #0f172a;
   --slate: #475569;
   --surface: #f8fafc;
   --surface-muted: #f1f5f9;
   --card: #ffffff;
   --line: #e2e8f0;
-  /* Form-control borders must reach 3:1 against white (WCAG 1.4.11). */
+  /* Form-control borders must reach 3:1 against the card (WCAG 1.4.11). */
   --line-strong: #64748b;
 
-  --amber: #d97706;
   --amber-dark: #b45309;
-  --amber-on-dark: #fbbf24;
 
   --ok: #059669;
   --ok-bg: #ecfdf5;
@@ -31,9 +31,54 @@
   --danger: #e11d48;
   --danger-bg: #fff1f2;
   --danger-ink: #9f1239;
+
+  --bar: #0f172a;
+  --chip: #0f172a;
+}
+
+:root[data-theme="dark"] {
+  --ink: #e8eef8;
+  --slate: #a9b8cf;
+  --surface: #0a1120;
+  --surface-muted: #16213a;
+  --card: #101a2f;
+  --line: #26334d;
+  --line-strong: #8193b0;
+
+  /* In the dark theme amber text and icons need the lighter shade. */
+  --amber-dark: #fbbf24;
+
+  --ok: #34d399;
+  --ok-bg: #0d2a22;
+  --ok-ink: #6ee7b7;
+  --warn-bg: #2b2208;
+  --warn-ink: #fcd34d;
+  --danger: #fb7185;
+  --danger-bg: #2c1219;
+  --danger-ink: #fda4af;
+
+  --bar: #9fb0cf;
+  --chip: #2a3b5f;
+}
+
+/* Constant across themes. */
+:root {
+  --navy: #0f172a;
+  --navy-soft: #1e293b;
+  --amber: #d97706;
+  --amber-on-dark: #fbbf24;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
+  --color-ink: var(--ink);
+  --color-card: var(--card);
+  --color-bar: var(--bar);
+  --color-chip: var(--chip);
   --color-navy: var(--navy);
   --color-navy-soft: var(--navy-soft);
   --color-slate-ink: var(--slate);
@@ -57,8 +102,15 @@
 
 body {
   background: var(--surface);
-  color: var(--navy);
+  color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* A document that stays white in every theme (resume sheet, API explorer). */
+.paper {
+  background: #ffffff;
+  color: #0f172a;
+  color-scheme: light;
 }
 
 html {
@@ -78,7 +130,7 @@ html {
 
 /* Surfaces */
 @utility card {
-  @apply rounded-xl border border-line bg-white p-5 shadow-xs sm:p-6;
+  @apply rounded-xl border border-line bg-card p-5 shadow-xs sm:p-6;
 }
 @utility card-inset {
   @apply rounded-lg border border-line bg-surface-muted p-4;
@@ -89,26 +141,27 @@ html {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
+  /* Text is the constant navy: amber is the same in both themes. */
   @apply btn bg-amber-brand text-navy shadow-xs hover:bg-amber-500;
 }
 @utility btn-secondary {
-  @apply btn border border-navy/30 bg-white text-navy hover:bg-surface-muted;
+  @apply btn border border-ink/30 bg-card text-ink hover:bg-surface-muted;
 }
 @utility btn-ghost {
-  @apply btn text-navy hover:bg-surface-muted;
+  @apply btn text-ink hover:bg-surface-muted;
 }
 
 /* Forms */
 @utility field-label {
-  @apply mb-1 block text-sm font-semibold text-navy;
+  @apply mb-1 block text-sm font-semibold text-ink;
 }
 @utility field {
-  @apply w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-navy placeholder:text-slate-500 focus:border-navy;
+  @apply w-full rounded-lg border border-line-strong bg-card px-3 py-2 text-sm text-ink placeholder:text-slate-ink focus:border-ink;
 }
 
 /* Pills and badges. Never colour alone: each carries text or an icon next to it. */
 @utility chip {
-  @apply inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white;
+  @apply inline-flex items-center gap-1 rounded-full bg-chip px-3 py-1 text-xs font-semibold text-white;
 }
 @utility badge {
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold;
@@ -123,14 +176,15 @@ html {
   @apply badge bg-danger-bg text-danger-ink ring-1 ring-danger/30;
 }
 @utility badge-muted {
-  @apply badge bg-surface-muted text-navy ring-1 ring-line;
+  @apply badge bg-surface-muted text-ink ring-1 ring-line;
 }
 @utility kicker {
   @apply text-xs font-semibold uppercase tracking-[0.14em] text-amber-dark;
 }
 
 /* Crisp one-page civilian resume. Everything except the resume preview is hidden and the page is a single plain
-   column in a standard font, so applicant-tracking parsers and PDF text extraction read it in order. */
+   column in a standard font, so applicant-tracking parsers and PDF text extraction read it in order. Printing is
+   always black on white, whatever theme is on screen. */
 @media print {
   @page {
     margin: 14mm;

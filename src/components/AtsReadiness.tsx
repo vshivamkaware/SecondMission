@@ -5,7 +5,7 @@ import type { AtsCheck } from "@/lib/resume-text";
 export function AtsReadiness({ checks }: { checks: AtsCheck[] }) {
   const passed = checks.filter((c) => c.ok).length;
   return (
-    <section aria-labelledby="ats-heading" className="rounded-lg border border-line bg-white p-4">
+    <section aria-labelledby="ats-heading" className="rounded-lg border border-line bg-card p-4">
       <h3 id="ats-heading" className="text-base font-bold">
         ATS readiness: {passed} of {checks.length} checks passed
       </h3>
@@ -16,7 +16,7 @@ export function AtsReadiness({ checks }: { checks: AtsCheck[] }) {
         {checks.map((c) => (
           <li key={c.id} className="flex items-start gap-2 text-sm">
             {c.ok ? (
-              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+              <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ok" />
             ) : (
               <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-dark" />
             )}

@@ -171,7 +171,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
         <div>
           <p className="kicker">Step 3 · Consent review and ATS resume</p>
           <h2 id="studio-heading" className="mt-1 flex items-center gap-2 text-xl font-bold tracking-tight">
-            <FileText aria-hidden className="size-5 text-navy" />
+            <FileText aria-hidden className="size-5 text-ink" />
             Plain-Language Resume Studio
           </h2>
         </div>
@@ -329,7 +329,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
             </div>
           </div>
 
-          <article aria-label="Resume preview" className="print-resume rounded-xl border-2 border-navy/15 bg-white p-6 shadow-sm sm:p-8">
+          <article aria-label="Resume preview" className="print-resume paper rounded-xl border-2 border-navy/15 p-6 shadow-sm sm:p-8">
             <header className="border-b-2 border-navy pb-4">
               <h3 className="text-3xl font-bold tracking-tight">{draft.displayName || "Your name"}</h3>
               <p className="mt-1 text-lg font-semibold text-slate-ink">{draft.civilianTitle || "Civilian title"}</p>

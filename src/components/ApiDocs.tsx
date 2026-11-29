@@ -32,8 +32,8 @@ export function ApiDocs() {
   }, []);
 
   return (
-    <div className="rounded-xl border border-line bg-white p-2">
-      {error ? <p role="alert" className="p-4 text-sm font-medium text-red-900">{error}</p> : null}
+    <div className="paper rounded-xl border border-line p-2">
+      {error ? <p role="alert" className="p-4 text-sm font-medium text-danger-ink">{error}</p> : null}
       <div id="swagger-ui" />
     </div>
   );

@@ -25,7 +25,7 @@ export function OpsecBanner({ scan, onRedact }: Props) {
     );
   }
   return (
-    <div role="alert" className="rounded-lg border-2 border-danger/50 bg-danger-bg px-4 py-3 text-sm text-navy">
+    <div role="alert" className="rounded-lg border-2 border-danger/50 bg-danger-bg px-4 py-3 text-sm text-ink">
       <p className="flex items-start gap-2 font-semibold text-danger-ink">
         <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
         <span>

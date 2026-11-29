@@ -17,7 +17,7 @@ interface Props {
 /** A plain-language verdict next to the number, so the score never relies on colour alone. */
 function verdict(score: number): { label: string; bar: string } {
   if (score >= 75) return { label: "Strong match", bar: "bg-ok" };
-  if (score >= 50) return { label: "Good match", bar: "bg-navy" };
+  if (score >= 50) return { label: "Good match", bar: "bg-bar" };
   if (score >= 25) return { label: "Partial match", bar: "bg-slate-500" };
   return { label: "Early match", bar: "bg-slate-400" };
 }
@@ -120,7 +120,7 @@ function JobCard({ match, applicationId, placed, invited, bridge, startedCourseI
         <ProvenanceBadge provenance={job} />
         {job.sourceUrl && /^https?:\/\//.test(job.sourceUrl) ? (
           <p className="text-xs">
-            <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-navy underline underline-offset-2 hover:text-amber-dark">
+            <a href={job.sourceUrl} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-ink underline underline-offset-2 hover:text-amber-dark">
               View the original listing<span className="sr-only"> (opens in a new tab)</span>
             </a>
           </p>
@@ -161,7 +161,7 @@ function JobCard({ match, applicationId, placed, invited, bridge, startedCourseI
               {bridge.map(({ course, closesSkills, eligibleForCadre }) => {
                 const started = startedCourseIds.includes(course.id);
                 return (
-                  <li key={course.id} className="space-y-2 rounded-lg border border-line bg-white p-3 text-sm">
+                  <li key={course.id} className="space-y-2 rounded-lg border border-line bg-card p-3 text-sm">
                     <p className="font-semibold">{course.title} · {course.durationWeeks} weeks</p>
                     <p className="tabular-nums">
                       Closes {closesSkills.length} of {missingSkills.length} gaps: <span className="font-semibold">{closesSkills.join(", ")}</span>

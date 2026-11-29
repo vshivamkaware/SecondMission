@@ -68,7 +68,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       onClick={(e) => {
         if (e.target === ref.current) ref.current?.close();
       }}
-      className="no-print mx-auto mt-[12vh] w-[min(36rem,92vw)] rounded-2xl border border-line bg-white p-0 text-navy shadow-xl backdrop:bg-navy/60"
+      className="no-print mx-auto mt-[12vh] w-[min(36rem,92vw)] rounded-2xl border border-line bg-card p-0 text-ink shadow-xl backdrop:bg-navy/60"
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
         <Search aria-hidden className="size-5 shrink-0 text-slate-ink" />
@@ -87,7 +87,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             setActive(0);
           }}
           onKeyDown={onKeyDown}
-          className="h-14 w-full bg-transparent text-base text-navy placeholder:text-slate-500 focus:outline-none"
+          className="h-14 w-full bg-transparent text-base text-ink placeholder:text-slate-ink focus:outline-none"
         />
       </div>
 

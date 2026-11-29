@@ -65,7 +65,7 @@ export default function ImpactPage() {
           {headline.map(({ label, value, icon: Icon }) => (
             <li key={label} className="card border-t-4 border-t-navy">
               <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-surface-muted ring-1 ring-line">
-                <Icon className="size-5 text-navy" />
+                <Icon className="size-5 text-ink" />
               </span>
               <p className="mt-4 text-4xl font-bold tracking-tight tabular-nums">{num.format(value)}</p>
               <p className="mt-1 text-sm font-semibold text-slate-ink">{label}</p>
@@ -98,7 +98,7 @@ export default function ImpactPage() {
                 </span>
               </div>
               <div role="progressbar" aria-label={f.label} aria-valuenow={f.value} aria-valuemin={0} aria-valuemax={funnelMax} className="mt-1.5 h-3 rounded-full bg-surface-muted ring-1 ring-line">
-                <div className={`h-full rounded-full ${i === funnel.length - 1 ? "bg-ok" : "bg-navy"}`} style={{ width: `${(f.value / funnelMax) * 100}%` }} />
+                <div className={`h-full rounded-full ${i === funnel.length - 1 ? "bg-ok" : "bg-bar"}`} style={{ width: `${(f.value / funnelMax) * 100}%` }} />
               </div>
             </li>
           ))}

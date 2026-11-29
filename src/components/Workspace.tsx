@@ -109,7 +109,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
       <div
         role="tablist"
         aria-label="Veteran workspace sections"
-        className="no-print sticky top-[4.5rem] z-20 flex gap-1 overflow-x-auto rounded-xl bg-white/95 p-1 shadow-xs ring-1 ring-line backdrop-blur sm:flex-wrap"
+        className="no-print sticky top-[4.5rem] z-20 flex gap-1 overflow-x-auto rounded-xl bg-card/95 p-1 shadow-xs ring-1 ring-line backdrop-blur sm:flex-wrap"
       >
         {TABS.map((t, i) => (
           <button
@@ -126,7 +126,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
             onClick={() => setTab(t.id)}
             onKeyDown={(e) => onTabKeyDown(e, i)}
             className={`min-h-11 shrink-0 whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
-              tab === t.id ? "bg-navy text-white shadow-xs" : "text-navy hover:bg-surface-muted"
+              tab === t.id ? "bg-ink text-card shadow-xs" : "text-ink hover:bg-surface-muted"
             }`}
           >
             {t.label}
