@@ -122,7 +122,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
             if (items.length === 0) return null;
             return (
               <section key={category} aria-labelledby={`cat-${category}`} className="card">
-                <h3 id={`cat-${category}`} className="text-lg font-bold">{CATEGORY_LABEL[category]}</h3>
+                <h2 id={`cat-${category}`} className="text-lg font-bold">{CATEGORY_LABEL[category]}</h2>
                 <ul className="mt-3 space-y-3">
                   {items.map((task) => (
                     <li key={task.id}>

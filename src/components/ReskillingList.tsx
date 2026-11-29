@@ -39,7 +39,7 @@ export function ReskillingList({ data, cadre, onChanged }: Props) {
       <li key={course.id} className="card space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 className="text-lg font-bold">{course.title}</h3>
+            <h2 className="text-lg font-bold">{course.title}</h2>
             <p className="flex items-center gap-3 text-sm text-slate-ink">
               <span>{course.provider}</span>
               <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-4" />{course.durationWeeks} weeks</span>
@@ -81,7 +81,7 @@ export function ReskillingList({ data, cadre, onChanged }: Props) {
       </ul>
       {others.length > 0 ? (
         <>
-          <h3 className="pt-2 text-base font-bold">More pathways</h3>
+          <h2 className="pt-2 text-base font-bold">More pathways</h2>
           <ul className="space-y-4">
             {others.map((c) => renderCard(c, [], c.cadres.includes(cadre)))}
           </ul>

@@ -77,7 +77,7 @@ function JobCard({ match, applicationId, placed, invited, courses, startedCourse
     <li className="card space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-lg font-bold">{job.title}</h3>
+          <h2 className="text-lg font-bold">{job.title}</h2>
           <p className="text-sm text-slate-ink">
             {job.employer} · {job.sector}
           </p>

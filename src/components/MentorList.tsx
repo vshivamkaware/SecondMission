@@ -28,7 +28,7 @@ export function MentorList({ data, onChanged }: Props) {
           return (
             <li key={mentor.id} className="card flex flex-col gap-3">
               <div>
-                <h3 className="text-lg font-bold">{mentor.name}</h3>
+                <h2 className="text-lg font-bold">{mentor.name}</h2>
                 <p className="text-sm font-semibold text-amber-dark">
                   Ex-{BRANCH_LABELS[mentor.fromBranch].replace("Indian ", "")} {mentor.fromRole} → {mentor.toRole}
                 </p>
@@ -98,7 +98,7 @@ function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
       onClose={onClose}
       className="m-auto w-[min(32rem,92vw)] rounded-xl border border-line p-6 backdrop:bg-navy/60"
     >
-      <h3 id="intro-heading" className="text-lg font-bold">Request an intro to {mentor.name}</h3>
+      <h2 id="intro-heading" className="text-lg font-bold">Request an intro to {mentor.name}</h2>
       <p className="mt-1 text-sm text-slate-ink">Keep it non-sensitive: no unit, location, service number or mission details.</p>
       <label htmlFor="intro-message" className="field-label mt-4">Your message</label>
       <textarea id="intro-message" rows={4} maxLength={500} className="field" value={message} onChange={(e) => setMessage(e.target.value)} />
