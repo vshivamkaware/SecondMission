@@ -209,6 +209,7 @@ interface CourseRow {
   last_verified_at: string;
   zero_fee_verified: number;
   credit_bridge: string | null;
+  source_url: string | null;
 }
 
 export function listCourses(): ReskillingCourse[] {
@@ -221,6 +222,7 @@ export function listCourses(): ReskillingCourse[] {
     eligibilityNote: r.eligibility_note,
     cadres: list(r.cadres) as ReskillingCourse["cadres"],
     creditBridge: r.credit_bridge ?? null,
+    sourceUrl: r.source_url ?? null,
     sourceType: r.source_type,
     lastVerifiedAt: r.last_verified_at,
     zeroFeeVerified: r.zero_fee_verified === 1,

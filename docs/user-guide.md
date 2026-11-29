@@ -129,6 +129,18 @@ The checklist covers *Housing & relocation*, *Children's schooling*, *Healthcare
 
 ---
 
+### Your account menu, profile and security
+
+Click your **initials** (top right) to open the **account menu**: your name, email and account type, **Profile & account**, **Password & security**, and **Sign out**. Veterans also see shortcuts to **My resume** and **Notifications**. The same page is reachable from the sidebar (**Profile & Account**, or your name at the bottom).
+
+On **Profile & account** you can:
+
+- change your **display name** (your email, account type and company are fixed after registration);
+- see your **visibility** (veterans: whether your resume is published and whether family sharing is on, with links to change them);
+- **change your password**: you need the current one, and your other devices are signed out;
+- **sign out everywhere**, useful after using a shared or lost device;
+- **delete your account** permanently: type your password and the word DELETE. A veteran's profile, applications, mentor requests, notifications and checklist are removed; family members who followed you keep their accounts but lose the link. An employer's posted roles are closed.
+
 ### Agniveer (4-year exit) and occupation codes
 
 Choose **Agniveer (4-year short-service exit)** as your cadre if you are leaving after the four-year term (years of service must then be 4 or less). The translator shows the **NSQF** level and, next to each civilian role, its **NCO** occupation code (National Classification of Occupations, indicative). In **Reskilling Pathways**, courses with an **NSQF · IGNOU credit bridge** can count towards a diploma or the first year of a degree; confirm the current credit terms with IGNOU and your resettlement cell.

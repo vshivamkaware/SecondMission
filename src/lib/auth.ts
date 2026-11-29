@@ -20,8 +20,7 @@ export interface SessionUser {
   company: string | null;
 }
 
-export const MIN_PASSWORD = 8;
-export const MAX_PASSWORD = 128;
+export { MAX_PASSWORD, MIN_PASSWORD } from "./password-policy";
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString("hex");
@@ -204,4 +203,84 @@ export function deleteSession(token: string): void {
 
 export function sessionCookieHeader(token: string, maxAgeSeconds = SESSION_DAYS * 86_400): string {
   return `${SESSION_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}`;
+}
+
+// ---------- account management ----------
+
+export interface Account {
+  id: string;
+  name: string;
+  email: string;
+  role: DemoRole;
+  company: string | null;
+  profileId: string | null;
+  createdAt: string;
+}
+
+export function getAccount(userId: string): Account | undefined {
+  const row = getDb()
+    .prepare("SELECT id, name, email, role, company, profile_id, created_at FROM users WHERE id = ?")
+    .get(userId) as { id: string; name: string; email: string; role: DemoRole; company: string | null; profile_id: string | null; created_at: string } | undefined;
+  return row
+    ? { id: row.id, name: row.name, email: row.email, role: row.role, company: row.company, profileId: row.profile_id, createdAt: row.created_at }
+    : undefined;
+}
+
+export function updateAccountName(userId: string, name: string): void {
+  getDb().prepare("UPDATE users SET name = ? WHERE id = ?").run(name.trim(), userId);
+}
+
+/** True when the password is right for this account. Uses the same cost as sign-in, and a dummy check if the user is gone. */
+export function checkPassword(userId: string, password: string): boolean {
+  const row = getDb().prepare("SELECT password_hash FROM users WHERE id = ?").get(userId) as { password_hash: string } | undefined;
+  if (!row) {
+    verifyAgainstDummy(password);
+    return false;
+  }
+  return verifyPassword(password, row.password_hash);
+}
+
+export function setPassword(userId: string, newPassword: string): void {
+  getDb().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(newPassword), userId);
+}
+
+/** Ends every session of the account. Pass keepToken to keep the one in use (after a password change). */
+export function deleteSessionsFor(userId: string, keepToken?: string): number {
+  const result = keepToken
+    ? getDb().prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").run(userId, keepToken)
+    : getDb().prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+  return Number(result.changes);
+}
+
+/**
+ * Permanently deletes an account and what it owns, atomically. A veteran's profile, checklist, applications, mentor
+ * requests, notifications and activity go with it (family accounts that followed them are kept, unlinked). An employer's
+ * posted roles are closed, not deleted, so applicants' history stays consistent.
+ */
+export function deleteAccount(userId: string): void {
+  const db = getDb();
+  const account = getAccount(userId);
+  if (!account) return;
+  db.exec("BEGIN");
+  try {
+    if (account.role === "veteran" && account.profileId) {
+      const pid = account.profileId;
+      db.prepare("UPDATE users SET profile_id = NULL WHERE profile_id = ? AND id != ?").run(pid, userId);
+      for (const table of ["notifications", "family_tasks", "applications", "mentorship_requests"]) {
+        db.prepare(`DELETE FROM ${table} WHERE veteran_id = ?`).run(pid);
+      }
+      db.prepare("DELETE FROM impact_events WHERE veteran_id = ?").run(pid);
+      db.prepare("UPDATE users SET profile_id = NULL WHERE id = ?").run(userId);
+      db.prepare("DELETE FROM veteran_profiles WHERE id = ?").run(pid);
+    }
+    if (account.role === "employer") {
+      db.prepare("UPDATE jobs SET closed = 1 WHERE owner_user_id = ?").run(userId);
+    }
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+    db.prepare("DELETE FROM users WHERE id = ?").run(userId);
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }

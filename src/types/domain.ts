@@ -140,6 +140,8 @@ export interface ReskillingCourse extends ListingProvenance {
   cadres: CadreLevel[];
   /** Indicative NSQF / IGNOU credit bridge to a degree or diploma, or null when the course has none. */
   creditBridge: string | null;
+  /** Official course or portal URL when verified, or null for illustrative entries. */
+  sourceUrl?: string | null;
 }
 
 export interface CourseRecommendation {

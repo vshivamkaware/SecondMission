@@ -69,7 +69,8 @@ CREATE TABLE IF NOT EXISTS reskilling_courses (
   source_type TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed')),
   last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
   zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1)),
-  credit_bridge TEXT
+  credit_bridge TEXT,
+  source_url TEXT
 );
 
 CREATE TABLE IF NOT EXISTS mentors (
@@ -233,6 +234,7 @@ export function migrateSchema(db: DatabaseSync): void {
   const profilesSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'veteran_profiles'").get() as { sql: string } | undefined)?.sql ?? "";
   if (profilesSql && !profilesSql.includes("AGNIVEER")) rebuildVeteranProfiles(db, profilesSql);
   if (!hasColumn(db, "reskilling_courses", "credit_bridge")) db.exec("ALTER TABLE reskilling_courses ADD COLUMN credit_bridge TEXT");
+  if (!hasColumn(db, "reskilling_courses", "source_url")) db.exec("ALTER TABLE reskilling_courses ADD COLUMN source_url TEXT");
 
   // Account ownership: a veteran owns one profile; a family member is linked to the veteran they follow.
   if (!hasColumn(db, "users", "profile_id")) db.exec("ALTER TABLE users ADD COLUMN profile_id TEXT REFERENCES veteran_profiles(id)");

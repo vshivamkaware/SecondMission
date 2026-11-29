@@ -4,7 +4,8 @@ import { Menu, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, Sparkles } fr
 import Link from "next/link";
 import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
-import { initialsOf, ROLE_LABEL, type useSessionUser } from "./useSessionUser";
+import { AccountMenu } from "./AccountMenu";
+import type { useSessionUser } from "./useSessionUser";
 
 interface Props {
   session: ReturnType<typeof useSessionUser>;
@@ -66,14 +67,7 @@ export function TopBar({ session, onOpenMenu, onOpenSearch, sidebarCollapsed, on
           <ThemeToggle />
 
           {user ? (
-            <span
-              role="img"
-              aria-label={`Signed in as ${user.name}, ${ROLE_LABEL[user.role]} account`}
-              title={`${user.name} · ${ROLE_LABEL[user.role]}`}
-              className="grid size-9 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white shadow-xs"
-            >
-              {initialsOf(user.name)}
-            </span>
+            <AccountMenu session={session} />
           ) : (
             <Link href="/login" className="btn-secondary min-h-9 px-3 py-1.5">
               Sign in

@@ -9,7 +9,7 @@ export class ApiError extends Error {
 }
 
 interface ApiOptions {
-  method?: "GET" | "POST" | "PUT" | "PATCH";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
 }
 
@@ -26,7 +26,9 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     cache: "no-store",
   });
   const payload: unknown = await response.json().catch(() => null);
-  if (response.status === 401 && typeof window !== "undefined") {
+  // Only a missing or expired session sends the user to the login page. A 401 for a wrong password stays on the page.
+  const sessionLost = typeof payload === "object" && payload !== null && (payload as { error?: unknown }).error === "Sign in to continue.";
+  if (response.status === 401 && sessionLost && typeof window !== "undefined") {
     window.dispatchEvent(new Event("sm-auth-change"));
     // A full reload on purpose: it drops every client-side cache of the previous account.
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination

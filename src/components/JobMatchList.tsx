@@ -102,7 +102,7 @@ export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
         Listings are curated demo data, not live job feeds.
       </p>
       {/* Stays in view while the list scrolls, just under the top bar, so filters are never out of reach. */}
-      <section aria-label="Filter and sort jobs" className="card sticky z-20 space-y-3 p-4 sm:p-4" style={{ top: "4.25rem" }}>
+      <section aria-label="Filter and sort jobs" className="card space-y-3 p-4 sm:p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <div className="sm:col-span-2">
             <label htmlFor="job-search" className="field-label">Search</label>

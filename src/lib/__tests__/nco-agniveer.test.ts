@@ -86,7 +86,7 @@ describe("Agniveer in the database", () => {
   it("recommends a credit-bridge course as eligible for an Agniveer", () => {
     const course: ReskillingCourse = {
       id: "c1", title: "C1", provider: "P", durationWeeks: 8, teachesSkills: ["Data Analysis"], eligibilityNote: "", cadres: ["OR", "AGNIVEER"],
-      creditBridge: "IGNOU bridge", sourceType: "curated_demo", lastVerifiedAt: "2026-11-20", zeroFeeVerified: true,
+      creditBridge: "IGNOU bridge", sourceUrl: null, sourceType: "curated_demo", lastVerifiedAt: "2026-11-20", zeroFeeVerified: true,
     };
     const job = { job: { id: "j" }, scorePercent: 50, matchedSkills: [], missingSkills: ["Data Analysis"] } as never;
     const [rec] = recommendBridge(job, [course], "AGNIVEER");

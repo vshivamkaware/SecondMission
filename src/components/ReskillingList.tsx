@@ -87,7 +87,21 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
             {course.creditBridge}
           </p>
         ) : null}
-        <ProvenanceBadge provenance={course} />
+        <div className="space-y-1">
+          <ProvenanceBadge provenance={course} />
+          {course.sourceUrl && /^https?:\/\//.test(course.sourceUrl) ? (
+            <p className="text-xs">
+              <a
+                href={course.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="font-semibold text-ink underline underline-offset-2 hover:text-amber-dark"
+              >
+                View official course / portal<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          ) : null}
+        </div>
       </li>
     );
   };

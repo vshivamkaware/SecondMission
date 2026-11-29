@@ -379,6 +379,30 @@ curl -s -X PATCH http://localhost:3000/api/family \
 
 ---
 
+## Account
+
+Every signed-in account (veteran, employer or family) manages its own account. All calls need the session cookie (`401` otherwise) and act only on the signed-in account.
+
+### GET /api/account
+
+Returns `{ "account": { "id", "name", "email", "role", "company", "profileId", "createdAt" } }`; a family account also gets `"following": { "displayName" }`. The password hash is never returned.
+
+### PATCH /api/account
+
+Body `{ "name": "Rajesh Nair" }` (2 to 60 characters, else `400`). Only the display name changes: email, account type and company are fixed after registration, and extra fields are ignored.
+
+### POST /api/account/password
+
+Body `{ "currentPassword": "…", "newPassword": "…" }`. The new password is 8 to 128 characters and must differ from the current one (`400`). A wrong current password is `401` and counts towards the same lockout as sign-in (5 failures lock the account for 15 minutes, `429`). On success every **other** session is ended and the response is `{ "ok": true, "otherSessionsSignedOut": 1 }`; the session in use stays.
+
+### POST /api/auth/logout-all
+
+Ends every session of the account, this one included, and clears the cookie: `{ "ok": true, "sessionsEnded": 3 }`.
+
+### DELETE /api/account
+
+Body `{ "password": "…", "confirm": "DELETE" }`. Permanently deletes the account: `400` without the exact confirmation text, `401` for a wrong password (counted towards the lockout). A **veteran's** profile, applications, mentor requests, notifications, checklist and activity are deleted with it, family accounts that followed them are kept but unlinked, and the email can be registered again. An **employer's** posted roles are closed, not deleted. The cookie is cleared.
+
 ## Employer workspace
 
 All three endpoints need an **employer** session with a company (`403` otherwise). Roles are the jobs whose employer name matches the account's company; an employer never reaches another company's roles or applications.

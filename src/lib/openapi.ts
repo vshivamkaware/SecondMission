@@ -56,6 +56,7 @@ export const openApiSpec = {
   },
   servers: [{ url: "/", description: "Same origin as this page" }],
   tags: [
+    { name: "Account", description: "The signed-in account: details, display name, password and deletion" },
     { name: "Auth", description: "Session authentication (login, register, logout, current user)" },
     { name: "Translation", description: "OPSEC-checked military-to-civilian skill translation" },
     { name: "Profile", description: "The veteran's resume profile, consent and publishing" },
@@ -526,6 +527,76 @@ export const openApiSpec = {
         },
       },
     },
+    "/api/auth/logout-all": {
+      post: {
+        tags: ["Auth"],
+        operationId: "logoutEverywhere",
+        summary: "Sign out on every device",
+        description: "Deletes every session of the signed-in account, this one included, and clears the cookie.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "All sessions ended", content: json({ type: "object", properties: { ok: { type: "boolean" }, sessionsEnded: { type: "integer" } } }) },
+          "401": errorResponse("Not signed in, or the session expired"),
+        },
+      },
+    },
+    "/api/account": {
+      get: {
+        tags: ["Account"],
+        operationId: "getAccount",
+        summary: "The signed-in account's details",
+        description: "Any account type. Returns identity, company (employers), and for a family account the veteran it follows. Never returns the password hash.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "Account details", content: json({ type: "object", properties: { account: ref("Account"), following: { type: "object", properties: { displayName: { type: "string" } } } } }) },
+          "401": errorResponse("Not signed in, or the session expired"),
+        },
+      },
+      patch: {
+        tags: ["Account"],
+        operationId: "updateAccount",
+        summary: "Change the display name",
+        description: "Email, account type and company are fixed after registration.",
+        security: [{ SessionCookie: [] }],
+        requestBody: { required: true, content: json({ type: "object", required: ["name"], properties: { name: { type: "string", minLength: 2, maxLength: 60 } } }, { name: "Rajesh Nair" }) },
+        responses: {
+          "200": { description: "Updated account", content: json({ type: "object", properties: { account: ref("Account") } }) },
+          "400": errorResponse("Name must be 2 to 60 characters"),
+          "401": errorResponse("Not signed in, or the session expired"),
+        },
+      },
+      delete: {
+        tags: ["Account"],
+        operationId: "deleteAccount",
+        summary: "Permanently delete the account",
+        description:
+          "Needs the current password and `confirm: \"DELETE\"`. A veteran's profile, applications, mentor requests, notifications, checklist and activity are deleted with it; family accounts that followed them stay, unlinked. An employer's posted roles are closed. Wrong passwords count towards the sign-in lockout (`429`).",
+        security: [{ SessionCookie: [] }],
+        requestBody: { required: true, content: json({ type: "object", required: ["password", "confirm"], properties: { password: { type: "string" }, confirm: { type: "string", enum: ["DELETE"] } } }, { password: "your-password", confirm: "DELETE" }) },
+        responses: {
+          "200": { description: "Deleted; the session cookie is cleared", content: json({ type: "object", properties: { ok: { type: "boolean" }, deleted: { type: "boolean" } } }) },
+          "400": errorResponse("The confirmation text is missing or wrong"),
+          "401": errorResponse("Not signed in, or the password is incorrect"),
+          "429": errorResponse("Too many failed attempts"),
+        },
+      },
+    },
+    "/api/account/password": {
+      post: {
+        tags: ["Account"],
+        operationId: "changePassword",
+        summary: "Change the password",
+        description: "Needs the current password. Every other session of the account is signed out; the one in use stays. Wrong current passwords count towards the sign-in lockout (`429`).",
+        security: [{ SessionCookie: [] }],
+        requestBody: { required: true, content: json({ type: "object", required: ["currentPassword", "newPassword"], properties: { currentPassword: { type: "string" }, newPassword: { type: "string", minLength: 8, maxLength: 128 } } }, { currentPassword: "demo1234", newPassword: "a-new-long-password" }) },
+        responses: {
+          "200": { description: "Changed", content: json({ type: "object", properties: { ok: { type: "boolean" }, otherSessionsSignedOut: { type: "integer" } } }) },
+          "400": errorResponse("New password is the wrong length or the same as the current one"),
+          "401": errorResponse("Not signed in, or the current password is incorrect"),
+          "429": errorResponse("Too many failed attempts"),
+        },
+      },
+    },
     "/api/auth/logout": {
       post: {
         tags: ["Auth"],
@@ -556,6 +627,19 @@ export const openApiSpec = {
       },
     },
     schemas: {
+      Account: {
+        type: "object",
+        required: ["id", "name", "email", "role", "company", "profileId", "createdAt"],
+        properties: {
+          id: { type: "string" },
+          name: { type: "string" },
+          email: { type: "string", format: "email" },
+          role: { type: "string", enum: ["veteran", "employer", "family"] },
+          company: { type: ["string", "null"], description: "Employer accounts only." },
+          profileId: { type: ["string", "null"], description: "A veteran's own profile, or the veteran a family account follows." },
+          createdAt: { type: "string", format: "date-time" },
+        },
+      },
       RoleInput: {
         type: "object",
         required: ["title", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa"],
@@ -831,6 +915,7 @@ export const openApiSpec = {
           eligibilityNote: { type: "string" },
           cadres: { type: "array", items: ref("Cadre") },
           creditBridge: { type: ["string", "null"], description: "Indicative NSQF / IGNOU credit bridge to a degree or diploma (for example for the 4-year Agniveer exit), or null." },
+          sourceUrl: { type: ["string", "null"], description: "Official course or portal URL when verified, or null." },
         },
       },
       CourseRecommendation: {

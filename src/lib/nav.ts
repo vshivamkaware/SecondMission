@@ -18,7 +18,8 @@ export type NavIcon =
   | "workflow"
   | "book"
   | "bell"
-  | "send";
+  | "send"
+  | "settings";
 
 export interface NavItem {
   href: string;
@@ -77,6 +78,14 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/reskilling", label: "Reskilling Pathways", description: "Courses that close your skill gaps", icon: "graduation", keywords: ["courses", "training", "dgr", "certification", "pathway"], roles: ["veteran"] },
       { href: "/mentors", label: "Veteran Mentors", description: "Request an intro to a mentor", icon: "handshake", keywords: ["mentor", "intro", "guidance"], roles: ["veteran"] },
       { href: "/family-hub", label: "Family Hub", description: "Your checklist and the family sharing lock", icon: "users", keywords: ["family", "sharing", "lock", "echs", "sparsh", "privacy"], roles: ["veteran"] },
+    ],
+  },
+  {
+    id: "account",
+    label: "Account",
+    ariaLabel: "Account",
+    items: [
+      { href: "/account", label: "Profile & Account", description: "Your name, password, security and account options", icon: "settings", keywords: ["profile", "account", "settings", "password", "security", "logout", "sign out", "delete"], roles: ["veteran", "employer", "family"] },
     ],
   },
   {

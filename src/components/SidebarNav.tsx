@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   Send,
+  Settings,
   ShieldCheck,
   UserRound,
   Users,
@@ -38,6 +39,7 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   book: BookOpen,
   bell: Bell,
   send: Send,
+  settings: Settings,
 };
 
 interface Props {
@@ -107,13 +109,13 @@ export function SidebarNav({ session, onNavigate }: Props) {
       <div className="shrink-0 border-t border-line p-3">
         {user ? (
           <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted p-2.5">
-            <div className="flex min-w-0 items-center gap-2.5">
+            <Link href="/account" aria-label="Open your profile and account settings" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg hover:opacity-80">
               <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white">{initials}</span>
               <p className="min-w-0 text-sm leading-tight">
                 <span className="block truncate font-semibold text-ink">{user.name}</span>
                 <span className="block truncate text-xs text-slate-ink">{ROLE_LABEL[user.role]}{following ? ` · following ${following}` : ""}</span>
               </p>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={() => void signOut()}

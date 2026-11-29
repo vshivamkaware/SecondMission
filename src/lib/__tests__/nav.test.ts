@@ -19,10 +19,10 @@ describe("navigation model", () => {
     expect(hrefs("veteran")).toEqual(expect.arrayContaining(["/workspace", "/translator", "/resume", "/jobs", "/family-hub"]));
     expect(hrefs("veteran")).not.toContain("/employer");
     expect(hrefs("veteran")).not.toContain("/family");
-    expect(hrefs("employer")).toEqual(["/employer", "/employer/candidates", "/employer/applications", "/employer/invites", "/employer/roles"]);
+    expect(hrefs("employer")).toEqual(["/employer", "/employer/candidates", "/employer/applications", "/employer/invites", "/employer/roles", "/account"]);
     expect(hrefs("employer")).not.toContain("/translator");
     expect(hrefs("employer")).not.toContain("/workspace");
-    expect(hrefs("family")).toEqual(["/family"]);
+    expect(hrefs("family")).toEqual(["/family", "/account"]);
     expect(hrefs("family")).not.toContain("/family-hub");
     // The public trust pages live in the signed-out top bar, so no signed-in account sees a "Trust & developers" group.
     for (const role of ["veteran", "employer", "family"] as const) {
