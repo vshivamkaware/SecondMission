@@ -109,7 +109,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
       <div
         role="tablist"
         aria-label="Veteran workspace sections"
-        className="no-print sticky top-2 z-20 flex gap-1 overflow-x-auto rounded-xl bg-white/95 p-1 shadow-xs ring-1 ring-line backdrop-blur sm:flex-wrap"
+        className="no-print sticky top-[4.5rem] z-20 flex gap-1 overflow-x-auto rounded-xl bg-white/95 p-1 shadow-xs ring-1 ring-line backdrop-blur sm:flex-wrap"
       >
         {TABS.map((t, i) => (
           <button

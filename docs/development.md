@@ -75,6 +75,10 @@ npx tsc --noEmit && npm run lint && npm test && npm run build
 
 Edit the arrays in `src/lib/seed.ts` and keep the ids unique and lowercase (`^[a-z0-9-]{3,64}$`). Seeding uses `INSERT OR IGNORE`, so on an **existing** database new rows are added but existing rows are not changed. To re-read edited rows, reset the database (below). Required skills must use names from `taxonomy.ts` (for example `"Logistics Planning"`) so matching works.
 
+### Add a page or shortcut to the navigation
+
+Edit `NAV_GROUPS` in `src/lib/nav.ts`. The sidebar, the mobile drawer and the Ctrl+K palette all render from it, so one entry updates all three. Give each item a `label`, `description`, `icon` (see `SidebarNav.tsx` for the icon map) and `keywords` for search. A `/#hash` link must be either a workspace target in `src/lib/workspace-hash.ts` or a section id on the home page; `nav.test.ts` fails otherwise.
+
 ### Add a task checkbox
 
 Add an entry to `TASKS` in `src/lib/taxonomy.ts`: `id` (`t-…`), `label`, `skills` (existing skill names), `competency` and the resume `bullet`. It appears in the translator automatically and is accepted by the API validator.

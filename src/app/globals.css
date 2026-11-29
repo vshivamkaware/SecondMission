@@ -142,6 +142,9 @@ html {
   .no-print {
     display: none !important;
   }
+  .app-shell {
+    padding-left: 0 !important;
+  }
   .print-layout {
     display: block !important;
   }

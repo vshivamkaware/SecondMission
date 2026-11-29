@@ -7,7 +7,7 @@ SecondMission is a single **Next.js (App Router) + TypeScript + Tailwind** appli
 ```
  Browser (React client components)
  ┌──────────────────────────────────────────────────────────────────────┐
- │ NavBar role switcher · SkillTranslator · ResumeStudio · Jobs/Courses │
+ │ AppShell (sidebar · top bar · ⌘K) · SkillTranslator · ResumeStudio · Jobs │
  │ /Mentors · FamilyHub · EmployerPortal                                │
  │ live OPSEC scan  ← src/lib/opsec.ts (pure, shared with the server)   │
  └───────────────┬──────────────────────────────────────────────────────┘
@@ -48,7 +48,7 @@ src/
     page.tsx, employer/, family/, impact/   Pages (server components load data directly)
     api/*/route.ts                          REST route handlers
     api/__tests__/api.test.ts               API integration tests
-  components/                               UI (NavBar, SkillTranslator, ResumeStudio, …)
+  components/                               UI (AppShell, SidebarNav, TopBar, CommandPalette, SkillTranslator, ResumeStudio, …)
   lib/
     opsec.ts        Sensitive-content scanner and redactor (pure, shared)
     translator.ts   Military → civilian skill translation (pure)
@@ -66,7 +66,7 @@ src/
     enhance.ts      Optional OpenAI/Gemini phrasing polish
     saas.ts         SaaS sustainability model
     client.ts       Browser fetch wrapper
-    roles.ts        Role-switcher entries
+    nav.ts          Navigation model: sidebar groups, command-palette search (pure)
     __tests__/      Unit tests
   data/skills.json  Local civilian skill vocabulary (42 skills, 9 groups, aliases)
   types/            Shared TypeScript types (domain.ts, api.ts)

@@ -109,7 +109,7 @@ export function LandingGuide() {
     // overflow-anchor: none stops the browser from keeping this guide in view when the workspace
     // above it grows (for example when the jobs list finishes loading), which would jump the page.
     <div className="no-print space-y-10 [overflow-anchor:none]">
-      <section id="why-needed" aria-labelledby="why-needed-heading" className="scroll-mt-6 space-y-4">
+      <section id="why-needed" aria-labelledby="why-needed-heading" className="scroll-mt-20 space-y-4">
         <h2 id="why-needed-heading" className="text-2xl font-bold">Why SecondMission is needed</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PROBLEMS.map(({ icon: Icon, title, body }) => (
@@ -122,7 +122,7 @@ export function LandingGuide() {
         </ul>
       </section>
 
-      <section id="why-use" aria-labelledby="why-use-heading" className="scroll-mt-6 space-y-4">
+      <section id="why-use" aria-labelledby="why-use-heading" className="scroll-mt-20 space-y-4">
         <h2 id="why-use-heading" className="text-2xl font-bold">Why use SecondMission</h2>
         <ul className="grid gap-4 md:grid-cols-3">
           {AUDIENCES.map((a) => (
@@ -141,7 +141,7 @@ export function LandingGuide() {
         </ul>
       </section>
 
-      <section id="how-it-works" aria-labelledby="how-it-works-heading" className="scroll-mt-6 space-y-4">
+      <section id="how-it-works" aria-labelledby="how-it-works-heading" className="scroll-mt-20 space-y-4">
         <h2 id="how-it-works-heading" className="text-2xl font-bold">How it works</h2>
         <ol className="grid gap-4 md:grid-cols-2">
           {STEPS.map((s, i) => (
@@ -161,7 +161,7 @@ export function LandingGuide() {
         </ol>
       </section>
 
-      <section id="how-to-use" aria-labelledby="how-to-use-heading" className="scroll-mt-6 space-y-4">
+      <section id="how-to-use" aria-labelledby="how-to-use-heading" className="scroll-mt-20 space-y-4">
         <h2 id="how-to-use-heading" className="text-2xl font-bold">How to use it</h2>
         <div className="grid gap-6 lg:grid-cols-2">
           <ol className="card list-decimal space-y-3 pl-10 text-sm leading-relaxed marker:font-bold">
@@ -208,7 +208,7 @@ export function LandingGuide() {
         </p>
       </section>
 
-      <section id="responsible-design" aria-labelledby="responsible-design-heading" className="scroll-mt-6 space-y-4">
+      <section id="responsible-design" aria-labelledby="responsible-design-heading" className="scroll-mt-20 space-y-4">
         <h2 id="responsible-design-heading" className="text-2xl font-bold">Responsible design &amp; data transparency</h2>
 
         <div role="note" className="flex gap-3 rounded-xl border-2 border-amber-dark/50 bg-warn-bg p-5">

@@ -13,7 +13,7 @@ export default function Home() {
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       <LandingHero />
 
-      <section id="workspace" aria-labelledby="workspace-heading" className="scroll-mt-6 space-y-6">
+      <section id="workspace" aria-labelledby="workspace-heading" className="scroll-mt-20 space-y-6">
         <div className="no-print max-w-3xl">
           <h2 id="workspace-heading" className="text-2xl font-bold tracking-tight">Veteran Workspace</h2>
           <p className="mt-2 text-slate-ink">

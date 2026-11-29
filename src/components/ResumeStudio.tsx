@@ -166,7 +166,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
     });
 
   return (
-    <section id="resume-studio" aria-labelledby="studio-heading" className="scroll-mt-6 space-y-4">
+    <section id="resume-studio" aria-labelledby="studio-heading" className="scroll-mt-36 space-y-4">
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="kicker">Step 3 · Consent review and ATS resume</p>
@@ -305,7 +305,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
           </div>
         </div>
 
-        <div className="space-y-3 lg:sticky lg:top-20 lg:self-start">
+        <div className="space-y-3 lg:sticky lg:top-40 lg:self-start">
           {/* Document tools are separate from publishing: exporting never changes who can see the profile. */}
           <div role="group" aria-label="Resume export tools" className="no-print card-inset flex flex-wrap items-center gap-2 p-3">
             <p className="mr-auto text-sm font-bold">Your resume</p>

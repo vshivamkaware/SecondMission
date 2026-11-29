@@ -120,6 +120,10 @@ describe("print stylesheet", () => {
     expect(print).not.toMatch(/columns?\s*:|column-count|display:\s*grid|display:\s*flex/);
   });
 
+  it("removes the dashboard shell's sidebar offset so the printed resume starts at the page edge", () => {
+    expect(print).toMatch(/\.app-shell\s*\{[^}]*padding-left:\s*0\s*!important/);
+  });
+
   it("uses a standard font, black text and no decoration that parsers can trip over", () => {
     expect(print).toMatch(/font-family:\s*Arial,\s*Helvetica,\s*sans-serif/);
     expect(print).toMatch(/\.print-resume \*\s*\{[^}]*color:\s*#000/);

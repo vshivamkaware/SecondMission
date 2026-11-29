@@ -74,7 +74,7 @@ Every job records `sourceType`, `sourceUrl`, `lastVerifiedAt` and `zeroFeeVerifi
 ```
  BROWSER (React client components)
  ┌────────────────────────────────────────────────────────────────────────┐
- │ NavBar role switcher: /  ·  /employer  ·  /family  ·  /impact          │
+ │ AppShell: sidebar roles /  ·  /employer  ·  /family  ·  /impact · ⌘K    │
  │ SkillTranslator · ResumeStudio · Jobs/Reskilling/Mentors · FamilyHub   │
  │ OPSEC Shield (live)  <-- src/lib/opsec.ts, same pure code as server    │
  └──────────────────────────────┬─────────────────────────────────────────┘

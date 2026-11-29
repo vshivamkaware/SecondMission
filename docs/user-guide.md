@@ -1,6 +1,14 @@
 # User Guide
 
-SecondMission has four views. Switch between them with the bar at the top of every page (the **demo role switcher**).
+SecondMission is laid out like a dashboard. On a large screen a dark **sidebar** is always on the left; on a phone it opens from the **menu button** in the top bar. The sidebar has three groups:
+
+- **Demo roles** (the **demo role switcher**): move between the four views below.
+- **Workspace shortcuts**: jump straight to the Skill Translator, Resume Studio, Verified Jobs, Reskilling Pathways, Veteran Mentors or Family Hub (from any page; the right tab opens for you).
+- **Trust & developers**: Safeguards, How it works, and the API documentation.
+
+The **top bar** stays visible as you scroll. It has a **search box** (also **Ctrl+K**, or **⌘K** on a Mac) that opens a quick-jump palette: type a few letters such as "resume" or "family", use the up and down arrows, and press Enter to open the page or workspace tab. Escape closes it. The top bar also holds the **OPSEC Shield Active** badge (it links to the safeguards) and a **Start translating** shortcut.
+
+SecondMission has four views:
 
 | View | Who it is for | Address |
 | --- | --- | --- |
@@ -9,7 +17,7 @@ SecondMission has four views. Switch between them with the bar at the top of eve
 | Family View | Spouse, parents, family | `/family` |
 | Impact & SaaS Metrics | Programme owners, judges, sponsors | `/impact` |
 
-The coloured pill **OPSEC Shield Active** is always visible: the app never asks for classified, unit, location, mission or service-number details.
+The green **OPSEC Shield Active** badge in the top bar is always visible: the app never asks for classified, unit, location, mission or service-number details.
 
 > **Demo note:** the role switcher is a convenience for demonstrations, not a login. There are no accounts in this version.
 

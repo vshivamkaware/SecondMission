@@ -56,7 +56,7 @@ export function SkillTranslator({ initial, onApply }: Props) {
   }
 
   return (
-    <section id="skill-translator" aria-labelledby="translator-heading" className="card no-print scroll-mt-6 space-y-6">
+    <section id="skill-translator" aria-labelledby="translator-heading" className="card no-print scroll-mt-36 space-y-6">
       <div>
         <p className="kicker">Step 1 · OPSEC-guarded input</p>
         <h2 id="translator-heading" className="mt-1 flex items-center gap-2 text-xl font-bold tracking-tight">
