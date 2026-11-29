@@ -78,6 +78,15 @@ const FLOWS: Partial<Record<DemoRole, { heading: string; intro: string; steps: S
       { href: "/provider/learners", title: "3. Confirm completions", body: "Veterans report a completion voluntarily. Confirm the ones you can vouch for so they count as verified training completions in the impact numbers.", cta: "Confirm completions" },
     ],
   },
+  organization: {
+    heading: "For veteran-support organisations",
+    intro: "Offer counselling, legal aid, welfare or housing help to veterans and families, without collecting their data up front.",
+    steps: [
+      { href: "/organization/resources", title: "1. List what you offer", body: "Post a resource with a category, city and plain description. Phone numbers, links and fees are refused, and new organisations are verified before anything is shown.", cta: "Open Resources" },
+      { href: "/organization/requests", title: "2. Receive requests", body: "Veterans and families ask for help with a short message of their choosing. You see only their display name and that message.", cta: "See requests" },
+      { href: "/organization/requests", title: "3. Mark requests as seen", body: "Acknowledging a request notifies the veteran inside SecondMission, so nobody waits in silence.", cta: "Review requests" },
+    ],
+  },
   family: {
     heading: "For families",
     intro: "Follow the transition together, with the veteran’s permission.",
@@ -107,7 +116,8 @@ const FLOWS: Partial<Record<DemoRole, { heading: string; intro: string; steps: S
 export default async function HowItWorksPage() {
   const user = await getPageUser();
   // The signed-in account's own flow comes first; everyone can read the others.
-  const order: DemoRole[] = user ? [user.role, ...(["veteran", "employer", "provider", "family"] as const).filter((r) => r !== user.role)] : ["veteran", "employer", "provider", "family"];
+  const ALL = ["veteran", "employer", "provider", "organization", "family"] as const;
+  const order: DemoRole[] = user ? [user.role, ...ALL.filter((r) => r !== user.role)] : [...ALL];
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 space-y-10 px-4 py-6 sm:px-6 sm:py-8">
@@ -115,7 +125,7 @@ export default async function HowItWorksPage() {
         <p className="kicker">Workflow</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">How SecondMission works</h1>
         <p className="mt-2 max-w-prose leading-relaxed text-slate-ink">
-          Veterans, employers, skilling providers and families each have their own private workspace. Translation, matching and resume phrasing are deterministic and need no API key.
+          Veterans, employers, skilling providers, support organisations and families each have their own private workspace. Translation, matching and resume phrasing are deterministic and need no API key.
         </p>
         {user ? null : (
           <p className="mt-4 flex flex-wrap gap-3">

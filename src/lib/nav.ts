@@ -74,6 +74,16 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "organization",
+    label: "Support organisation",
+    ariaLabel: "Support organisation tools",
+    items: [
+      { href: "/organization", label: "Organisation Dashboard", description: "Your resources and incoming requests at a glance", icon: "chart", keywords: ["organisation", "organization", "ngo", "welfare", "support", "dashboard"], roles: ["organization"] },
+      { href: "/organization/resources", label: "Resources", description: "Post, close and reopen the help you offer", icon: "handshake", keywords: ["resources", "counselling", "legal", "welfare", "post"], roles: ["organization"] },
+      { href: "/organization/requests", label: "Requests", description: "Requests from veterans and families, and replies", icon: "bell", keywords: ["requests", "veterans", "acknowledge", "inbox"], roles: ["organization"] },
+    ],
+  },
+  {
     id: "hiring",
     label: "Hiring",
     ariaLabel: "Hiring tools",
@@ -95,6 +105,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/jobs", label: "Verified Jobs", description: "Step 4: matches, skill gaps and reskilling bridge", icon: "briefcase", keywords: ["jobs", "matches", "apply", "gaps"], roles: ["veteran"] },
       { href: "/reskilling", label: "Reskilling Pathways", description: "Courses that close your skill gaps", icon: "graduation", keywords: ["courses", "training", "dgr", "certification", "pathway"], roles: ["veteran"] },
       { href: "/mentors", label: "Veteran Mentors", description: "Request an intro to a mentor", icon: "handshake", keywords: ["mentor", "intro", "guidance"], roles: ["veteran"] },
+      { href: "/support", label: "Support Network", description: "Counselling, legal aid, welfare and housing help from verified organisations", icon: "handshake", keywords: ["support", "welfare", "counselling", "legal", "housing", "ngo", "help"], roles: ["veteran", "family"] },
       { href: "/family-hub", label: "Family Hub", description: "Your checklist and the family sharing lock", icon: "users", keywords: ["family", "sharing", "lock", "echs", "sparsh", "privacy"], roles: ["veteran"] },
     ],
   },

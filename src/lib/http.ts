@@ -91,3 +91,13 @@ export function authorizeProvider(request: Request, forbidden?: string): Provide
   if (!actor.company) return fail(403, "Your provider account has no organisation name.");
   return { ...actor, company: actor.company };
 }
+
+/** A veteran-support organisation actor, guaranteed to have an organisation name. Resources and requests are scoped to the account. */
+export type OrganizationActor = Actor & { company: string };
+
+export function authorizeOrganization(request: Request, forbidden?: string): OrganizationActor | Response {
+  const actor = authorize(request, ["organization"], forbidden);
+  if (actor instanceof Response) return actor;
+  if (!actor.company) return fail(403, "Your organisation account has no organisation name.");
+  return { ...actor, company: actor.company };
+}

@@ -395,6 +395,22 @@ Provider accounts (register with `role: "provider"` and an organisation name) st
 
 **Veteran only.** `{ "courseId": "course-dgr-scm", "status": "COMPLETED" }`. The veteran must have started the pathway (`404` otherwise). It is voluntary, counted once (`TRAINING_COMPLETED`), and the provider may then confirm it. `GET /api/matches` returns `enrollments: [{ courseId, status, confirmed }]`.
 
+## Veteran-support organisations and the support network
+
+Organisation accounts (register with `role: "organization"` and an organisation name) start `PENDING` and cannot post until verified. They reach only their own resources and the requests made to them. Veterans and families browse open resources; veterans may ask for help.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/support?category=&q=` | Open resources for veterans and families. A veteran also gets `requests: [{ resourceId, status }]`. `403` for other accounts |
+| `POST /api/support/request` | Veteran only. `{ resourceId, message? }` (max 500 chars). One request per resource (`201`, then `200`). `400` for a closed or unknown resource, `422` for OPSEC findings or scam text, `429` after 10 a day. Logs `SUPPORT_REQUESTED` |
+| `GET /api/organization/resources` | The organisation's resources with `requests` and `newRequests` counts |
+| `POST /api/organization/resources` | `{ title, category, city, description }`. `201`; shown as organisation-posted and unverified. `403` until verified, `422` for fees, links, phone numbers or chat-app contact, `429` after 10 a day |
+| `PATCH /api/organization/resources` | `{ resourceId, status: "OPEN" | "CLOSED" }`. A closed resource is hidden from veterans |
+| `GET /api/organization/requests` | Requests for the organisation's resources: display name, resource and message only |
+| `PATCH /api/organization/requests` | `{ requestId, status: "ACKNOWLEDGED" }`. Notifies the veteran (kind `SUPPORT_UPDATE`). `404` if the request is not for this organisation |
+
+Categories: `COUNSELLING`, `LEGAL_AID`, `WELFARE`, `HOUSING`, `HEALTH`, `EMPLOYMENT_SUPPORT`, `EDUCATION`.
+
 ## Trust and abuse limits
 
 | Limit | Value | Response |

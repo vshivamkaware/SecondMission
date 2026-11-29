@@ -228,7 +228,7 @@ export interface CatalogFreshness {
 /** An alert shown to a veteran, for example an interview invite from an employer. */
 export interface AppNotification {
   id: number;
-  kind: "INTERVIEW_INVITE" | "APPLICATION_UPDATE" | "INVITE_RESPONSE";
+  kind: "INTERVIEW_INVITE" | "APPLICATION_UPDATE" | "INVITE_RESPONSE" | "SUPPORT_UPDATE";
   title: string;
   body: string;
   /** Where to go to act on it. */

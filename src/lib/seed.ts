@@ -195,6 +195,17 @@ const CREDIT_BRIDGE_COURSES: ReadonlySet<string> = new Set([
   "course-iso45001",
 ]);
 
+/** Illustrative support resources (curated demo data, not real offices). No phone numbers or emails by design. */
+const SUPPORT_RESOURCES = [
+  ["support-welfare-trust-counselling", "Ex-Servicemen Welfare Trust (demo)", "Transition counselling circle", "COUNSELLING", "Delhi", "Small peer groups and a trained counsellor for veterans and families adjusting to civilian life. Ask for a place through SecondMission."],
+  ["support-welfare-trust-pension", "Ex-Servicemen Welfare Trust (demo)", "Pension and records help desk", "LEGAL_AID", "Delhi", "Help with pension paperwork, service records and entitlements, explained in plain language. Bring questions, not documents, to your first message."],
+  ["support-zsb-resettlement", "Zila Sainik Board (illustrative)", "Resettlement guidance desk", "WELFARE", "District offices", "Guidance on resettlement schemes, welfare benefits and local programmes for ex-servicemen and dependants. Availability varies by district."],
+  ["support-echs-enrolment", "ECHS Polyclinic desk (illustrative)", "ECHS enrolment assistance", "HEALTH", "Station polyclinics", "Step-by-step help enrolling the veteran and dependants in ECHS and understanding what is covered. Confirm current rules with the polyclinic."],
+  ["support-housing-cooperative", "Veterans Housing Cooperative (illustrative)", "Relocation and housing guidance", "HOUSING", "Pune", "Neutral advice on renting versus buying, relocating a family and avoiding housing scams in a new city."],
+  ["support-wives-association-school", "Wives Welfare Association (illustrative)", "Children's school transfer support", "EDUCATION", "Service stations", "Guidance on transfer certificates, admission timelines and settling children into a new school when a family relocates."],
+  ["support-career-coaching-circle", "Ex-Servicemen Welfare Trust (demo)", "Interview coaching circle", "EMPLOYMENT_SUPPORT", "Online", "Volunteer coaches run mock interviews and resume reviews for veterans. No fee, ever."],
+] as const;
+
 const DEMO_PROVIDER_COURSES = ["course-erp", "course-iso9001"] as const;
 
 const COURSES = [
@@ -342,7 +353,14 @@ export function seedDatabase(db: DatabaseSync): void {
     userStmt.run("user-emp", "Priya Menon (Employer)", "hr@tatalogistics.in", demoPassHash, "employer", NOW);
     userStmt.run("user-fam", "Sunita N. (Family)", "sunita.family@secondmission.in", demoPassHash, "family", NOW);
     userStmt.run("user-admin", "Platform Admin", "admin@secondmission.in", demoPassHash, "admin", NOW);
+    userStmt.run("user-org", "Col. Mehra (Retd) (Support organisation)", "org@secondmission.in", demoPassHash, "organization", NOW);
     userStmt.run("user-prov", "Asha Rao (Skilling provider)", "provider@secondmission.in", demoPassHash, "provider", NOW);
+    db.prepare("UPDATE users SET company = 'Ex-Servicemen Welfare Trust (demo)' WHERE id = 'user-org' AND company IS NULL").run();
+    const resource = db.prepare("INSERT OR IGNORE INTO support_resources (id, owner_user_id, org_name, title, category, city, description, closed, created_at) VALUES (?,?,?,?,?,?,?,0,?)");
+    for (const [id, org, title, category, city, description] of SUPPORT_RESOURCES) {
+      // The demo organisation owns the resources published under its name, so its workspace is not empty.
+      resource.run(id, org.startsWith("Ex-Servicemen Welfare Trust") ? "user-org" : null, org, title, category, city, description, NOW);
+    }
     // The demo provider owns two pathways so its workspace is not empty.
     db.prepare("UPDATE users SET company = 'SkillBridge Academy (demo)' WHERE id = 'user-prov' AND company IS NULL").run();
     const ownedCourse = db.prepare("UPDATE reskilling_courses SET provider_user_id = 'user-prov' WHERE id = ? AND provider_user_id IS NULL");

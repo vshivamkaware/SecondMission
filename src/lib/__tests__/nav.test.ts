@@ -22,7 +22,9 @@ describe("navigation model", () => {
     expect(hrefs("employer")).toEqual(["/employer", "/employer/candidates", "/employer/applications", "/employer/invites", "/employer/roles", "/account"]);
     expect(hrefs("employer")).not.toContain("/translator");
     expect(hrefs("employer")).not.toContain("/workspace");
-    expect(hrefs("family")).toEqual(["/family", "/account"]);
+    expect(hrefs("family")).toEqual(["/family", "/support", "/account"]);
+    expect(hrefs("organization")).toEqual(["/organization", "/organization/resources", "/organization/requests", "/account"]);
+    expect(hrefs("organization")).not.toContain("/support");
     expect(hrefs("family")).not.toContain("/family-hub");
     // The public trust pages live in the signed-out top bar, so no signed-in account sees a "Trust & developers" group.
     for (const role of ["veteran", "employer", "family"] as const) {

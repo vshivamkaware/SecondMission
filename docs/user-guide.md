@@ -213,6 +213,16 @@ For training institutes and skilling providers. Register as **Skilling provider*
 
 Veterans start a pathway in **Reskilling Pathways**, can press **I completed this** when done, and see *Completion confirmed by the provider* once you confirm.
 
+### Veteran-support organisation workspace (`/organization`)
+
+For welfare trusts, counselling and legal-aid groups and similar. Register as **Veteran-support organisation** with your organisation name; a new account is *pending* until verified. Tabs:
+
+- **Dashboard**: open resources, new requests and recent activity.
+- **Resources**: **Post a resource** (title, category, city, plain description), close or reopen it. Phone numbers, links and fees are refused; veterans reach you through SecondMission.
+- **Requests**: the display name and short message a veteran chose to send. **Mark as seen** tells the veteran you received it.
+
+Veterans and family members find these under **Support Network**, filter by category, and can ask for help with one short, OPSEC-checked message.
+
 ---
 
 ## 3. Family View

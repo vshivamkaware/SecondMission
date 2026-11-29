@@ -14,6 +14,14 @@
   ],
   "tags": [
     {
+      "name": "Support",
+      "description": "The veteran-support network: resources and help requests"
+    },
+    {
+      "name": "Organisation",
+      "description": "A veteran-support organisation's resources and incoming requests (account-scoped)"
+    },
+    {
       "name": "Provider",
       "description": "A skilling-provider account's pathways, learners and completions (account-scoped)"
     },
@@ -1380,6 +1388,690 @@
           },
           "409": {
             "description": "The learner has not reported a completion yet",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/support": {
+      "get": {
+        "tags": [
+          "Support"
+        ],
+        "operationId": "listSupportResources",
+        "summary": "Open support resources for veterans and families",
+        "description": "Filter with `category` and `q`. Veterans also receive the requests they already made. No contact details are ever published.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COUNSELLING",
+                "LEGAL_AID",
+                "WELFARE",
+                "HOUSING",
+                "HEALTH",
+                "EMPLOYMENT_SUPPORT",
+                "EDUCATION"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Open resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SupportResource"
+                      }
+                    },
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "resourceId": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "NEW",
+                              "ACKNOWLEDGED"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans and their families use the support network",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/support/request": {
+      "post": {
+        "tags": [
+          "Support"
+        ],
+        "operationId": "requestSupport",
+        "summary": "Ask a support organisation for help",
+        "description": "A veteran sends one short message per resource. The message is OPSEC-scanned (`422` with `findings`) and scam-scanned. At most 10 a day (`429`).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "resourceId"
+                ],
+                "properties": {
+                  "resourceId": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                }
+              },
+              "example": {
+                "resourceId": "support-welfare-1",
+                "message": "I would like help with resettlement paperwork."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Already requested",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "created": {
+                      "type": "boolean"
+                    },
+                    "resourceId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Request created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "created": {
+                      "type": "boolean"
+                    },
+                    "resourceId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid resourceId or message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans can ask for support",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or closed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Message contains sensitive content or looks like a scam",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organization/resources": {
+      "get": {
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "listOrganizationResources",
+        "summary": "The organisation's resources with request counts",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "organisation": {
+                      "type": "string"
+                    },
+                    "resources": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "resource": {
+                            "$ref": "#/components/schemas/SupportResource"
+                          },
+                          "requests": {
+                            "type": "integer"
+                          },
+                          "newRequests": {
+                            "type": "integer"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only support-organisation accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "postOrganizationResource",
+        "summary": "Post a support resource",
+        "description": "Needs a verified account. Links, phone numbers, emails and requests for money are refused (`422`). At most 10 per day (`429`).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "title",
+                  "category",
+                  "city",
+                  "description"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "COUNSELLING",
+                      "LEGAL_AID",
+                      "WELFARE",
+                      "HOUSING",
+                      "HEALTH",
+                      "EMPLOYMENT_SUPPORT",
+                      "EDUCATION"
+                    ]
+                  },
+                  "city": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "title": "Pension and records help desk",
+                "category": "LEGAL_AID",
+                "city": "Pune",
+                "description": "Volunteer ex-servicemen help families with pension and records paperwork."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resource": {
+                      "$ref": "#/components/schemas/SupportResource"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not an organisation account, or not verified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The text looks like a scam",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Daily limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "setOrganizationResourceStatus",
+        "summary": "Close or reopen a resource",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "resourceId",
+                  "status"
+                ],
+                "properties": {
+                  "resourceId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "CLOSED"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated resource",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resource": {
+                      "$ref": "#/components/schemas/SupportResource"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "resourceId and status are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only support-organisation accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found for your account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/organization/requests": {
+      "get": {
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "listOrganizationRequests",
+        "summary": "Requests for the organisation's resources",
+        "description": "Display name and the message the veteran chose to send, nothing else.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requests, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SupportRequest"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only support-organisation accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Organisation"
+        ],
+        "operationId": "acknowledgeSupportRequest",
+        "summary": "Mark a request as seen",
+        "description": "Notifies the veteran (notification kind `SUPPORT_UPDATE`).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "requestId",
+                  "status"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "ACKNOWLEDGED"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "requestId": 1,
+                "status": "ACKNOWLEDGED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SupportRequest"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "requestId and status ACKNOWLEDGED are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only support-organisation accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request not found for your organisation",
             "content": {
               "application/json": {
                 "schema": {
@@ -3245,6 +3937,101 @@
           }
         }
       },
+      "SupportResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "organisation",
+          "category",
+          "city",
+          "description",
+          "closed",
+          "postedByOrganisation",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "organisation": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "COUNSELLING",
+              "LEGAL_AID",
+              "WELFARE",
+              "HOUSING",
+              "HEALTH",
+              "EMPLOYMENT_SUPPORT",
+              "EDUCATION"
+            ]
+          },
+          "city": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "postedByOrganisation": {
+            "type": "boolean",
+            "description": "True for a resource an organisation account posted itself (unverified); false for curated illustrative data."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SupportRequest": {
+        "type": "object",
+        "required": [
+          "requestId",
+          "resourceId",
+          "resourceTitle",
+          "veteranName",
+          "message",
+          "status",
+          "createdAt"
+        ],
+        "properties": {
+          "requestId": {
+            "type": "integer"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "resourceTitle": {
+            "type": "string"
+          },
+          "veteranName": {
+            "type": "string",
+            "description": "Display name only."
+          },
+          "message": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "ACKNOWLEDGED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "PathwayInput": {
         "type": "object",
         "required": [
@@ -3732,7 +4519,8 @@
             "enum": [
               "INTERVIEW_INVITE",
               "APPLICATION_UPDATE",
-              "INVITE_RESPONSE"
+              "INVITE_RESPONSE",
+              "SUPPORT_UPDATE"
             ]
           },
           "title": {

@@ -78,7 +78,7 @@ SecondMission is for **veterans, transitioning service members, their families, 
 
 | Safeguard | What it does |
 | --- | --- |
-| **Verification** | Employer, skilling-provider (and later organisation) accounts start `PENDING`. They can look around but cannot post roles or send invites until an admin verifies them. |
+| **Verification** | Employer, skilling-provider and organisation accounts start `PENDING`. They can look around but cannot post roles or send invites until an admin verifies them. |
 | **Admin review** | The admin queue lists accounts waiting for approval and accounts veterans have reported. |
 | **Veteran control** | A veteran can pause all invites (and disappear from the candidate list), decline, **block a sender**, or **report** them. Three reports from different veterans suspend the account automatically. |
 | **Daily limits** | At most 15 new invites and 10 new roles per employer account per day; 8 sign-ups per connection per hour; 5 wrong passwords lock an account for 15 minutes. |

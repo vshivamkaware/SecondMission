@@ -92,6 +92,28 @@ CREATE TABLE IF NOT EXISTS reskilling_courses (
   closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))
 );
 
+CREATE TABLE IF NOT EXISTS support_resources (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT,
+  org_name TEXT NOT NULL,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('COUNSELLING','LEGAL_AID','WELFARE','HOUSING','HEALTH','EMPLOYMENT_SUPPORT','EDUCATION')),
+  city TEXT NOT NULL,
+  description TEXT NOT NULL,
+  closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1)),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS support_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  resource_id TEXT NOT NULL REFERENCES support_resources(id),
+  veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
+  message TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'NEW' CHECK (status IN ('NEW','ACKNOWLEDGED')),
+  created_at TEXT NOT NULL,
+  UNIQUE (resource_id, veteran_id)
+);
+
 CREATE TABLE IF NOT EXISTS enrollments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   course_id TEXT NOT NULL REFERENCES reskilling_courses(id),
@@ -192,7 +214,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 12;
+const SCHEMA_VERSION = 13;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
