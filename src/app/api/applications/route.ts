@@ -1,5 +1,8 @@
 import { getManagedJob } from "@/lib/employer";
-import { authorize, fail, ok, readJson } from "@/lib/http";
+import { scamMessage, scamScan } from "@/lib/anti-spam";
+import { authorize, fail, ok, readJson, requireVerified } from "@/lib/http";
+import { DAY, rateLimit } from "@/lib/rate-limit";
+import { isAcceptingInvites, isBlocked } from "@/lib/trust";
 import { canVeteranRespond } from "@/lib/pipeline";
 import {
   createApplication,
@@ -36,6 +39,8 @@ export async function POST(request: Request): Promise<Response> {
     return ok({ created, kind: "APPLICATION", jobId }, created ? 201 : 200);
   }
 
+  const unverified = requireVerified(actor);
+  if (unverified) return unverified;
   if (!actor.company || !getManagedJob(actor.company, jobId)) {
     return fail(403, "You can only invite for an open role of your own company.");
   }
@@ -45,12 +50,25 @@ export async function POST(request: Request): Promise<Response> {
   if (target.status !== "PUBLISHED" || !target.consentGiven) {
     return fail(403, "This veteran has not published their profile with consent.");
   }
+  // A veteran who paused invites or blocked this employer is not contactable. The answer is the same either way.
+  if (!isAcceptingInvites(veteranId) || isBlocked(veteranId, actor.userId)) {
+    return fail(403, "This veteran is not accepting invites from you right now.");
+  }
   const interview = parseInterviewDetails(body);
   if (!interview.ok) return fail(400, interview.error);
   if (interview.value.proposedWindow) {
     // The window is free text the veteran will read, so it gets the same OPSEC scan as every other free-text field.
     const scan = scanForSensitiveContent(interview.value.proposedWindow);
     if (!scan.safe) return fail(422, "The proposed window contains sensitive content. Use only a day and time range.", { findings: scan.findings });
+  }
+  if (interview.value.proposedWindow) {
+    const spam = scamScan(interview.value.proposedWindow);
+    if (!spam.ok) return fail(422, scamMessage("The proposed window", spam), { reasons: spam.reasons });
+  }
+  // At most 15 new invites per employer account per day, so an account cannot mass-message veterans.
+  const cap = rateLimit(`invite:${actor.userId}`, 15, DAY);
+  if (!cap.allowed) {
+    return Response.json({ error: "Daily invite limit reached (15). Try again tomorrow." }, { status: 429, headers: { "Retry-After": String(cap.retryAfterSeconds) } });
   }
   const created = createApplication(jobId, veteranId, "EMPLOYER_INVITE", actor.userId, interview.value);
   logImpact("INTERVIEW_SCHEDULED", veteranId, `${jobId}:${actor.userId}`);

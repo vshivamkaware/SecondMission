@@ -2,6 +2,7 @@
 process.env.SECONDMISSION_DB = ":memory:";
 
 import { describe, expect, it } from "vitest";
+import { setVerification } from "@/lib/auth";
 import { clearLoginFailures, getSessionUser, loginLockSeconds } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { DELETE as deleteAccount, GET as getAccount, PATCH as patchAccount } from "../account/route";
@@ -44,6 +45,7 @@ async function signIn(email: string, password: string): Promise<string> {
 describe("account details and name", async () => {
   const vet = await signUp({ name: "Account Vet", email: "acct-vet@example.com", role: "veteran" });
   const emp = await signUp({ name: "Account HR", email: "acct-hr@example.com", role: "employer", company: "Acme Freight" });
+  setVerification(emp.id, "VERIFIED");
   const fam = await signUp({ name: "Account Family", email: "acct-fam@example.com", role: "family", veteranEmail: "acct-vet@example.com" });
 
   it("returns each account's own details and never the password hash", async () => {
@@ -126,6 +128,7 @@ describe("deleting an account", async () => {
   const other = await signUp({ name: "Staying Vet", email: "staying@example.com", role: "veteran" });
   const fam = await signUp({ name: "Leaving Family", email: "leaving-fam@example.com", role: "family", veteranEmail: "leaving@example.com" });
   const emp = await signUp({ name: "Leaving HR", email: "leaving-hr@example.com", role: "employer", company: "Larsen & Toubro" });
+  setVerification(emp.id, "VERIFIED");
 
   it("refuses without the password or the exact confirmation, and keeps the account", async () => {
     clearLoginFailures("leaving@example.com");

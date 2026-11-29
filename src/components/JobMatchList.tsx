@@ -210,6 +210,7 @@ export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
             onApply={() => act(`apply-${match.job.id}`, () => api("/api/applications", { method: "POST", body: { jobId: match.job.id } }))}
             onPlaced={(id) => act(`placed-${match.job.id}`, () => api("/api/applications", { method: "PATCH", body: { applicationId: id, status: "PLACED" } }))}
             onRespond={(id, status) => act(`respond-${match.job.id}`, () => api("/api/applications", { method: "PATCH", body: { applicationId: id, status } }))}
+            onBlock={(id, report) => act(`respond-${match.job.id}`, () => api("/api/invites/block", { method: "POST", body: { applicationId: id, report } }))}
             onStart={(courseId) => act(`start-${courseId}`, () => api("/api/pathways", { method: "POST", body: { courseId } }))}
             onViewPathway={onViewPathway}
           />
@@ -233,11 +234,12 @@ interface CardProps {
   onApply: () => void;
   onPlaced: (applicationId: number) => void;
   onRespond: (applicationId: number, status: "ACCEPTED" | "DECLINED") => void;
+  onBlock: (applicationId: number, report: boolean) => void;
   onStart: (courseId: string) => void;
   onViewPathway: (courseId: string) => void;
 }
 
-function JobCard({ match, applicationId, applicationStatus, invite, onRespond, placed, invited, bridge, startedCourseIds, busyKey, onApply, onPlaced, onStart, onViewPathway }: CardProps) {
+function JobCard({ match, applicationId, applicationStatus, invite, onRespond, onBlock, placed, invited, bridge, startedCourseIds, busyKey, onApply, onPlaced, onStart, onViewPathway }: CardProps) {
   const { job, scorePercent, matchedSkills, missingSkills } = match;
   const applied = applicationId !== undefined;
   const { label: verdictLabel, bar } = verdict(scorePercent);
@@ -378,6 +380,8 @@ function JobCard({ match, applicationId, applicationStatus, invite, onRespond, p
             ) : null}
             <button type="button" className="btn-primary" disabled={busyKey === `respond-${job.id}`} onClick={() => onRespond(invite.id, "ACCEPTED")}>Accept interview</button>
             <button type="button" className="btn-secondary" disabled={busyKey === `respond-${job.id}`} onClick={() => onRespond(invite.id, "DECLINED")}>Decline</button>
+            <button type="button" className="btn-ghost text-sm" disabled={busyKey === `respond-${job.id}`} onClick={() => onBlock(invite.id, false)}>Block sender</button>
+            <button type="button" className="btn-ghost text-sm text-danger-ink" disabled={busyKey === `respond-${job.id}`} onClick={() => onBlock(invite.id, true)}>Report as spam</button>
           </>
         ) : invited ? (
           <span className={invite?.status === "DECLINED" ? "badge-muted" : "badge-ok"}>

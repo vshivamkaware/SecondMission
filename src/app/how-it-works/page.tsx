@@ -14,7 +14,7 @@ interface Step {
   cta: string;
 }
 
-const FLOWS: Record<DemoRole, { heading: string; intro: string; steps: Step[] }> = {
+const FLOWS: Partial<Record<DemoRole, { heading: string; intro: string; steps: Step[] }>> = {
   veteran: {
     heading: "For veterans",
     intro: "A four-step transition workflow. Everything you create is private to your account until you choose to publish it.",
@@ -118,6 +118,7 @@ export default async function HowItWorksPage() {
 
       {order.map((role) => {
         const flow = FLOWS[role];
+        if (!flow) return null;
         const mine = user?.role === role;
         return (
           <section key={role} aria-labelledby={`flow-${role}`} className="space-y-4">

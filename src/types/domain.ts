@@ -1,4 +1,8 @@
-export type DemoRole = "veteran" | "employer" | "family";
+/** The people SecondMission serves: veterans, their families, employers, skilling providers and veteran-support organisations; admin runs the platform. */
+export type DemoRole = "veteran" | "employer" | "family" | "provider" | "organization" | "admin";
+
+/** New employer, provider and organisation accounts start PENDING until an admin verifies them. */
+export type Verification = "PENDING" | "VERIFIED" | "REJECTED";
 
 export type ServiceBranch = "ARMY" | "NAVY" | "AIR_FORCE";
 /** AGNIVEER is the 4-year short-service entry: those leaving after the term use the same flow with their own NSQF note. */

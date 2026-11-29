@@ -2,6 +2,7 @@
 process.env.SECONDMISSION_DB = ":memory:";
 
 import { DatabaseSync } from "node:sqlite";
+import { setVerification } from "@/lib/auth";
 import { describe, expect, it } from "vitest";
 import { POST as register } from "../auth/register/route";
 import { GET as getMatches } from "../matches/route";
@@ -28,13 +29,13 @@ async function send(handler: Handler, path: string, cookie: string | undefined, 
   return { status: response.status, json: (await response.json()) as Record<string, any> };
 }
 
-async function signUp(body: Record<string, unknown>): Promise<{ cookie: string; profileId: string | null }> {
+async function signUp(body: Record<string, unknown>): Promise<{ cookie: string; profileId: string | null; id: string }> {
   const res = await register(
     new Request("http://test/api/auth/register", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
   );
   expect(res.status, JSON.stringify(body)).toBe(201);
-  const user = ((await res.json()) as { user: { profileId: string | null } }).user;
-  return { cookie: res.headers.get("set-cookie")?.split(";")[0] ?? "", profileId: user.profileId };
+  const user = ((await res.json()) as { user: { profileId: string | null; id: string } }).user;
+  return { cookie: res.headers.get("set-cookie")?.split(";")[0] ?? "", profileId: user.profileId, id: user.id };
 }
 
 const PASSWORD = "password123";
@@ -57,7 +58,9 @@ describe("separate logins keep their work apart", async () => {
   const alphaFamily = await signUp({ name: "Alpha Spouse", email: "alpha.fam@example.com", password: PASSWORD, role: "family", veteranEmail: "alpha@example.com" });
   const bravoFamily = await signUp({ name: "Bravo Spouse", email: "bravo.fam@example.com", password: PASSWORD, role: "family", veteranEmail: "bravo@example.com" });
   const employerOne = await signUp({ name: "Employer One", email: "one@corp.example.com", password: PASSWORD, role: "employer", company: "Larsen & Toubro" });
+  setVerification(employerOne.id, "VERIFIED");
   const employerTwo = await signUp({ name: "Employer Two", email: "two@corp.example.com", password: PASSWORD, role: "employer", company: "Larsen & Toubro" });
+  setVerification(employerTwo.id, "VERIFIED");
 
   it("starts each veteran with their own blank profile", async () => {
     expect(alpha.profileId).not.toBe(bravo.profileId);

@@ -339,6 +339,7 @@ export function seedDatabase(db: DatabaseSync): void {
     userStmt.run("user-vet", "Rajesh N.", "rajesh.veteran@secondmission.in", demoPassHash, "veteran", NOW);
     userStmt.run("user-emp", "Priya Menon (Employer)", "hr@tatalogistics.in", demoPassHash, "employer", NOW);
     userStmt.run("user-fam", "Sunita N. (Family)", "sunita.family@secondmission.in", demoPassHash, "family", NOW);
+    userStmt.run("user-admin", "Platform Admin", "admin@secondmission.in", demoPassHash, "admin", NOW);
     // The demo employer works for Tata Logistics, which owns three seeded roles.
     db.prepare("UPDATE users SET company = 'Tata Logistics' WHERE id = 'user-emp' AND company IS NULL").run();
     // Demo accounts: the veteran owns the demo profile and the family member follows that same veteran.

@@ -20,6 +20,7 @@ export function LoginForm({ initialMode = "login", initialRole = "veteran" }: { 
   const [role, setRole] = useState<DemoRole>(initialRole);
   const [veteranEmail, setVeteranEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [website, setWebsite] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +38,7 @@ export function LoginForm({ initialMode = "login", initialRole = "veteran" }: { 
       const payload =
         mode === "login"
           ? { email, password }
-          : { name, email, password, role, ...(role === "family" ? { veteranEmail } : {}), ...(role === "employer" ? { company } : {}) };
+          : { name, email, password, role, website, ...(role === "family" ? { veteranEmail } : {}), ...(role === "employer" ? { company } : {}) };
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -169,6 +170,12 @@ export function LoginForm({ initialMode = "login", initialRole = "veteran" }: { 
               ) : null}
             </>
           ) : null}
+
+          {/* Honeypot: hidden from people and assistive tech; bots that fill every field get refused. */}
+          <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+            <label htmlFor="auth-website">Website</label>
+            <input id="auth-website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+          </div>
 
           <div>
             <label htmlFor="auth-email" className="field-label">Email address</label>

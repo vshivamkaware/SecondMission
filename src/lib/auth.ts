@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import type { DemoRole } from "../types/domain";
+import type { DemoRole, Verification } from "../types/domain";
 import { getDb } from "./db";
 import { createVeteranProfile } from "./repo";
 
@@ -18,6 +18,8 @@ export interface SessionUser {
   profileId: string | null;
   /** Employer accounts: the company whose roles and applications the account manages. */
   company: string | null;
+  /** Employer, provider and organisation accounts start PENDING until an admin verifies them. */
+  verification: Verification;
 }
 
 export { MAX_PASSWORD, MIN_PASSWORD } from "./password-policy";
@@ -76,14 +78,15 @@ interface UserRow {
   password_hash: string;
   profile_id: string | null;
   company: string | null;
+  verification: Verification;
 }
 
 export function findUserByEmail(email: string): (SessionUser & { passwordHash: string }) | undefined {
   const row = getDb()
-    .prepare("SELECT id, name, email, role, password_hash, profile_id, company FROM users WHERE lower(email) = lower(?)")
+    .prepare("SELECT id, name, email, role, password_hash, profile_id, company, verification FROM users WHERE lower(email) = lower(?)")
     .get(email.trim()) as UserRow | undefined;
   return row
-    ? { id: row.id, name: row.name, email: row.email, role: row.role, profileId: row.profile_id, company: row.company, passwordHash: row.password_hash }
+    ? { id: row.id, name: row.name, email: row.email, role: row.role, profileId: row.profile_id, company: row.company, verification: row.verification, passwordHash: row.password_hash }
     : undefined;
 }
 
@@ -97,6 +100,12 @@ export function findVeteranProfileByEmail(email: string): string | undefined {
 
 export class DuplicateEmailError extends Error {}
 
+/** Account types that belong to an organisation and so carry a company name. */
+export const hasCompany = (role: DemoRole): boolean => role === "employer" || role === "provider" || role === "organization";
+
+/** True for the account types that must be verified before they can publish anything to veterans. */
+export const needsVerification = hasCompany;
+
 /**
  * Creates the account and, for a veteran, their own empty profile and family checklist, atomically.
  * A family account must pass the profile id of the veteran it follows; employers own no profile.
@@ -107,8 +116,9 @@ export function createAccount(input: {
   password: string;
   role: DemoRole;
   followProfileId?: string;
-  /** Required for an employer account. */
+  /** Required for an employer, provider or organisation account. */
   company?: string;
+  verification?: Verification;
 }): SessionUser {
   const db = getDb();
   const id = `user-${crypto.randomUUID()}`;
@@ -120,7 +130,7 @@ export function createAccount(input: {
     if (db.prepare("SELECT 1 FROM users WHERE lower(email) = ?").get(email)) throw new DuplicateEmailError();
     const profileId =
       input.role === "veteran" ? createVeteranProfile(name) : input.role === "family" ? (input.followProfileId ?? null) : null;
-    db.prepare("INSERT INTO users (id, name, email, password_hash, role, created_at, profile_id, company) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+    db.prepare("INSERT INTO users (id, name, email, password_hash, role, created_at, profile_id, company, verification) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
       id,
       name,
       email,
@@ -128,10 +138,19 @@ export function createAccount(input: {
       input.role,
       new Date().toISOString(),
       profileId,
-      input.role === "employer" ? (input.company?.trim() ?? null) : null,
+      hasCompany(input.role) ? (input.company?.trim() ?? null) : null,
+      input.verification ?? "VERIFIED",
     );
     db.exec("COMMIT");
-    return { id, name, email, role: input.role, profileId, company: input.role === "employer" ? (input.company?.trim() ?? null) : null };
+    return {
+      id,
+      name,
+      email,
+      role: input.role,
+      profileId,
+      company: hasCompany(input.role) ? (input.company?.trim() ?? null) : null,
+      verification: input.verification ?? "VERIFIED",
+    };
   } catch (error) {
     db.exec("ROLLBACK");
     throw error;
@@ -173,7 +192,7 @@ export function getSessionUserByToken(token: string | undefined): SessionUser | 
   const db = getDb();
   const row = db
     .prepare(
-      `SELECT u.id, u.name, u.email, u.role, u.profile_id, u.company, s.expires_at
+      `SELECT u.id, u.name, u.email, u.role, u.profile_id, u.company, u.verification, s.expires_at
        FROM sessions s
        JOIN users u ON u.id = s.user_id
        WHERE s.token = ?`,
@@ -190,7 +209,7 @@ export function getSessionUserByToken(token: string | undefined): SessionUser | 
     profileId = createVeteranProfile(row.name);
     db.prepare("UPDATE users SET profile_id = ? WHERE id = ?").run(profileId, row.id);
   }
-  return { id: row.id, name: row.name, email: row.email, role: row.role, profileId, company: row.company };
+  return { id: row.id, name: row.name, email: row.email, role: row.role, profileId, company: row.company, verification: row.verification };
 }
 
 export function getSessionUser(request: Request): SessionUser | null {
@@ -214,16 +233,21 @@ export interface Account {
   role: DemoRole;
   company: string | null;
   profileId: string | null;
+  verification: Verification;
   createdAt: string;
 }
 
 export function getAccount(userId: string): Account | undefined {
   const row = getDb()
-    .prepare("SELECT id, name, email, role, company, profile_id, created_at FROM users WHERE id = ?")
-    .get(userId) as { id: string; name: string; email: string; role: DemoRole; company: string | null; profile_id: string | null; created_at: string } | undefined;
+    .prepare("SELECT id, name, email, role, company, profile_id, verification, created_at FROM users WHERE id = ?")
+    .get(userId) as { id: string; name: string; email: string; role: DemoRole; company: string | null; profile_id: string | null; verification: Verification; created_at: string } | undefined;
   return row
-    ? { id: row.id, name: row.name, email: row.email, role: row.role, company: row.company, profileId: row.profile_id, createdAt: row.created_at }
+    ? { id: row.id, name: row.name, email: row.email, role: row.role, company: row.company, profileId: row.profile_id, verification: row.verification, createdAt: row.created_at }
     : undefined;
+}
+
+export function setVerification(userId: string, verification: Verification): boolean {
+  return Number(getDb().prepare("UPDATE users SET verification = ? WHERE id = ?").run(verification, userId).changes) > 0;
 }
 
 export function updateAccountName(userId: string, name: string): void {
@@ -276,6 +300,8 @@ export function deleteAccount(userId: string): void {
     if (account.role === "employer") {
       db.prepare("UPDATE jobs SET closed = 1 WHERE owner_user_id = ?").run(userId);
     }
+    db.prepare("DELETE FROM blocked_employers WHERE employer_user_id = ?").run(userId);
+    db.prepare("DELETE FROM reports WHERE reporter_user_id = ? OR target_user_id = ?").run(userId, userId);
     db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
     db.prepare("DELETE FROM users WHERE id = ?").run(userId);
     db.exec("COMMIT");

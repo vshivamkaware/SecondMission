@@ -19,6 +19,22 @@ CREATE TABLE applications (
 );
 `;
 
+const USERS_DDL = `
+CREATE TABLE users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('veteran','employer','family','provider','organization','admin')),
+  created_at TEXT NOT NULL,
+  profile_id TEXT REFERENCES veteran_profiles(id),
+  company TEXT,
+  verification TEXT NOT NULL DEFAULT 'VERIFIED' CHECK (verification IN ('PENDING','VERIFIED','REJECTED'))
+);
+`;
+
+const USER_COLUMNS = ["id", "name", "email", "password_hash", "role", "created_at", "profile_id", "company", "verification"];
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS veteran_profiles (
   id TEXT PRIMARY KEY,
@@ -35,7 +51,8 @@ CREATE TABLE IF NOT EXISTS veteran_profiles (
   status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PUBLISHED')),
   consent_given INTEGER NOT NULL DEFAULT 0 CHECK (consent_given IN (0,1)),
   share_family_progress INTEGER NOT NULL DEFAULT 1 CHECK (share_family_progress IN (0,1)),
-  updated_at TEXT NOT NULL
+  updated_at TEXT NOT NULL,
+  invites_open INTEGER NOT NULL DEFAULT 1 CHECK (invites_open IN (0,1))
 );
 
 CREATE TABLE IF NOT EXISTS jobs (
@@ -115,15 +132,21 @@ CREATE TABLE IF NOT EXISTS impact_events (
   UNIQUE (type, veteran_id, ref_id)
 );
 
-CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
-  password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('veteran','employer','family')),
+${USERS_DDL.replace("CREATE TABLE", "CREATE TABLE IF NOT EXISTS")}
+CREATE TABLE IF NOT EXISTS blocked_employers (
+  veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
+  employer_user_id TEXT NOT NULL,
   created_at TEXT NOT NULL,
-  profile_id TEXT REFERENCES veteran_profiles(id),
-  company TEXT
+  PRIMARY KEY (veteran_id, employer_user_id)
+);
+
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  reporter_user_id TEXT NOT NULL,
+  target_user_id TEXT NOT NULL,
+  reason TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL,
+  UNIQUE (reporter_user_id, target_user_id)
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -156,7 +179,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -276,6 +299,39 @@ export function migrateSchema(db: DatabaseSync): void {
   if (!hasColumn(db, "jobs", "inclusion_tags")) db.exec("ALTER TABLE jobs ADD COLUMN inclusion_tags TEXT NOT NULL DEFAULT '[]'");
   if (!hasColumn(db, "applications", "updated_at")) db.exec("ALTER TABLE applications ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
   db.exec("UPDATE applications SET updated_at = created_at WHERE updated_at = ''");
+
+  // Veterans can pause employer invites.
+  if (!hasColumn(db, "veteran_profiles", "invites_open")) {
+    db.exec("ALTER TABLE veteran_profiles ADD COLUMN invites_open INTEGER NOT NULL DEFAULT 1 CHECK (invites_open IN (0,1))");
+  }
+
+  // New account types and verification. SQLite cannot widen a CHECK, so an older users table is rebuilt once, with the
+  // same copy-then-swap used elsewhere (foreign keys off, referencing tables keep pointing at the name "users").
+  const usersSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get() as { sql: string } | undefined)?.sql ?? "";
+  if (usersSql && !usersSql.includes("'organization'")) rebuildUsers(db);
+  if (!hasColumn(db, "users", "verification")) {
+    db.exec("ALTER TABLE users ADD COLUMN verification TEXT NOT NULL DEFAULT 'VERIFIED' CHECK (verification IN ('PENDING','VERIFIED','REJECTED'))");
+  }
+}
+
+function rebuildUsers(db: DatabaseSync): void {
+  const fkWasOn = (db.prepare("PRAGMA foreign_keys").get() as { foreign_keys: number }).foreign_keys === 1;
+  db.exec("PRAGMA foreign_keys = OFF");
+  try {
+    db.exec("BEGIN");
+    db.exec(USERS_DDL.replace("CREATE TABLE users", "CREATE TABLE users_new"));
+    const have = (db.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((c) => c.name);
+    const cols = USER_COLUMNS.filter((c) => have.includes(c)).join(", ");
+    db.exec(`INSERT INTO users_new (${cols}) SELECT ${cols} FROM users`);
+    db.exec("DROP TABLE users");
+    db.exec("ALTER TABLE users_new RENAME TO users");
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  } finally {
+    if (fkWasOn) db.exec("PRAGMA foreign_keys = ON");
+  }
 }
 
 /** Creates missing tables, then upgrades older databases in place. */

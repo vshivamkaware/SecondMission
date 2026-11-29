@@ -2,6 +2,7 @@
 process.env.SECONDMISSION_DB = ":memory:";
 
 import { describe, expect, it } from "vitest";
+import { setVerification } from "@/lib/auth";
 import { POST as register } from "../auth/register/route";
 import { GET as getEmployerApplications, PATCH as patchEmployerApplication } from "../employer/applications/route";
 import { GET as getEmployerJobs, PATCH as patchEmployerJob, POST as postEmployerJob } from "../employer/jobs/route";
@@ -58,7 +59,9 @@ const roleBody = {
 
 describe("employer workspace", async () => {
   const acme = await signUp({ name: "Acme HR", email: "hr@acme.example.com", password: PASSWORD, role: "employer", company: "Acme Freight" });
+  setVerification(acme.id, "VERIFIED");
   const rival = await signUp({ name: "Rival HR", email: "hr@rival.example.com", password: PASSWORD, role: "employer", company: "Rival Movers" });
+  setVerification(rival.id, "VERIFIED");
   const vet = await signUp({ name: "Test Vet", email: "vet@example.com", password: PASSWORD, role: "veteran" });
   const other = await signUp({ name: "Other Vet", email: "other@example.com", password: PASSWORD, role: "veteran" });
   let jobId = "";

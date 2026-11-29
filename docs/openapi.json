@@ -14,6 +14,10 @@
   ],
   "tags": [
     {
+      "name": "Trust",
+      "description": "Verification, abuse limits and veteran-controlled contact"
+    },
+    {
       "name": "Account",
       "description": "The signed-in account: details, display name, password and deletion"
     },
@@ -570,7 +574,7 @@
             }
           },
           "403": {
-            "description": "Wrong role, the role is not your company's, or the veteran has not published with consent",
+            "description": "Wrong role, the account is not verified yet, the role is not your company's, the veteran has not published with consent, or the veteran paused invites or blocked you",
             "content": {
               "application/json": {
                 "schema": {
@@ -1655,7 +1659,7 @@
         ],
         "operationId": "register",
         "summary": "Register a new account",
-        "description": "Creates the account (scrypt-hashed password) and signs it in. A **veteran** account gets its own empty profile and family checklist (family sharing starts OFF). A **family** account must give `veteranEmail`, the email of an existing veteran account, and follows only that veteran. **Employer** accounts own no profile; they must give a `company` and then manage that company's roles and applications.",
+        "description": "Creates the account (scrypt-hashed password) and signs it in. A **veteran** account gets its own empty profile and family checklist (family sharing starts OFF). A **family** account must give `veteranEmail`, the email of an existing veteran account, and follows only that veteran. Throwaway email domains and the honeypot field are refused (`400`). **Employer** accounts start `PENDING` (see `verification`) and own no profile; they must give a `company` and then manage that company's roles and applications.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1696,6 +1700,10 @@
                     "type": "string",
                     "format": "email",
                     "description": "Required when role is family."
+                  },
+                  "website": {
+                    "type": "string",
+                    "description": "Honeypot: leave empty. Any value is refused."
                   },
                   "company": {
                     "type": "string",
@@ -1769,6 +1777,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many sign-ups from this connection (8 per hour)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -1807,6 +1825,484 @@
           },
           "401": {
             "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/account/preferences": {
+      "get": {
+        "tags": [
+          "Trust"
+        ],
+        "operationId": "getContactPreferences",
+        "summary": "A veteran's contact preferences",
+        "description": "Veteran only: whether employers may invite them, and the employers they blocked.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans have contact preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Trust"
+        ],
+        "operationId": "setContactPreferences",
+        "summary": "Pause or resume employer invites",
+        "description": "While paused the veteran is hidden from the employer candidate list and employers cannot invite them (`403`).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "invitesOpen"
+                ],
+                "properties": {
+                  "invitesOpen": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "example": {
+                "invitesOpen": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactPreferences"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invitesOpen must be a boolean",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans have contact preferences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invites/block": {
+      "post": {
+        "tags": [
+          "Trust"
+        ],
+        "operationId": "blockInviteSender",
+        "summary": "Block, and optionally report, the sender of an invite",
+        "description": "Veteran only, and only for an invite they received. A blocked employer can no longer invite this veteran. With `report: true` the account is also reported to the admins; three reports from different veterans suspend it (verification `REJECTED`) until an admin reviews it.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "applicationId"
+                ],
+                "properties": {
+                  "applicationId": {
+                    "type": "integer"
+                  },
+                  "report": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                }
+              },
+              "example": {
+                "applicationId": 5,
+                "report": true,
+                "reason": "Asked me to pay a fee"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "blocked": {
+                      "type": "boolean"
+                    },
+                    "reported": {
+                      "type": "boolean"
+                    },
+                    "blockedEmployers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BlockedEmployer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "applicationId must be an integer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans can block or report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invite not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Trust"
+        ],
+        "operationId": "unblockEmployer",
+        "summary": "Lift a block",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "employerId"
+                ],
+                "properties": {
+                  "employerId": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "employerId": "user-…"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Remaining blocks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "blockedEmployers": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BlockedEmployer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans can change blocks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "That employer is not blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/accounts": {
+      "get": {
+        "tags": [
+          "Trust"
+        ],
+        "operationId": "listAccountsForReview",
+        "summary": "Accounts waiting for verification, and reported accounts",
+        "description": "Admin only.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Review queues",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pending": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewAccount"
+                      }
+                    },
+                    "reported": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReviewAccount"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins review accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Trust"
+        ],
+        "operationId": "verifyAccount",
+        "summary": "Verify or reject an employer, provider or organisation account",
+        "description": "Admin only. Until an account is `VERIFIED` it cannot post roles or send invites (`403` with `verification`).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "userId",
+                  "verification"
+                ],
+                "properties": {
+                  "userId": {
+                    "type": "string"
+                  },
+                  "verification": {
+                    "type": "string",
+                    "enum": [
+                      "VERIFIED",
+                      "REJECTED"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "userId": "user-…",
+                "verification": "VERIFIED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "$ref": "#/components/schemas/Account"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "userId and a valid verification are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only admins review accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No organisation account with that id",
             "content": {
               "application/json": {
                 "schema": {
@@ -2181,6 +2677,93 @@
       }
     },
     "schemas": {
+      "ContactPreferences": {
+        "type": "object",
+        "required": [
+          "invitesOpen",
+          "blockedEmployers"
+        ],
+        "properties": {
+          "invitesOpen": {
+            "type": "boolean"
+          },
+          "blockedEmployers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedEmployer"
+            }
+          }
+        }
+      },
+      "BlockedEmployer": {
+        "type": "object",
+        "required": [
+          "employerId",
+          "company"
+        ],
+        "properties": {
+          "employerId": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          }
+        }
+      },
+      "ReviewAccount": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "company",
+          "verification",
+          "createdAt",
+          "reports"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "employer",
+              "provider",
+              "organization"
+            ]
+          },
+          "company": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "VERIFIED",
+              "REJECTED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reports": {
+            "type": "integer",
+            "description": "Distinct veterans who reported the account."
+          }
+        }
+      },
       "Account": {
         "type": "object",
         "required": [
@@ -2190,6 +2773,7 @@
           "role",
           "company",
           "profileId",
+          "verification",
           "createdAt"
         ],
         "properties": {
@@ -2208,7 +2792,10 @@
             "enum": [
               "veteran",
               "employer",
-              "family"
+              "family",
+              "provider",
+              "organization",
+              "admin"
             ]
           },
           "company": {
@@ -2216,7 +2803,16 @@
               "string",
               "null"
             ],
-            "description": "Employer accounts only."
+            "description": "Employer, provider and organisation accounts."
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "VERIFIED",
+              "REJECTED"
+            ],
+            "description": "Employer, provider and organisation accounts start PENDING and cannot publish to veterans until VERIFIED."
           },
           "profileId": {
             "type": [

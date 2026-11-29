@@ -1,7 +1,7 @@
 "use client";
 
 import { KeyRound, LogOut, Save, ShieldAlert, Trash2 } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api } from "@/lib/client";
 import type { Account } from "@/lib/auth";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/password-policy";
@@ -24,6 +24,79 @@ interface Props {
   following: string | null;
   /** Veteran only: where their profile stands. */
   veteran: { published: boolean; sharing: boolean } | null;
+}
+
+interface Preferences {
+  invitesOpen: boolean;
+  blockedEmployers: { employerId: string; company: string }[];
+}
+
+/** A veteran decides who can contact them: pause all invites, and lift blocks they set. */
+function ContactPreferences() {
+  const [prefs, setPrefs] = useState<Preferences | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<Preferences>("/api/account/preferences").then(setPrefs).catch((e: unknown) => setError(e instanceof Error ? e.message : "Could not load."));
+  }, []);
+
+  async function toggle(): Promise<void> {
+    if (!prefs) return;
+    setError(null);
+    try {
+      setPrefs(await api<Preferences>("/api/account/preferences", { method: "PATCH", body: { invitesOpen: !prefs.invitesOpen } }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not save.");
+    }
+  }
+
+  async function unblock(employerId: string): Promise<void> {
+    setError(null);
+    try {
+      const res = await api<{ blockedEmployers: Preferences["blockedEmployers"] }>("/api/invites/block", { method: "DELETE", body: { employerId } });
+      setPrefs((p) => (p ? { ...p, blockedEmployers: res.blockedEmployers } : p));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not unblock.");
+    }
+  }
+
+  return (
+    <section aria-labelledby="contact-heading" className="card space-y-3">
+      <h2 id="contact-heading" className="text-lg font-bold">Who can contact you</h2>
+      {!prefs ? (
+        <p className="text-sm text-slate-ink">{error ?? "Loading…"}</p>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-prose text-sm leading-relaxed text-slate-ink">
+              <span className="font-semibold text-ink">{prefs.invitesOpen ? "Verified employers can invite you." : "Invites are paused."}</span>{" "}
+              {prefs.invitesOpen ? "Pause them to disappear from the employer candidate list and receive nothing new." : "You are hidden from employers until you turn invites back on."}
+            </p>
+            <button type="button" role="switch" aria-checked={prefs.invitesOpen} onClick={toggle} className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${prefs.invitesOpen ? "bg-ok" : "bg-slate-500"}`}>
+              <span className="sr-only">Allow employer invites</span>
+              <span aria-hidden className={`absolute top-1 size-6 rounded-full bg-card shadow-xs transition-all ${prefs.invitesOpen ? "left-7" : "left-1"}`} />
+            </button>
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Blocked employers</p>
+            {prefs.blockedEmployers.length === 0 ? (
+              <p className="mt-1 text-sm text-slate-ink">None. You can block or report a sender from any invite in Verified Jobs.</p>
+            ) : (
+              <ul className="mt-1 divide-y divide-line">
+                {prefs.blockedEmployers.map((b) => (
+                  <li key={b.employerId} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <span>{b.company}</span>
+                    <button type="button" className="font-semibold text-amber-dark hover:underline" onClick={() => unblock(b.employerId)}>Unblock</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          {error ? <p role="alert" className="text-sm font-medium text-danger-ink">{error}</p> : null}
+        </>
+      )}
+    </section>
+  );
 }
 
 /** Profile, security and account controls. Every action is confirmed by the server; the page only shows the result. */
@@ -169,6 +242,8 @@ export function AccountSettings({ account, following, veteran }: Props) {
           </p>
         </section>
       ) : null}
+
+      {veteran ? <ContactPreferences /> : null}
 
       <section id="security" aria-labelledby="security-heading" className="card scroll-mt-24 space-y-4">
         <h2 id="security-heading" className="flex items-center gap-2 text-lg font-bold"><KeyRound aria-hidden className="size-5" /> Password &amp; security</h2>

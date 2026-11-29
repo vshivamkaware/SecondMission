@@ -101,7 +101,7 @@ export function setPublication(veteranId: string, published: boolean): VeteranPr
 /** Only profiles that are published AND carry recorded consent are visible to employers. */
 export function listPublishedProfiles(competency?: string): VeteranProfile[] {
   const profiles = all<ProfileRow>(
-    "SELECT * FROM veteran_profiles WHERE status = 'PUBLISHED' AND consent_given = 1 ORDER BY id",
+    "SELECT * FROM veteran_profiles WHERE status = 'PUBLISHED' AND consent_given = 1 AND invites_open = 1 ORDER BY id",
   ).map(toProfile);
   if (!competency) return profiles;
   const needle = competency.toLowerCase();

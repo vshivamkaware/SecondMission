@@ -133,6 +133,10 @@ The checklist covers *Housing & relocation*, *Children's schooling*, *Healthcare
 
 At the top of the Veteran Workspace, the **journey card** shows a **readiness ring** (0 to 100) and a stage from *Just starting* to *Mission ready*. It is built from seven milestones: translate your skills (20), polish your resume (10), publish with consent (25), apply to a role (15), start a pathway (10), meet a mentor (10) and plan the family move (10). The card names your next two steps, and each milestone links straight to the right page. You also earn **badges** (First translation, Consent champion, Applicant, Learner, Connected, Family ready, Noticed). Nothing is invented: while your matches load, the steps that need them simply count as not done yet.
 
+### Staying in control of who contacts you
+
+Only **verified** employers can invite you. In **Profile & account → Who can contact you** you can **pause all invites** (you vanish from the employer candidate list) and lift any blocks. On an invite in **Verified Jobs** you can **Decline**, **Block sender** or **Report as spam**. Three reports from different veterans suspend the sender automatically. No genuine employer, provider or organisation will ever ask you to pay anything or to move to WhatsApp or Telegram: report anyone who does.
+
 ### Your account menu, profile and security
 
 Click your **initials** (top right) to open the **account menu**: your name, email and account type, **Profile & account**, **Password & security**, and **Sign out**. Veterans also see shortcuts to **My resume** and **Notifications**. The same page is reachable from the sidebar (**Profile & Account**, or your name at the bottom).
@@ -176,6 +180,8 @@ The **panel button** at the left of the top bar hides or shows the sidebar on a 
 ---
 
 ## 2. Employer workspace (`/employer`)
+
+> **Verification.** New employer accounts are *pending* until the SecondMission team verifies them. Until then you can browse, but posting roles and sending invites are locked, and a banner says so. Limits: 15 new invites and 10 new roles per day. Role titles and interview windows that ask for a fee, include a link, phone number or chat app, or promise a guaranteed job are refused.
 
 An employer account belongs to a **company**, entered when you register (use the same name as your listings, for example *Tata Logistics*). You manage that company's roles and see applications to them, and nothing else. The tabs along the top (and the sidebar) are:
 

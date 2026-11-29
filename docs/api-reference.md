@@ -379,6 +379,29 @@ curl -s -X PATCH http://localhost:3000/api/family \
 
 ---
 
+## Trust and abuse limits
+
+| Limit | Value | Response |
+| --- | --- | --- |
+| Sign-ups per connection | 8 per hour | `429` with `Retry-After` |
+| New invites per employer account | 15 per day | `429` |
+| New roles per employer account | 10 per day | `429` |
+| Wrong passwords per email | 5 per 15 minutes | `429` |
+
+Employer accounts start `verification: "PENDING"`. Posting a role or sending an invite then returns `403` with `{ "verification": "PENDING" }` until an admin verifies the account (`REJECTED` stays blocked). Role titles and interview windows that look like scams (fees or payment routes, chat-app contact, links, phone numbers or emails, guaranteed-job promises) return `422` with `reasons`. Registration refuses throwaway email domains and any value in the hidden `website` field (`400`).
+
+### GET and PATCH /api/account/preferences
+
+**Veteran only.** `GET` returns `{ "invitesOpen": true, "blockedEmployers": [ { "employerId", "company" } ] }`. `PATCH { "invitesOpen": false }` pauses invites: the veteran is hidden from the candidate list and invites to them return `403`.
+
+### POST /api/invites/block
+
+**Veteran only.** Body `{ "applicationId": 5, "report": true, "reason": "Asked me to pay a fee" }` blocks the employer behind that invite (404 if the invite is not theirs) and, with `report: true`, reports them. Three reports from different veterans set the account to `REJECTED`. `DELETE` with `{ "employerId" }` lifts a block.
+
+### GET and PATCH /api/admin/accounts
+
+**Admin only** (demo: `admin@secondmission.in`). `GET` returns `{ "pending": [...], "reported": [...] }`. `PATCH { "userId", "verification": "VERIFIED" | "REJECTED" }` decides an account.
+
 ## Account
 
 Every signed-in account (veteran, employer or family) manages its own account. All calls need the session cookie (`401` otherwise) and act only on the signed-in account.

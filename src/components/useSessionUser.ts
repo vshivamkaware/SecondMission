@@ -69,8 +69,4 @@ export function initialsOf(name: string): string {
   return letters.toUpperCase() || "?";
 }
 
-export const ROLE_LABEL: Record<DemoRole, string> = {
-  veteran: "Veteran",
-  employer: "Employer",
-  family: "Family",
-};
+export { ROLE_LABEL } from "@/lib/roles";

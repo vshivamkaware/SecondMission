@@ -2,6 +2,7 @@
 process.env.SECONDMISSION_DB = ":memory:";
 
 import { DatabaseSync } from "node:sqlite";
+import { setVerification } from "@/lib/auth";
 import { describe, expect, it } from "vitest";
 import { initializeSchema } from "@/lib/db";
 import { listInvitesSentBy } from "@/lib/repo";
@@ -60,6 +61,7 @@ describe("interview detail parsing", () => {
 
 describe("invites carry interview details", async () => {
   const employer = await signUp({ name: "Details HR", email: "hr@details.example.com", role: "employer", company: "Larsen & Toubro" });
+  setVerification(employer.id, "VERIFIED");
   const vet = await signUp({ name: "Detail Vet", email: "detail@example.com", role: "veteran" });
   const window = "Next Tue–Thu, 11:00–13:00 IST";
 

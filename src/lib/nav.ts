@@ -56,6 +56,14 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "admin",
+    label: "Administration",
+    ariaLabel: "Administration",
+    items: [
+      { href: "/admin", label: "Account Review", description: "Verify organisation accounts and review reports", icon: "shield", keywords: ["admin", "verify", "review", "reports", "approve", "trust"], roles: ["admin"] },
+    ],
+  },
+  {
     id: "hiring",
     label: "Hiring",
     ariaLabel: "Hiring tools",
@@ -85,7 +93,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Account",
     ariaLabel: "Account",
     items: [
-      { href: "/account", label: "Profile & Account", description: "Your name, password, security and account options", icon: "settings", keywords: ["profile", "account", "settings", "password", "security", "logout", "sign out", "delete"], roles: ["veteran", "employer", "family"] },
+      { href: "/account", label: "Profile & Account", description: "Your name, password, security and account options", icon: "settings", keywords: ["profile", "account", "settings", "password", "security", "logout", "sign out", "delete"], roles: ["veteran", "employer", "family", "provider", "organization", "admin"] },
     ],
   },
   {

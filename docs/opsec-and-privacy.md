@@ -72,6 +72,21 @@ Each flagged span is replaced by `[REDACTED]`. Overlapping matches (for example 
 
 Keyboard-accessible controls with visible focus, labelled fields, proper heading order, high-contrast colours and a skip link make the tool usable by veterans with disabilities and on any device.
 
+## Keeping the portal for its target users, and spam out
+
+SecondMission is for **veterans, transitioning service members, their families, employers, skilling providers and veteran-support organisations**. Veterans are a target for fake recruiters and paid-job scams, so the portal is built to make unwanted contact hard:
+
+| Safeguard | What it does |
+| --- | --- |
+| **Verification** | Employer (and later provider and organisation) accounts start `PENDING`. They can look around but cannot post roles or send invites until an admin verifies them. |
+| **Admin review** | The admin queue lists accounts waiting for approval and accounts veterans have reported. |
+| **Veteran control** | A veteran can pause all invites (and disappear from the candidate list), decline, **block a sender**, or **report** them. Three reports from different veterans suspend the account automatically. |
+| **Daily limits** | At most 15 new invites and 10 new roles per employer account per day; 8 sign-ups per connection per hour; 5 wrong passwords lock an account for 15 minutes. |
+| **Scam text checks** | Role titles and interview windows are refused if they ask for a fee, mention UPI or a similar payment route, move the conversation to a chat app, include a link, phone number or email, or promise a guaranteed job. |
+| **Sign-up guards** | A hidden honeypot field, no throwaway email domains, and no self-registered admin accounts. |
+| **Consent first** | Employers see only profiles published with consent, and a veteran who pauses invites is hidden at once. |
+| **Zero-fee labels** | Listings show source, date and zero-fee status; employer-posted roles are labelled unverified. |
+
 ## Redaction preview and the anonymous counter
 
 When the shield flags text, the banner shows a **before → after preview**: each flagged span with its category (service number, unit / formation, operational term, location, personal data) and the `[REDACTED]` text that replaces it. **Redact Flagged Terms** applies exactly that.

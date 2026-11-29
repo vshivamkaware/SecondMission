@@ -1,4 +1,4 @@
-import type { DemoRole } from "@/types/domain";
+import type { DemoRole, Verification } from "@/types/domain";
 import { getSessionUser } from "./auth";
 
 export type { DemoRole };
@@ -26,13 +26,14 @@ export interface Actor {
   name: string;
   role: DemoRole;
   veteranId: string | null;
-  /** Employer accounts only. */
+  /** Employer, provider and organisation accounts. */
   company: string | null;
+  verification: Verification;
 }
 
 export function getActor(request: Request): Actor | null {
   const user = getSessionUser(request);
-  return user ? { userId: user.id, name: user.name, role: user.role, veteranId: user.profileId, company: user.company } : null;
+  return user ? { userId: user.id, name: user.name, role: user.role, veteranId: user.profileId, company: user.company, verification: user.verification } : null;
 }
 
 /**
@@ -64,4 +65,19 @@ export function authorizeEmployer(request: Request, forbidden?: string): Employe
   if (actor instanceof Response) return actor;
   if (!actor.company) return fail(403, "Your employer account has no company. Register again with your company name.");
   return { ...actor, company: actor.company };
+}
+
+/**
+ * Publishing to veterans (posting a role, sending an invite) needs a verified account, so a fake recruiter cannot
+ * start contacting people the moment they register. Returns a ready 403, or null when the account is verified.
+ */
+export function requireVerified(actor: Actor): Response | null {
+  if (actor.verification === "VERIFIED") return null;
+  return fail(
+    403,
+    actor.verification === "REJECTED"
+      ? "Your account was not approved, so it cannot publish to veterans. Contact support if you think this is a mistake."
+      : "Your account is waiting for verification by the SecondMission team. You can look around now; posting roles and sending invites unlock once you are verified.",
+    { verification: actor.verification },
+  );
 }
