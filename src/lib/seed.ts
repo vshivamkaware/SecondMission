@@ -92,6 +92,24 @@ const PROFILES: SeedProfile[] = [
     ],
     published: true,
   },
+  {
+    id: "vet-peer-agni",
+    displayName: "Karan T.",
+    branch: "ARMY",
+    cadre: "AGNIVEER",
+    roleFamily: "FLEET_VEHICLE_MAINTENANCE",
+    years: 4,
+    taskIds: ["t-maint", "t-convoy", "t-train"],
+    title: "Fleet Maintenance Associate",
+    summary: "Four-year Agniveer with hands-on vehicle maintenance, convoy scheduling and peer-training experience.",
+    competencies: ["Preventive Maintenance Planning", "Systems Reliability Operations", "Learning & Capability Development"],
+    bullets: [
+      "Kept a fleet of transport vehicles serviceable through planned preventive maintenance",
+      "Planned and scheduled vehicle movements, keeping deliveries on time",
+      "Trained new team members on safe maintenance routines",
+    ],
+    published: true,
+  },
 ];
 
 interface SeedProvenance {
@@ -139,6 +157,22 @@ const JOBS = [
 
 /** Ids of the curated demo jobs; the offline sync CLI will not overwrite them unless explicitly told to. */
 export const SEED_JOB_IDS: ReadonlySet<string> = new Set(JOBS.map((job) => job[0]));
+
+/**
+ * Courses that carry an indicative NSQF / IGNOU credit bridge for the 4-year Agniveer exit. The wording is deliberately
+ * hedged: credit rules are set by IGNOU and the Services, so every entry tells the veteran to confirm current terms.
+ */
+const CREDIT_BRIDGE_TEXT =
+  "Indicative NSQF / IGNOU bridge: this pathway can count towards an NSQF Level 5 qualification and towards a diploma or the first year of a degree, with up to 50% credit for Agniveer Skill Certificate holders. Confirm current credit terms with IGNOU and your Agniveer or resettlement cell.";
+const CREDIT_BRIDGE_COURSES: ReadonlySet<string> = new Set([
+  "course-dgr-scm",
+  "course-erp",
+  "course-hr",
+  "course-facilities",
+  "course-healthadmin",
+  "course-lss",
+  "course-iso45001",
+]);
 
 const COURSES = [
   ["course-dgr-scm", "Logistics, Fleet & Supply Chain Management (DGR Resettlement)", "DGR-empanelled training partner", 12, ["Procurement", "Vendor Management", "Inventory Management", "Fleet Management", "Data Analysis"], "Resettlement courses are typically subsidised for JCO/OR; Officers usually self-fund. Confirm current terms with DGR / Zila Sainik Board.", ["JCO", "OR", "OFFICER"]],
@@ -219,14 +253,18 @@ export function seedDatabase(db: DatabaseSync): void {
 
     const course = db.prepare(
       `INSERT INTO reskilling_courses (id, title, provider, duration_weeks, teaches_skills, eligibility_note, cadres,
-         source_type, last_verified_at, zero_fee_verified)
-       VALUES (?,?,?,?,?,?,?,?,?,?)
+         source_type, last_verified_at, zero_fee_verified, credit_bridge)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?)
        ON CONFLICT(id) DO UPDATE SET source_type = excluded.source_type,
-         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified`,
+         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified,
+         cadres = excluded.cadres, credit_bridge = excluded.credit_bridge
+         WHERE reskilling_courses.source_type IN ('curated_demo', 'dgr_reference')`,
     );
     for (const [id, title, provider, weeks, skills, note, cadres] of COURSES) {
       const p = COURSE_PROVENANCE[id] ?? DEFAULT_COURSE_PROVENANCE;
-      course.run(id, title, provider, weeks, j(skills), note, j(cadres), p.sourceType, p.lastVerifiedAt, p.zeroFeeVerified);
+      // Courses open to Other Ranks are open to Agniveers too (same trades, same skill-council certificates).
+      const open = (cadres as readonly string[]).includes("OR") ? [...cadres, "AGNIVEER"] : [...cadres];
+      course.run(id, title, provider, weeks, j(skills), note, j(open), p.sourceType, p.lastVerifiedAt, p.zeroFeeVerified, CREDIT_BRIDGE_COURSES.has(id) ? CREDIT_BRIDGE_TEXT : null);
     }
 
     const mentor = db.prepare(

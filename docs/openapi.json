@@ -1979,7 +1979,8 @@
                 "enum": [
                   "OFFICER",
                   "JCO",
-                  "OR"
+                  "OR",
+                  "AGNIVEER"
                 ]
               },
               "yearsOfService": {
@@ -2162,9 +2163,10 @@
         "enum": [
           "OFFICER",
           "JCO",
-          "OR"
+          "OR",
+          "AGNIVEER"
         ],
-        "description": "OFFICER, JCO (Junior Commissioned Officer) or OR (Other Ranks)"
+        "description": "OFFICER, JCO (Junior Commissioned Officer), OR (Other Ranks) or AGNIVEER (4-year short-service exit; yearsOfService at most 4)"
       },
       "RoleFamily": {
         "type": "string",
@@ -2265,7 +2267,9 @@
           "familyId",
           "title",
           "fitPercent",
-          "rationale"
+          "rationale",
+          "ncoCode",
+          "ncoTitle"
         ],
         "properties": {
           "familyId": {
@@ -2281,6 +2285,15 @@
           },
           "rationale": {
             "type": "string"
+          },
+          "ncoCode": {
+            "type": "string",
+            "example": "1324",
+            "description": "Nearest National Classification of Occupations (NCO-2015) 4-digit group. Indicative."
+          },
+          "ncoTitle": {
+            "type": "string",
+            "example": "Supply, Distribution and Related Managers"
           }
         }
       },
@@ -2679,6 +2692,7 @@
           "teachesSkills",
           "eligibilityNote",
           "cadres",
+          "creditBridge",
           "sourceType",
           "lastVerifiedAt",
           "zeroFeeVerified"
@@ -2723,6 +2737,13 @@
             "items": {
               "$ref": "#/components/schemas/Cadre"
             }
+          },
+          "creditBridge": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Indicative NSQF / IGNOU credit bridge to a degree or diploma (for example for the 4-year Agniveer exit), or null."
           }
         }
       },

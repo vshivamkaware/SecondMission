@@ -15,7 +15,11 @@ export const CADRE_LABELS: Record<CadreLevel, string> = {
   OFFICER: "Officer",
   JCO: "JCO (Junior Commissioned Officer)",
   OR: "OR (Other Ranks & Equivalents)",
+  AGNIVEER: "Agniveer (4-year short-service exit)",
 };
+
+/** An Agniveer serves a four-year term, so more than this many years is not a valid Agniveer profile. */
+export const AGNIVEER_MAX_YEARS = 4;
 
 export const ROLE_FAMILIES: Record<
   RoleFamilyId,
@@ -100,6 +104,7 @@ export const NSQF_BY_CADRE: Record<CadreLevel, string> = {
   OFFICER: "NSQF Level 7–8 (managerial / strategic)",
   JCO: "NSQF Level 5–6 (supervisory / senior technician)",
   OR: "NSQF Level 4–5 (skilled technician)",
+  AGNIVEER: "NSQF Level 4–5 (skilled technician); Agniveer Skill Certificate with credit towards a degree or diploma",
 };
 
 export interface TaskDef {
@@ -140,15 +145,20 @@ export const TASKS: TaskDef[] = [
 export interface CivilianFamilyDef {
   title: string;
   skills: string[];
+  /**
+   * Nearest National Classification of Occupations (NCO-2015) 4-digit group. NCO-2015 follows ISCO-08 at this level.
+   * Indicative only: confirm the exact 6-digit occupation on the NCO portal before using it on an official form.
+   */
+  nco: { code: string; title: string };
 }
 
 export const CIVILIAN_FAMILIES: Record<CivilianRoleFamilyId, CivilianFamilyDef> = {
-  SUPPLY_CHAIN: { title: "Supply Chain & Logistics", skills: ["Logistics Planning", "Inventory Management", "Fleet Management", "Procurement", "Vendor Management", "Data Analysis"] },
-  MANUFACTURING_OPS: { title: "Manufacturing & Plant Operations", skills: ["Preventive Maintenance", "Quality Assurance", "Lean Process Improvement", "Team Leadership", "Safety Compliance"] },
-  CYBERSECURITY: { title: "Cybersecurity & Information Risk", skills: ["Network Security", "Risk Assessment", "Incident Response", "Documentation & Compliance", "Communications Systems"] },
-  AVIATION_MAINTENANCE: { title: "Aviation Maintenance (MRO)", skills: ["Avionics Maintenance", "Quality Assurance", "Safety Compliance", "Preventive Maintenance", "Documentation & Compliance"] },
-  FACILITIES_EHS: { title: "Facilities & EHS", skills: ["Safety Compliance", "Electrical Systems", "Preventive Maintenance", "Risk Assessment", "Emergency Response", "Civil Works Supervision"] },
-  PROGRAM_MANAGEMENT: { title: "Program & Project Management", skills: ["Project Management", "Budgeting", "Team Leadership", "Risk Assessment", "Vendor Management"] },
-  HR_LEARNING: { title: "HR & Learning Development", skills: ["HR Administration", "Training & Development", "Documentation & Compliance", "Data Analysis", "Team Leadership"] },
-  HEALTHCARE_OPS: { title: "Healthcare Operations", skills: ["Healthcare Administration", "Inventory Management", "Emergency Response", "Documentation & Compliance", "Procurement"] },
+  SUPPLY_CHAIN: { nco: { code: "1324", title: "Supply, Distribution and Related Managers" }, title: "Supply Chain & Logistics", skills: ["Logistics Planning", "Inventory Management", "Fleet Management", "Procurement", "Vendor Management", "Data Analysis"] },
+  MANUFACTURING_OPS: { nco: { code: "1321", title: "Manufacturing Managers" }, title: "Manufacturing & Plant Operations", skills: ["Preventive Maintenance", "Quality Assurance", "Lean Process Improvement", "Team Leadership", "Safety Compliance"] },
+  CYBERSECURITY: { nco: { code: "2529", title: "Database and Network Professionals n.e.c. (ICT security)" }, title: "Cybersecurity & Information Risk", skills: ["Network Security", "Risk Assessment", "Incident Response", "Documentation & Compliance", "Communications Systems"] },
+  AVIATION_MAINTENANCE: { nco: { code: "7232", title: "Aircraft Engine Mechanics and Repairers" }, title: "Aviation Maintenance (MRO)", skills: ["Avionics Maintenance", "Quality Assurance", "Safety Compliance", "Preventive Maintenance", "Documentation & Compliance"] },
+  FACILITIES_EHS: { nco: { code: "2263", title: "Environmental and Occupational Health and Hygiene Professionals" }, title: "Facilities & EHS", skills: ["Safety Compliance", "Electrical Systems", "Preventive Maintenance", "Risk Assessment", "Emergency Response", "Civil Works Supervision"] },
+  PROGRAM_MANAGEMENT: { nco: { code: "1219", title: "Business Services and Administration Managers n.e.c." }, title: "Program & Project Management", skills: ["Project Management", "Budgeting", "Team Leadership", "Risk Assessment", "Vendor Management"] },
+  HR_LEARNING: { nco: { code: "1212", title: "Human Resource Managers" }, title: "HR & Learning Development", skills: ["HR Administration", "Training & Development", "Documentation & Compliance", "Data Analysis", "Team Leadership"] },
+  HEALTHCARE_OPS: { nco: { code: "1342", title: "Health Services Managers" }, title: "Healthcare Operations", skills: ["Healthcare Administration", "Inventory Management", "Emergency Response", "Documentation & Compliance", "Procurement"] },
 };

@@ -44,6 +44,7 @@ const CADRE_BOOSTS: Record<CadreLevel, string[]> = {
   OFFICER: ["Project Management", "Budgeting", "Team Leadership"],
   JCO: ["Team Leadership", "Training & Development", "Quality Assurance"],
   OR: [],
+  AGNIVEER: [],
 };
 
 const BRANCH_BOOSTS: Record<ServiceBranch, string[]> = {
@@ -56,6 +57,7 @@ const CADRE_TITLE_SUFFIX: Record<CadreLevel, string> = {
   OFFICER: "Manager",
   JCO: "Lead",
   OR: "Specialist",
+  AGNIVEER: "Associate",
 };
 
 /** Military jargon rewritten in plain HR-ready language. */
@@ -130,7 +132,7 @@ function rankRoleFamilies(
       strongest.length > 0
         ? `Your experience maps to ${strongest.join(", ")}, which are core to ${family.title}.`
         : `Limited direct overlap today; reskilling could open ${family.title}.`;
-    return { familyId, title: family.title, fitPercent, rationale };
+    return { familyId, title: family.title, fitPercent, rationale, ncoCode: family.nco.code, ncoTitle: family.nco.title };
   });
   return matches.sort((a, b) => b.fitPercent - a.fitPercent || a.familyId.localeCompare(b.familyId));
 }

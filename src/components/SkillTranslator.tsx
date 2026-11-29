@@ -173,7 +173,10 @@ function TranslationOutput({ result }: { result: TranslateResponse }) {
           {result.roleMatches.map((m, i) => (
             <li key={m.familyId}>
               <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
-                <span>{m.title}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  {m.title}
+                  <span className="badge-muted font-semibold" title={`NCO-2015: ${m.ncoTitle}. Indicative; confirm the exact occupation on the NCO portal.`}>NCO {m.ncoCode}</span>
+                </span>
                 <span className="tabular-nums">{m.fitPercent}% fit</span>
               </div>
               <div role="progressbar" aria-label={`${m.title} fit`} aria-valuenow={m.fitPercent} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2.5 rounded-full bg-surface-muted ring-1 ring-line">
@@ -187,7 +190,15 @@ function TranslationOutput({ result }: { result: TranslateResponse }) {
 
       <div>
         <h3 className="text-base font-bold tracking-tight">Recognised civilian competencies</h3>
-        <p className="text-sm text-slate-ink">Indicative alignment: {result.nsqfEquivalent}</p>
+        <p className="flex flex-wrap items-center gap-2 text-sm text-slate-ink">
+          <span className="badge-ok font-semibold">NSQF</span>
+          Indicative alignment: {result.nsqfEquivalent}
+        </p>
+        {result.roleMatches[0] ? (
+          <p className="mt-1 text-xs text-slate-ink">
+            Occupation code (NCO-2015) for your top match: <strong className="font-semibold text-ink">{result.roleMatches[0].ncoCode}</strong>, {result.roleMatches[0].ncoTitle}. Indicative only.
+          </p>
+        ) : null}
         <ul className="mt-2 flex flex-wrap gap-2">
           {result.competencies.map((c) => (
             <li key={c} className="chip">{c}</li>

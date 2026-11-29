@@ -1,6 +1,6 @@
 import type { CadreLevel, CivilianRoleFamilyId, RoleFamilyId, ServiceBranch, TranslatorInput } from "../types/domain";
 import { resolveSkillName } from "./skills";
-import { BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, ROLE_FAMILIES, TASKS } from "./taxonomy";
+import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, ROLE_FAMILIES, TASKS } from "./taxonomy";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -44,13 +44,16 @@ export function parseTranslatorInput(body: unknown): Parsed<TranslatorInput> {
   const branch = enumValue(o.branch, Object.keys(BRANCH_LABELS) as ServiceBranch[]);
   if (!branch) return { ok: false, error: "branch must be ARMY, NAVY or AIR_FORCE." };
   const cadre = enumValue(o.cadre, Object.keys(CADRE_LABELS) as CadreLevel[]);
-  if (!cadre) return { ok: false, error: "cadre must be OFFICER, JCO or OR." };
+  if (!cadre) return { ok: false, error: "cadre must be OFFICER, JCO, OR or AGNIVEER." };
   const roleFamily = enumValue(o.roleFamily, Object.keys(ROLE_FAMILIES) as RoleFamilyId[]);
   if (!roleFamily) return { ok: false, error: "roleFamily is not a recognised role family." };
 
   const years = o.yearsOfService;
   if (typeof years !== "number" || !Number.isInteger(years) || years < 0 || years > 45) {
     return { ok: false, error: "yearsOfService must be a whole number from 0 to 45." };
+  }
+  if (cadre === "AGNIVEER" && years > AGNIVEER_MAX_YEARS) {
+    return { ok: false, error: `An Agniveer serves a ${AGNIVEER_MAX_YEARS}-year term, so yearsOfService must be ${AGNIVEER_MAX_YEARS} or less.` };
   }
 
   // Every known task may be selected, so the cap is the catalogue size (not the generic list limit).

@@ -16,7 +16,7 @@ const errorResponse = (description: string, schema: object = ref("Error")) => ({
 });
 
 const BRANCHES = ["ARMY", "NAVY", "AIR_FORCE"];
-const CADRES = ["OFFICER", "JCO", "OR"];
+const CADRES = ["OFFICER", "JCO", "OR", "AGNIVEER"];
 const ROLE_FAMILIES = [
   "LOGISTICS_CONVOY",
   "COMMS_RADAR",
@@ -660,7 +660,7 @@ export const openApiSpec = {
         properties: { error: { type: "string" }, findings: { type: "array", items: ref("OpsecFinding") } },
       },
       Branch: { type: "string", enum: BRANCHES },
-      Cadre: { type: "string", enum: CADRES, description: "OFFICER, JCO (Junior Commissioned Officer) or OR (Other Ranks)" },
+      Cadre: { type: "string", enum: CADRES, description: "OFFICER, JCO (Junior Commissioned Officer), OR (Other Ranks) or AGNIVEER (4-year short-service exit; yearsOfService at most 4)" },
       RoleFamily: { type: "string", enum: ROLE_FAMILIES },
       CivilianRoleFamily: { type: "string", enum: CIVILIAN_FAMILIES },
       TaskId: {
@@ -682,12 +682,14 @@ export const openApiSpec = {
       },
       RoleMatch: {
         type: "object",
-        required: ["familyId", "title", "fitPercent", "rationale"],
+        required: ["familyId", "title", "fitPercent", "rationale", "ncoCode", "ncoTitle"],
         properties: {
           familyId: ref("CivilianRoleFamily"),
           title: { type: "string" },
           fitPercent: { type: "integer", minimum: 0, maximum: 97 },
           rationale: { type: "string" },
+          ncoCode: { type: "string", example: "1324", description: "Nearest National Classification of Occupations (NCO-2015) 4-digit group. Indicative." },
+          ncoTitle: { type: "string", example: "Supply, Distribution and Related Managers" },
         },
       },
       TranslateResponse: {
@@ -812,7 +814,7 @@ export const openApiSpec = {
       },
       Course: {
         type: "object",
-        required: ["id", "title", "provider", "durationWeeks", "teachesSkills", "eligibilityNote", "cadres", "sourceType", "lastVerifiedAt", "zeroFeeVerified"],
+        required: ["id", "title", "provider", "durationWeeks", "teachesSkills", "eligibilityNote", "cadres", "creditBridge", "sourceType", "lastVerifiedAt", "zeroFeeVerified"],
         properties: {
           sourceType: ref("SourceType"),
           lastVerifiedAt: { type: "string", format: "date", example: "2026-11-15" },
@@ -824,6 +826,7 @@ export const openApiSpec = {
           teachesSkills: { type: "array", items: { type: "string" } },
           eligibilityNote: { type: "string" },
           cadres: { type: "array", items: ref("Cadre") },
+          creditBridge: { type: ["string", "null"], description: "Indicative NSQF / IGNOU credit bridge to a degree or diploma (for example for the 4-year Agniveer exit), or null." },
         },
       },
       CourseRecommendation: {

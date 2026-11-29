@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS veteran_profiles (
   id TEXT PRIMARY KEY,
   display_name TEXT NOT NULL,
   branch TEXT NOT NULL CHECK (branch IN ('ARMY','NAVY','AIR_FORCE')),
-  cadre TEXT NOT NULL CHECK (cadre IN ('OFFICER','JCO','OR')),
+  cadre TEXT NOT NULL CHECK (cadre IN ('OFFICER','JCO','OR','AGNIVEER')),
   role_family TEXT NOT NULL,
   years_of_service INTEGER NOT NULL CHECK (years_of_service BETWEEN 0 AND 45),
   task_ids TEXT NOT NULL DEFAULT '[]',
@@ -64,7 +64,8 @@ CREATE TABLE IF NOT EXISTS reskilling_courses (
   cadres TEXT NOT NULL,
   source_type TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed')),
   last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
-  zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1))
+  zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1)),
+  credit_bridge TEXT
 );
 
 CREATE TABLE IF NOT EXISTS mentors (
@@ -149,7 +150,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -171,6 +172,28 @@ function hasColumn(db: DatabaseSync, table: string, column: string): boolean {
   return (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
 }
 
+/** Rebuilds veteran_profiles with the widened cadre CHECK, keeping every row and every table that references it. */
+function rebuildVeteranProfiles(db: DatabaseSync, oldSql: string): void {
+  const fkWasOn = (db.prepare("PRAGMA foreign_keys").get() as { foreign_keys: number }).foreign_keys === 1;
+  const widened = oldSql.replace("CHECK (cadre IN ('OFFICER','JCO','OR'))", "CHECK (cadre IN ('OFFICER','JCO','OR','AGNIVEER'))");
+  if (widened === oldSql) return; // unknown shape: leave it alone rather than risk the data
+  db.exec("PRAGMA foreign_keys = OFF");
+  try {
+    db.exec("BEGIN");
+    db.exec(widened.replace("CREATE TABLE veteran_profiles", "CREATE TABLE veteran_profiles_new").replace('CREATE TABLE "veteran_profiles"', "CREATE TABLE veteran_profiles_new"));
+    db.exec("INSERT INTO veteran_profiles_new SELECT * FROM veteran_profiles");
+    db.exec("DROP TABLE veteran_profiles");
+    db.exec("ALTER TABLE veteran_profiles_new RENAME TO veteran_profiles");
+    db.exec("CREATE INDEX IF NOT EXISTS idx_profiles_status ON veteran_profiles(status)");
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  } finally {
+    if (fkWasOn) db.exec("PRAGMA foreign_keys = ON");
+  }
+}
+
 /** Idempotent, additive migrations so existing databases keep working. */
 export function migrateSchema(db: DatabaseSync): void {
   for (const table of ["jobs", "reskilling_courses"]) {
@@ -180,6 +203,11 @@ export function migrateSchema(db: DatabaseSync): void {
   }
   // Optional link to the original listing, set only by the offline job-sync CLI.
   if (!hasColumn(db, "jobs", "source_url")) db.exec("ALTER TABLE jobs ADD COLUMN source_url TEXT");
+
+  // Agniveer is a new cadre. SQLite cannot widen a CHECK, so an older table is rebuilt once (foreign keys off while swapping).
+  const profilesSql = (db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'veteran_profiles'").get() as { sql: string } | undefined)?.sql ?? "";
+  if (profilesSql && !profilesSql.includes("AGNIVEER")) rebuildVeteranProfiles(db, profilesSql);
+  if (!hasColumn(db, "reskilling_courses", "credit_bridge")) db.exec("ALTER TABLE reskilling_courses ADD COLUMN credit_bridge TEXT");
 
   // Account ownership: a veteran owns one profile; a family member is linked to the veteran they follow.
   if (!hasColumn(db, "users", "profile_id")) db.exec("ALTER TABLE users ADD COLUMN profile_id TEXT REFERENCES veteran_profiles(id)");

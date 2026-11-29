@@ -94,7 +94,7 @@ Runs the OPSEC check and translates non-sensitive experience. Writes nothing to 
 | Field | Type | Rules |
 | --- | --- | --- |
 | `branch` | string | `ARMY`, `NAVY`, `AIR_FORCE` |
-| `cadre` | string | `OFFICER`, `JCO`, `OR` |
+| `cadre` | string | `OFFICER`, `JCO`, `OR`, `AGNIVEER` (4-year short-service exit; `yearsOfService` must then be 4 or less) |
 | `roleFamily` | string | see [role families](#role-families) |
 | `yearsOfService` | integer | 0 to 45 |
 | `taskIds` | string[] | known [task ids](#task-ids), max 20 (duplicates ignored) |
@@ -120,7 +120,8 @@ curl -s -X POST http://localhost:3000/api/translate \
   "detectedSkills": ["Logistics Planning"],
   "roleMatches": [
     { "familyId": "SUPPLY_CHAIN", "title": "Supply Chain & Logistics", "fitPercent": 74,
-      "rationale": "Your experience maps to Fleet Management, Logistics Planning, ..." }
+      "rationale": "Your experience maps to Fleet Management, Logistics Planning, ...",
+      "ncoCode": "1324", "ncoTitle": "Supply, Distribution and Related Managers" }
   ],
   "competencies": ["Supply Chain Optimization", "Cross-Functional Team Leadership"],
   "bullets": ["Planned and scheduled multi-vehicle freight movements ... across 17 years of service",
@@ -136,7 +137,8 @@ curl -s -X POST http://localhost:3000/api/translate \
 }
 ```
 
-- `roleMatches` always holds the top 3, sorted by `fitPercent` (max 97).
+- `roleMatches` always holds the top 3, sorted by `fitPercent` (max 97). Each carries the nearest **NCO-2015** 4-digit occupation group (`ncoCode`, `ncoTitle`); it is indicative, so confirm the exact occupation on the NCO portal.
+- Courses in `/api/matches` carry `creditBridge`: an indicative NSQF / IGNOU credit note (for example up to 50% credit for Agniveer Skill Certificate holders) or `null`. Courses open to `OR` are open to `AGNIVEER` too.
 - Translation is built from the **redacted** text; sensitive spans never reach `bullets`.
 - `detectedSkills` lists civilian skills recognised in that redacted text from the local vocabulary; each counts as evidence like a ticked task.
 - `enhancedBy` is `"openai"`, `"gemini"` or `null` (see [optional AI polish](development.md#optional-ai-phrasing)).

@@ -1,7 +1,8 @@
 export type DemoRole = "veteran" | "employer" | "family";
 
 export type ServiceBranch = "ARMY" | "NAVY" | "AIR_FORCE";
-export type CadreLevel = "OFFICER" | "JCO" | "OR";
+/** AGNIVEER is the 4-year short-service entry: those leaving after the term use the same flow with their own NSQF note. */
+export type CadreLevel = "OFFICER" | "JCO" | "OR" | "AGNIVEER";
 
 export type RoleFamilyId =
   | "LOGISTICS_CONVOY"
@@ -52,6 +53,9 @@ export interface CivilianRoleMatch {
   title: string;
   fitPercent: number;
   rationale: string;
+  /** National Classification of Occupations (NCO-2015) 4-digit group for this civilian family. Indicative. */
+  ncoCode: string;
+  ncoTitle: string;
 }
 
 export interface TranslationResult {
@@ -128,6 +132,8 @@ export interface ReskillingCourse extends ListingProvenance {
   teachesSkills: string[];
   eligibilityNote: string;
   cadres: CadreLevel[];
+  /** Indicative NSQF / IGNOU credit bridge to a degree or diploma, or null when the course has none. */
+  creditBridge: string | null;
 }
 
 export interface CourseRecommendation {

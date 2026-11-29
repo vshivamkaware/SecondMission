@@ -127,6 +127,10 @@ Mentors are veterans who made similar transitions (demo data uses composite prof
 
 ---
 
+### Agniveer (4-year exit) and occupation codes
+
+Choose **Agniveer (4-year short-service exit)** as your cadre if you are leaving after the four-year term (years of service must then be 4 or less). The translator shows the **NSQF** level and, next to each civilian role, its **NCO** occupation code (National Classification of Occupations, indicative). In **Reskilling Pathways**, courses with an **NSQF · IGNOU credit bridge** can count towards a diploma or the first year of a degree; confirm the current credit terms with IGNOU and your resettlement cell.
+
 ### Notifications and interview invites
 
 When a verified employer invites you to interview, you are told straight away: the **bell** in the top bar shows a red unread count, the workspace shows a **"You have N new notifications"** banner, and the **Notifications** page (sidebar, `/notifications`) lists each invite with the role, the employer and the time, plus **View role** and **Mark read** buttons. The role itself also carries an **Invited** badge in **Verified Jobs**. Only you can see your notifications.

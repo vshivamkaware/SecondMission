@@ -81,6 +81,12 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
           </span>
           {course.eligibilityNote}
         </p>
+        {course.creditBridge ? (
+          <p className={`rounded-lg border px-3 py-2 text-sm leading-relaxed ${cadre === "AGNIVEER" ? "border-ok/50 bg-ok-bg text-ok-ink" : "border-line bg-surface-muted text-slate-ink"}`}>
+            <span className="mr-2 badge-ok font-semibold">NSQF · IGNOU credit bridge</span>
+            {course.creditBridge}
+          </p>
+        ) : null}
         <ProvenanceBadge provenance={course} />
       </li>
     );
@@ -90,6 +96,7 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
     <div className="space-y-4">
       <p className="max-w-prose text-sm leading-relaxed text-slate-ink">
         Pathways ranked by how many of your top skill gaps ({data.gapSkills.slice(0, 6).join(", ") || "none"}) they close. DGR resettlement terms change; confirm eligibility with your Zila Sainik Board.
+        {cadre === "AGNIVEER" ? " As an Agniveer, look for the NSQF · IGNOU credit bridge on a pathway: it can count towards a diploma or the first year of a degree." : ""}
       </p>
       {error ? <p role="alert" className="rounded-lg border border-danger/30 bg-danger-bg px-3 py-2 text-sm font-medium text-danger-ink">{error}</p> : null}
       <ul className="space-y-4">
