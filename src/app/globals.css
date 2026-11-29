@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #0f172a;
+  --slate: #475569;
+  --amber: #d97706;
+  --amber-dark: #b45309;
+  --surface: #f8fafc;
+  --card: #ffffff;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-slate-ink: var(--slate);
+  --color-amber-brand: var(--amber);
+  --color-amber-dark: var(--amber-dark);
+  --color-surface: var(--surface);
+  --font-sans: var(--font-geist-sans);
+}
+
+body {
+  background: var(--surface);
+  color: var(--navy);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
