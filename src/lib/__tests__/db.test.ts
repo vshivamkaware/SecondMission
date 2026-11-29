@@ -25,7 +25,7 @@ describe("database", () => {
     expect(counts.jobs).toBeGreaterThanOrEqual(10);
     expect(counts.reskilling_courses).toBeGreaterThanOrEqual(8);
     expect(counts.mentors).toBeGreaterThanOrEqual(6);
-    expect(counts.family_tasks).toBe(8);
+    expect(counts.family_tasks).toBe(10);
   });
 
   it("seeds idempotently", () => {

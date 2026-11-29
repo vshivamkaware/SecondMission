@@ -230,6 +230,8 @@ export const FAMILY_TASKS = [
   ["fam-finance", "FINANCE", "Build a post-service budget", "List income from pension and savings, then set a six-month expense plan."],
   ["fam-insurance", "FINANCE", "Review insurance cover", "Review life and health cover for the family after service and fill any gaps."],
   ["fam-docs", "ADMIN", "Gather identity and service documents", "Collect certified copies of discharge papers, ID cards and certificates in one folder."],
+  ["fam-spouse-plan", "SPOUSE_CAREER", "Map the spouse’s skills and goals", "List qualifications, interests and the hours that suit the family, then pick one remote or flexible pathway to explore."],
+  ["fam-spouse-step", "SPOUSE_CAREER", "Take one career or skilling step", "Enrol in a short course, register on a job portal, or visit the station welfare association’s skill centre."],
 ] as const;
 
 const BASELINE_EVENTS: ReadonlyArray<readonly [string, number]> = [
@@ -303,6 +305,22 @@ export function seedDatabase(db: DatabaseSync): void {
     );
     FAMILY_TASKS.forEach(([id, category, title, detail], order) => {
       task.run(id, DEMO_VETERAN_ID, category, title, detail, order);
+    });
+
+    // Veterans who already have a checklist (accounts made before the spouse track existed) get the spouse tasks too.
+    // Peers with no checklist are left alone. Ids carry the profile suffix like createVeteranProfile does.
+    const owners = db.prepare("SELECT DISTINCT veteran_id AS id FROM family_tasks").all() as { id: string }[];
+    const hasSpouse = db.prepare("SELECT 1 FROM family_tasks WHERE veteran_id = ? AND category = 'SPOUSE_CAREER'");
+    const spouseTask = db.prepare(
+      `INSERT OR IGNORE INTO family_tasks (id, veteran_id, category, title, detail, done, sort_order) VALUES (?,?,?,?,?,0,?)`,
+    );
+    // Decide who needs them before inserting, so the first task does not make the second look unnecessary.
+    const needing = owners.filter(({ id }) => id === DEMO_VETERAN_ID || !hasSpouse.get(id));
+    FAMILY_TASKS.forEach(([taskId, category, title, detail], order) => {
+      if (category !== "SPOUSE_CAREER") return;
+      for (const { id } of needing) {
+        spouseTask.run(id === DEMO_VETERAN_ID ? taskId : `${taskId}-${id.replace(/^vet-/, "")}`, id, category, title, detail, order);
+      }
     });
 
     const event = db.prepare(

@@ -116,7 +116,7 @@ describe("separate logins keep their work apart", async () => {
   it("gives each veteran a private family checklist and a lock of their own", async () => {
     const aTasks = (await send(getFamily, "/api/family", alpha.cookie)).json.tasks as { id: string }[];
     const bTasks = (await send(getFamily, "/api/family", bravo.cookie)).json.tasks as { id: string }[];
-    expect(aTasks).toHaveLength(8);
+    expect(aTasks).toHaveLength(10);
     expect(aTasks.map((t) => t.id).filter((id) => bTasks.some((t) => t.id === id))).toEqual([]);
 
     // Bravo cannot tick one of Alpha's tasks.
@@ -124,10 +124,10 @@ describe("separate logins keep their work apart", async () => {
     expect((await send(patchFamily, "/api/family", alpha.cookie, "PATCH", { taskId: aTasks[0].id, done: true })).json.progress.done).toBe(1);
 
     // Sharing starts OFF for a new account, so the follower sees nothing until the veteran opts in.
-    expect((await send(getFamily, "/api/family", alphaFamily.cookie)).json).toEqual({ shareEnabled: false, tasks: null, progress: null });
+    expect((await send(getFamily, "/api/family", alphaFamily.cookie)).json).toEqual({ shareEnabled: false, tasks: null, progress: null, spousePathways: null });
     await send(patchFamily, "/api/family", alpha.cookie, "PATCH", { shareFamilyProgress: true });
     const shared = (await send(getFamily, "/api/family", alphaFamily.cookie)).json;
-    expect(shared.progress).toEqual({ done: 1, total: 8 });
+    expect(shared.progress).toEqual({ done: 1, total: 10 });
     expect(shared.tasks.map((t: { id: string }) => t.id)).toEqual(aTasks.map((t) => t.id));
 
     // Bravo's follower is unaffected by Alpha's lock and sees only Bravo's data.

@@ -11,7 +11,7 @@ export default async function FamilyHubPage() {
         <p className="kicker">Veteran-controlled checklist</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Family Hub</h1>
         <p className="mt-2 max-w-prose leading-relaxed text-slate-ink">
-          Track housing, schooling, ECHS, SPARSH, Zila Sainik Board, and financial tasks—and control whether the Family View can see your progress.
+          Track housing, schooling, ECHS, SPARSH, Zila Sainik Board, financial and spouse-career tasks, explore remote and flexible career pathways for a spouse or dependent, and control whether the Family View can see any of it.
         </p>
       </div>
       <FamilyHub mode="veteran" />

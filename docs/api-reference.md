@@ -345,16 +345,20 @@ Response `201`/`200`: `{ "created": true, "courseId": "course-dgr-scm" }`. Logs 
 | --- | --- |
 | `veteran` | always the full hub |
 | anyone else, sharing **ON** | the full hub |
-| anyone else, sharing **OFF** | `{ "shareEnabled": false, "tasks": null, "progress": null }` |
+| anyone else, sharing **OFF** | `{ "shareEnabled": false, "tasks": null, "progress": null, "spousePathways": null }` |
 
 ```json
 {
   "shareEnabled": true,
   "tasks": [ { "id": "fam-echs", "category": "HEALTHCARE", "title": "Enrol family in ECHS",
                "detail": "…", "done": false } ],
-  "progress": { "done": 0, "total": 8 }
+  "progress": { "done": 0, "total": 10 },
+  "spousePathways": [ { "id": "spouse-remote-freelance", "title": "Remote freelancing", "mode": "REMOTE",
+                        "summary": "…", "firstSteps": ["…"], "whyItFits": "…" } ]
 }
 ```
+
+Task `category` is one of `HOUSING`, `SCHOOLING`, `HEALTHCARE`, `ADMIN`, `FINANCE` or **`SPOUSE_CAREER`** (two tasks for planning and taking a first career or skilling step). `spousePathways` is a curated list of remote-friendly and flexible career and skilling pathways for military spouses and dependents (`mode` is `REMOTE`, `FLEXIBLE` or `SKILLING`). It is guidance, not live listings, and it is withheld (`null`) together with the checklist when the sharing lock is OFF.
 
 ### PATCH /api/family
 

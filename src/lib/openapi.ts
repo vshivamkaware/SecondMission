@@ -968,7 +968,7 @@ export const openApiSpec = {
         required: ["id", "category", "title", "detail", "done"],
         properties: {
           id: { type: "string", example: "fam-echs" },
-          category: { type: "string", enum: ["HOUSING", "SCHOOLING", "HEALTHCARE", "ADMIN", "FINANCE"] },
+          category: { type: "string", enum: ["HOUSING", "SCHOOLING", "HEALTHCARE", "ADMIN", "FINANCE", "SPOUSE_CAREER"] },
           title: { type: "string" },
           detail: { type: "string" },
           done: { type: "boolean" },
@@ -980,6 +980,22 @@ export const openApiSpec = {
         properties: {
           shareEnabled: { type: "boolean" },
           tasks: { type: ["array", "null"], items: ref("FamilyTask"), description: "null when withheld by the sharing lock" },
+          spousePathways: {
+            type: ["array", "null"],
+            description: "Curated, remote-friendly and flexible career and skilling pathways for military spouses and dependents. Withheld (null) together with the checklist. Guidance, not live listings.",
+            items: {
+              type: "object",
+              required: ["id", "title", "mode", "summary", "firstSteps", "whyItFits"],
+              properties: {
+                id: { type: "string", example: "spouse-remote-freelance" },
+                title: { type: "string" },
+                mode: { type: "string", enum: ["REMOTE", "FLEXIBLE", "SKILLING"] },
+                summary: { type: "string" },
+                firstSteps: { type: "array", items: { type: "string" } },
+                whyItFits: { type: "string" },
+              },
+            },
+          },
           progress: {
             type: ["object", "null"],
             required: ["done", "total"],

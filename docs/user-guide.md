@@ -123,7 +123,9 @@ Mentors are veterans who made similar transitions (demo data uses composite prof
 ### 1.8 Family Hub (veteran side)
 
 - The switch **Share transition progress with family view: ON/OFF** is yours alone. OFF hides all progress from the Family View immediately.
-- The checklist covers *Housing & relocation*, *Children's schooling*, *Healthcare (ECHS)*, *Pension & admin (SPARSH, Zila Sainik Board)* and *Financial planning*. Tick items as you complete them.
+- The checklist also has a **Spouse & dependent career** group (plan the spouse's skills and goals, then take one career or skilling step), and the same page shows the **Spouse & Dependent Career Support** panel with six remote-friendly and flexible pathways (remote freelancing, online tutoring, free digital skilling, welfare-association skill centres, national job portals, home-based micro-business). Your family sees the panel only while sharing is ON.
+
+The checklist covers *Housing & relocation*, *Children's schooling*, *Healthcare (ECHS)*, *Pension & admin (SPARSH, Zila Sainik Board)* and *Financial planning*. Tick items as you complete them.
 
 ---
 
@@ -185,6 +187,7 @@ A **read-only** view of the veteran's transition checklist.
 
 - While the veteran's lock is **ON**: you see the progress bar and each step with a done / not-done icon.
 - While it is **OFF**: you see *"Progress is private"* and nothing else. The server withholds the data, so it cannot be seen by other means.
+- The **Spouse & Dependent Career Support** panel (below the progress bar) is part of what is shared: it lists remote-friendly and flexible career and skilling ideas for a military spouse or dependent, each with a *Why it fits* line and *First steps*. It is curated guidance, not job listings.
 
 ---
 

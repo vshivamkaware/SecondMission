@@ -3,12 +3,15 @@
 import { CheckCircle2, Circle, Loader2, Lock, LockOpen } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
+import { SPOUSE_MODE_LABEL, SPOUSE_PATHWAYS_NOTE, type SpousePathway } from "@/lib/spouse-pathways";
 import type { FamilyTask } from "@/types/domain";
 
 interface FamilyResponse {
   shareEnabled: boolean;
   tasks: FamilyTask[] | null;
   progress: { done: number; total: number } | null;
+  /** Withheld together with the checklist when the veteran's sharing lock is OFF. */
+  spousePathways: SpousePathway[] | null;
 }
 
 const CATEGORY_LABEL: Record<FamilyTask["category"], string> = {
@@ -17,6 +20,7 @@ const CATEGORY_LABEL: Record<FamilyTask["category"], string> = {
   HEALTHCARE: "Healthcare (ECHS)",
   ADMIN: "Pension & admin (SPARSH, Zila Sainik Board)",
   FINANCE: "Financial planning",
+  SPOUSE_CAREER: "Spouse & dependent career",
 };
 
 const CATEGORY_ORDER = Object.keys(CATEGORY_LABEL) as FamilyTask["category"][];
@@ -153,6 +157,36 @@ export function FamilyHub({ mode, veteranName }: { mode: "veteran" | "family"; v
               ) : (
                 <p className="text-sm text-slate-ink">Every step is complete. Nothing is waiting on the family.</p>
               )}
+            </section>
+          ) : null}
+          {data.spousePathways ? (
+            <section aria-labelledby="spouse-heading" className="card space-y-4">
+              <div>
+                <h2 id="spouse-heading" className="text-lg font-bold tracking-tight">Spouse &amp; Dependent Career Support</h2>
+                <p className="mt-1 max-w-prose text-sm leading-relaxed text-slate-ink">
+                  Remote-friendly and flexible ways for a military spouse or dependent to build a career that moves with the family.
+                  {mode === "family" ? " Shared with you by the veteran." : " Shown to your family only while sharing is ON."}
+                </p>
+              </div>
+              <ul className="grid gap-4 md:grid-cols-2">
+                {data.spousePathways.map((p) => (
+                  <li key={p.id} className="space-y-2 rounded-lg border border-line bg-surface-muted p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-bold">{p.title}</h3>
+                      <span className="badge-ok">{SPOUSE_MODE_LABEL[p.mode]}</span>
+                    </div>
+                    <p className="text-sm leading-relaxed">{p.summary}</p>
+                    <p className="text-sm text-slate-ink"><span className="font-semibold text-ink">Why it fits: </span>{p.whyItFits}</p>
+                    <div>
+                      <p className="text-sm font-semibold">First steps</p>
+                      <ol className="mt-1 list-decimal space-y-0.5 pl-5 text-sm leading-relaxed marker:text-slate-ink">
+                        {p.firstSteps.map((step) => <li key={step}>{step}</li>)}
+                      </ol>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs leading-relaxed text-slate-ink">{SPOUSE_PATHWAYS_NOTE}</p>
             </section>
           ) : null}
           {CATEGORY_ORDER.map((category) => {

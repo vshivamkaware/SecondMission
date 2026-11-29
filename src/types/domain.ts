@@ -169,7 +169,7 @@ export interface Mentor {
 
 export interface FamilyTask {
   id: string;
-  category: "HOUSING" | "SCHOOLING" | "HEALTHCARE" | "ADMIN" | "FINANCE";
+  category: "HOUSING" | "SCHOOLING" | "HEALTHCARE" | "ADMIN" | "FINANCE" | "SPOUSE_CAREER";
   title: string;
   detail: string;
   done: boolean;

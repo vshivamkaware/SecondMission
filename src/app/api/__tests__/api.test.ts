@@ -216,22 +216,22 @@ describe("family hub privacy lock", () => {
   it("lets only the veteran change the checklist or lock", async () => {
     expect((await call(patchFamily, "/api/family", { method: "PATCH", role: "family", body: { shareFamilyProgress: false } })).status).toBe(403);
     const ticked = await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { taskId: "fam-echs", done: true } });
-    expect(ticked.json.progress).toEqual({ done: 1, total: 8 });
+    expect(ticked.json.progress).toEqual({ done: 1, total: 10 });
     expect((await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: {} })).status).toBe(400);
     expect((await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { taskId: "unknown-task", done: true } })).status).toBe(404);
   });
 
   it("shows progress to family only while sharing is ON", async () => {
-    expect((await call(getFamily, "/api/family", { role: "family" })).json.progress).toEqual({ done: 1, total: 8 });
+    expect((await call(getFamily, "/api/family", { role: "family" })).json.progress).toEqual({ done: 1, total: 10 });
 
     await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { shareFamilyProgress: false } });
     const hidden = await call(getFamily, "/api/family", { role: "family" });
-    expect(hidden.json).toEqual({ shareEnabled: false, tasks: null, progress: null });
+    expect(hidden.json).toEqual({ shareEnabled: false, tasks: null, progress: null, spousePathways: null });
     expect((await call(getFamily, "/api/family")).status).toBe(401);
-    expect((await call(getFamily, "/api/family", { role: "veteran" })).json.tasks).toHaveLength(8);
+    expect((await call(getFamily, "/api/family", { role: "veteran" })).json.tasks).toHaveLength(10);
 
     await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { shareFamilyProgress: true } });
-    expect((await call(getFamily, "/api/family", { role: "family" })).json.tasks).toHaveLength(8);
+    expect((await call(getFamily, "/api/family", { role: "family" })).json.tasks).toHaveLength(10);
   });
 });
 

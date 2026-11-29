@@ -3268,7 +3268,8 @@
               "SCHOOLING",
               "HEALTHCARE",
               "ADMIN",
-              "FINANCE"
+              "FINANCE",
+              "SPOUSE_CAREER"
             ]
           },
           "title": {
@@ -3302,6 +3303,53 @@
               "$ref": "#/components/schemas/FamilyTask"
             },
             "description": "null when withheld by the sharing lock"
+          },
+          "spousePathways": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "description": "Curated, remote-friendly and flexible career and skilling pathways for military spouses and dependents. Withheld (null) together with the checklist. Guidance, not live listings.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "mode",
+                "summary",
+                "firstSteps",
+                "whyItFits"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "example": "spouse-remote-freelance"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "REMOTE",
+                    "FLEXIBLE",
+                    "SKILLING"
+                  ]
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "firstSteps": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "whyItFits": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "progress": {
             "type": [

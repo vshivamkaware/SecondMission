@@ -1,5 +1,6 @@
 import { authorize, fail, ok, readJson } from "@/lib/http";
 import { getProfile, listFamilyTasks, setFamilySharing, setFamilyTaskDone } from "@/lib/repo";
+import { SPOUSE_PATHWAYS } from "@/lib/spouse-pathways";
 import { asObject, parseId } from "@/lib/validate";
 
 export const dynamic = "force-dynamic";
@@ -7,7 +8,12 @@ export const dynamic = "force-dynamic";
 function snapshot(veteranId: string) {
   const shareEnabled = getProfile(veteranId)?.shareFamilyProgress ?? false;
   const tasks = listFamilyTasks(veteranId);
-  return { shareEnabled, tasks, progress: { done: tasks.filter((t) => t.done).length, total: tasks.length } };
+  return {
+    shareEnabled,
+    tasks,
+    progress: { done: tasks.filter((t) => t.done).length, total: tasks.length },
+    spousePathways: SPOUSE_PATHWAYS,
+  };
 }
 
 /**
@@ -21,7 +27,7 @@ export async function GET(request: Request): Promise<Response> {
 
   const data = snapshot(actor.veteranId);
   if (actor.role === "veteran" || data.shareEnabled) return ok(data);
-  return ok({ shareEnabled: false, tasks: null, progress: null });
+  return ok({ shareEnabled: false, tasks: null, progress: null, spousePathways: null });
 }
 
 /** Veteran-only: tick a checklist item and/or change the sharing permission. */
