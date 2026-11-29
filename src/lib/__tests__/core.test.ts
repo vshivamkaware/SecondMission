@@ -118,6 +118,68 @@ describe("OPSEC guard: expanded Indian Armed Forces patterns", () => {
   });
 });
 
+describe("OPSEC guard: civilian PII detectors", () => {
+  it.each([
+    ["email", "reach me at rajesh.nair+jobs@example.co.in please"],
+    ["mobile with +91", "call +91 98765 43210 today"],
+    ["mobile bare", "call 9876543210 today"],
+    ["mobile with hyphen", "call 98765-43210 today"],
+    ["mobile with 0 prefix", "call 09876543210 today"],
+    ["Aadhaar grouped", "id 2345 6789 0123 on file"],
+    ["Aadhaar hyphenated", "id 2345-6789-0123 on file"],
+    ["Aadhaar bare, valid checksum", "id 234567890124 on file"],
+    ["Aadhaar bare, other valid checksum", "id 987654321096 on file"],
+    ["PAN", "my PAN is ABCPE1234F here"],
+    ["IFSC", "bank SBIN0001234 branch"],
+    ["passport", "passport no: K1234567 expires soon"],
+    ["voter id", "Voter ID ABC1234567 issued"],
+    ["bank account", "A/C No. 123456789012 at the bank"],
+  ])("flags %s", (_label, text) => {
+    const result = scanForSensitiveContent(text);
+    expect(result.safe).toBe(false);
+    expect(result.findings.some((f) => f.category === "PERSONAL_DATA")).toBe(true);
+    expect(result.redactedText).toContain("[REDACTED]");
+  });
+
+  it("redacts the whole value, leaving no digits or address behind", () => {
+    const redacted = redactSensitiveContent("Mail rajesh@example.com or call +91 98765 43210, Aadhaar 2345 6789 0123.");
+    expect(redacted).toBe("Mail [REDACTED] or call [REDACTED], Aadhaar [REDACTED].");
+  });
+
+  it("requires a valid Verhoeff checksum for bare 12-digit numbers", () => {
+    expect(scanForSensitiveContent("order 234567890124 shipped").safe).toBe(false);
+    // Same digits with the last one changed fail the checksum, so it is treated as an ordinary number.
+    expect(scanForSensitiveContent("order 234567890125 shipped").safe).toBe(true);
+    // Numbers that cannot be Aadhaar (leading 0 or 1) are never flagged.
+    expect(scanForSensitiveContent("ref 123456789012 and 012345678901").safe).toBe(true);
+  });
+
+  it.each([
+    "Cut turnaround time by 20 percent across 3 depots",
+    "ISO 45001 and ISO 9001 audits for 14-20 LPA roles",
+    "Managed 1200 vehicles and a 5000000 rupee budget",
+    "Updated 2026-11-20, 3 of 5 required skills, 97% fit",
+    "Trained 250 people over 17 years, 9 courses",
+    "Visit https://example.com/careers for the SAP MM course",
+    "Project code ABCDE-1234 and ticket 4567",
+    "Part number 1234567890 was ordered",
+    "Model SX-9000 and version 6.8.2",
+    "Pincode 411001 in Pune and 560001 in Bengaluru",
+    "Passport office queue was long; voter turnout was high; account management skills",
+  ])("does not flag ordinary text: %s", (text) => {
+    expect(scanForSensitiveContent(text).findings).toEqual([]);
+  });
+
+  it("still catches military rules next to civilian PII in one pass", () => {
+    const { findings } = scanForSensitiveContent("IC-12345, 5 Para, mail a@b.com");
+    expect(findings.map((f) => f.category).sort()).toEqual(["PERSONAL_DATA", "SERVICE_NUMBER", "UNIT_FORMATION"]);
+  });
+
+  it("blocks PII in the profile fields scanned before any write", () => {
+    expect(scanFields({ summary: "Contact: a.b@example.com", bullets: ["Fine"] }).flagged.summary?.[0].category).toBe("PERSONAL_DATA");
+  });
+});
+
 const base: TranslatorInput = {
   branch: "ARMY",
   cadre: "JCO",

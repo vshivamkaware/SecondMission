@@ -6,6 +6,7 @@ const CATEGORY_LABEL = {
   UNIT_FORMATION: "unit / formation",
   OPERATIONAL_TERM: "operational term",
   LOCATION: "location",
+  PERSONAL_DATA: "personal data",
 } as const;
 
 interface Props {

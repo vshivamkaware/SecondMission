@@ -4,6 +4,8 @@ import type { OpsecFinding, OpsecScanResult } from "../types/domain";
  * OPSEC guard. Pure functions with no Node APIs so the same checks run in the
  * browser (live shield) and in API route handlers (enforcement before DB writes).
  *
+ * No imports and no network access: everything here is plain, testable TypeScript.
+ *
  * Design note: rules are deliberately context-aware. Words that are also ordinary
  * civilian vocabulary or community names (Para, GR, Jat, Sikh, "sector",
  * "cantonment") are flagged only in clear unit/operational context, so a
@@ -15,6 +17,29 @@ export const REDACTION_TOKEN = "[REDACTED]";
 interface Rule {
   category: OpsecFinding["category"];
   pattern: RegExp;
+  /** Optional second check on a regex hit (for example a checksum) to cut false positives. */
+  validate?: (match: string) => boolean;
+}
+
+// Verhoeff checksum tables (public-domain algorithm). Aadhaar numbers carry a Verhoeff check digit.
+const VERHOEFF_D = [
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 2, 3, 4, 0, 6, 7, 8, 9, 5], [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+  [3, 4, 0, 1, 2, 8, 9, 5, 6, 7], [4, 0, 1, 2, 3, 9, 5, 6, 7, 8], [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+  [6, 5, 9, 8, 7, 1, 0, 4, 3, 2], [7, 6, 5, 9, 8, 2, 1, 0, 4, 3], [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+  [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+];
+const VERHOEFF_P = [
+  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], [1, 5, 7, 6, 2, 8, 3, 0, 9, 4], [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+  [8, 9, 1, 6, 0, 4, 3, 5, 2, 7], [9, 4, 5, 3, 1, 2, 6, 8, 7, 0], [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+  [2, 7, 9, 3, 8, 0, 6, 4, 1, 5], [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+];
+
+function passesVerhoeff(digits: string): boolean {
+  let c = 0;
+  [...digits].reverse().forEach((ch, i) => {
+    c = VERHOEFF_D[c][VERHOEFF_P[i % 8][Number(ch)]];
+  });
+  return c === 0;
 }
 
 /** Regiment / community names that are only a unit when paired with unit context. */
@@ -68,6 +93,23 @@ const RULES: Rule[] = [
   { category: "LOCATION", pattern: /\bsector\s+(?:HQ|headquarters|commander|patrol|ops|operations)\b/gi },
   { category: "LOCATION", pattern: /\b(?:Siachen|Kargil|Galwan|Doklam|Pangong|Tawang|Sir\s+Creek)\b/gi },
   { category: "LOCATION", pattern: /\b\d{1,3}\.\d{3,}\s*,\s*-?\d{1,3}\.\d{3,}\b/g },
+
+  // Civilian personal data. Resumes here never need contact or ID details (employers reach veterans through
+  // the platform), so these are blocked too. Each rule is deliberately narrow to avoid flagging ordinary numbers.
+  { category: "PERSONAL_DATA", pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g },
+  // Indian mobile numbers: 10 digits starting 6-9, optional +91 / 91 / 0 prefix, optional space or hyphen mid-number.
+  { category: "PERSONAL_DATA", pattern: /(?<![\w.])(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?!\w)/g },
+  // Aadhaar: grouped 4-4-4 is a very specific format; bare 12 digits must also pass the Verhoeff checksum.
+  { category: "PERSONAL_DATA", pattern: /(?<!\d)[2-9]\d{3}[\s-]\d{4}[\s-]\d{4}(?!\d)/g },
+  { category: "PERSONAL_DATA", pattern: /(?<!\d)[2-9]\d{11}(?!\d)/g, validate: passesVerhoeff },
+  // PAN: five letters (4th is the holder type), four digits, one letter.
+  { category: "PERSONAL_DATA", pattern: /\b[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z]\b/g },
+  // IFSC bank code: four letters, a zero, six alphanumerics.
+  { category: "PERSONAL_DATA", pattern: /\b[A-Z]{4}0[A-Z0-9]{6}\b/g },
+  // Context-required identifiers (the bare shapes are too common to flag on their own).
+  { category: "PERSONAL_DATA", pattern: /\bpassport(?:\s*(?:no\.?|number|#))?\s*[:-]?\s*[A-PR-WYa-pr-wy][1-9]\d{6}\b/gi },
+  { category: "PERSONAL_DATA", pattern: /\b(?:voter\s*id|epic)(?:\s*(?:no\.?|number|#))?\s*[:-]?\s*[A-Za-z]{3}\d{7}\b/gi },
+  { category: "PERSONAL_DATA", pattern: /\b(?:a\/c|acct?|account)(?:\s*(?:no\.?|number|#))?\s*[:-]?\s*\d{9,18}\b/gi },
 ];
 
 /** Finds sensitive spans, merging overlaps, and returns a redacted copy of the text. */
@@ -75,6 +117,7 @@ export function scanForSensitiveContent(text: string): OpsecScanResult {
   const raw: OpsecFinding[] = [];
   for (const rule of RULES) {
     for (const m of text.matchAll(rule.pattern)) {
+      if (rule.validate && !rule.validate(m[0])) continue;
       const start = m.index ?? 0;
       raw.push({ category: rule.category, match: m[0], start, end: start + m[0].length });
     }

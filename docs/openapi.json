@@ -876,7 +876,8 @@
               "SERVICE_NUMBER",
               "UNIT_FORMATION",
               "OPERATIONAL_TERM",
-              "LOCATION"
+              "LOCATION",
+              "PERSONAL_DATA"
             ]
           },
           "match": {

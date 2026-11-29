@@ -24,7 +24,7 @@ export type CivilianRoleFamilyId =
 export type ProfileStatus = "DRAFT" | "PUBLISHED";
 
 export interface OpsecFinding {
-  category: "SERVICE_NUMBER" | "UNIT_FORMATION" | "OPERATIONAL_TERM" | "LOCATION";
+  category: "SERVICE_NUMBER" | "UNIT_FORMATION" | "OPERATIONAL_TERM" | "LOCATION" | "PERSONAL_DATA";
   match: string;
   start: number;
   end: number;

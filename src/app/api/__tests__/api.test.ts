@@ -87,6 +87,20 @@ describe("profile consent and OPSEC enforcement", () => {
     expect((await ownProfile()).summary).toBe(before.summary);
   });
 
+  it("rejects contact and ID details (email, phone, Aadhaar) before the database write", async () => {
+    const before = await ownProfile();
+    for (const summary of ["Mail me at a.b@example.com", "Call +91 98765 43210", "Aadhaar 2345 6789 0123"]) {
+      const { status, json } = await call(postProfile, "/api/profile", {
+        method: "POST",
+        role: "veteran",
+        body: draftBody(before, { summary }),
+      });
+      expect(status).toBe(422);
+      expect(json.flagged.summary[0].category).toBe("PERSONAL_DATA");
+    }
+    expect((await ownProfile()).summary).toBe(before.summary);
+  });
+
   it("refuses to publish without explicit consent", async () => {
     const { status } = await call(putProfile, "/api/profile", { method: "PUT", role: "veteran", body: { status: "PUBLISHED" } });
     expect(status).toBe(400);

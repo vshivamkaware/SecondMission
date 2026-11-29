@@ -60,7 +60,7 @@ As you type in the accomplishments box, the shield scans the text instantly.
 - **Amber alert**: it lists each flagged term and why (service number, unit/formation, operational term, location).
 - Click **Redact Flagged Terms** to replace each one with `[REDACTED]`.
 
-Examples that are flagged: `IC-12345`, `5th Battalion`, `INS Vikrant`, `Command HQ`, `classified`, `deployment`, `Operation Vijay`, `LAC`, `Siachen`. See [OPSEC & Privacy](opsec-and-privacy.md) for the full list.
+Email addresses, phone numbers and ID numbers (Aadhaar, PAN, passport and similar) are also blocked: you never need them here. Examples that are flagged: `IC-12345`, `5th Battalion`, `INS Vikrant`, `Command HQ`, `classified`, `deployment`, `Operation Vijay`, `LAC`, `Siachen`. See [OPSEC & Privacy](opsec-and-privacy.md) for the full list.
 
 If you translate without redacting, the server removes the sensitive parts for you and tells you it did.
 

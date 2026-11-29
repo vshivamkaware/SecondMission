@@ -71,7 +71,7 @@ All counts are plain JSON numbers (never BigInt). Every `GET` route is `force-dy
 { "category": "UNIT_FORMATION", "match": "5th Battalion", "start": 10, "end": 23 }
 ```
 
-`category` is one of `SERVICE_NUMBER`, `UNIT_FORMATION`, `OPERATIONAL_TERM`, `LOCATION`. `start`/`end` are character offsets in the scanned text.
+`category` is one of `SERVICE_NUMBER`, `UNIT_FORMATION`, `OPERATIONAL_TERM`, `LOCATION`, `PERSONAL_DATA`. `start`/`end` are character offsets in the scanned text.
 
 ---
 

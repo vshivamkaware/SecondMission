@@ -332,7 +332,7 @@ export const openApiSpec = {
         type: "object",
         required: ["category", "match", "start", "end"],
         properties: {
-          category: { type: "string", enum: ["SERVICE_NUMBER", "UNIT_FORMATION", "OPERATIONAL_TERM", "LOCATION"] },
+          category: { type: "string", enum: ["SERVICE_NUMBER", "UNIT_FORMATION", "OPERATIONAL_TERM", "LOCATION", "PERSONAL_DATA"] },
           match: { type: "string", example: "5th Battalion" },
           start: { type: "integer", description: "Start offset in the scanned text" },
           end: { type: "integer", description: "End offset (exclusive)" },
