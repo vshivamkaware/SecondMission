@@ -163,7 +163,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
     });
 
   return (
-    <section aria-labelledby="studio-heading" className="space-y-4">
+    <section id="resume-studio" aria-labelledby="studio-heading" className="scroll-mt-6 space-y-4">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <h2 id="studio-heading" className="flex items-center gap-2 text-xl font-bold">
           <FileText aria-hidden className="size-5 text-amber-dark" />

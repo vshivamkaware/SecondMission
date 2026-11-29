@@ -1,7 +1,9 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { resolveWorkspaceHash } from "@/lib/workspace-hash";
 import type { VeteranProfile } from "@/types/domain";
 import { FamilyHub } from "./FamilyHub";
 import { JobMatchList } from "./JobMatchList";
@@ -28,6 +30,37 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
   const [focusCourseId, setFocusCourseId] = useState<string | null>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
+  // Landing-page anchors (for example #verified-jobs) open the matching tab, then scroll to it.
+  useEffect(() => {
+    const apply = (hash: string): void => {
+      const target = resolveWorkspaceHash(hash);
+      if (!target) return;
+      // Commit the tab change first so the panel is visible and laid out before scrolling to it.
+      flushSync(() => setTab(target.tab));
+      document.getElementById(target.scrollTo)?.scrollIntoView({ block: "start" });
+    };
+    // Browser back/forward and manual URL edits.
+    const onHashChange = (): void => apply(window.location.hash);
+    // In-page links are handled directly: clicking a link to the hash that is already current fires no hashchange.
+    const onClick = (event: MouseEvent): void => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = (event.target as Element | null)?.closest("a[href^='#']");
+      const hash = anchor?.getAttribute("href") ?? "";
+      if (!resolveWorkspaceHash(hash)) return;
+      event.preventDefault();
+      if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+      apply(hash);
+    };
+    const initial = window.setTimeout(() => apply(window.location.hash), 0);
+    window.addEventListener("hashchange", onHashChange);
+    document.addEventListener("click", onClick);
+    return () => {
+      window.clearTimeout(initial);
+      window.removeEventListener("hashchange", onHashChange);
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
+
   function viewPathway(courseId: string): void {
     setFocusCourseId(courseId);
     setTab("courses");
@@ -46,7 +79,8 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
   const matchPanel = (render: (data: NonNullable<typeof matches.data>) => ReactNode): ReactNode => {
     if (matches.loading) {
       return (
-        <p role="status" className="flex items-center gap-2 text-sm text-slate-ink">
+        // Reserve height while loading so the guide below does not jump when the list arrives.
+        <p role="status" className="flex min-h-[70vh] items-start gap-2 text-sm text-slate-ink">
           <Loader2 aria-hidden className="size-4 animate-spin" /> Loading your matches…
         </p>
       );

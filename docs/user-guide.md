@@ -15,6 +15,18 @@ The coloured pill **OPSEC Shield Active** is always visible: the app never asks 
 
 ---
 
+## 0. The home page: overview and workspace
+
+The home page (`/`) is both an introduction and the working tool, so nothing needs an extra click:
+
+- **Top band:** what SecondMission is, plus **Start with the Skill Translator** and **See how it works** buttons, and an *On this page* menu.
+- **Veteran Workspace:** the interactive translator, resume studio, matches and family hub (section 1 below).
+- **Guide below the workspace:** *Why SecondMission is needed* (the jargon gap, static listings that hide skill gaps, transition as a family project, unsafe portals), *Why use it* (for veterans, employers and families), *How it works* (four steps), *How to use it* (a step-by-step list with quick links) and *Responsible design & data transparency*.
+
+In-page links open the right part of the workspace automatically. You can also share or bookmark a direct link: `/#skill-translator`, `/#resume-studio`, `/#verified-jobs`, `/#reskilling`, `/#mentors` or `/#family-hub`.
+
+---
+
 ## 1. Veteran Workspace
 
 The workspace has five tabs: **Translator & Resume**, **Verified Jobs**, **Reskilling Pathways**, **Veteran Mentors** and **Family Hub**. Use the mouse or the left/right arrow keys to move between tabs.
