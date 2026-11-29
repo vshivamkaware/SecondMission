@@ -1,0 +1,215 @@
+import type { DatabaseSync } from "node:sqlite";
+
+export const DEMO_VETERAN_ID = "vet-demo";
+
+const NOW = "2026-11-01T09:00:00.000Z";
+const j = (v: unknown): string => JSON.stringify(v);
+
+interface SeedProfile {
+  id: string;
+  displayName: string;
+  branch: string;
+  cadre: string;
+  roleFamily: string;
+  years: number;
+  taskIds: string[];
+  title: string;
+  summary: string;
+  competencies: string[];
+  bullets: string[];
+  published: boolean;
+}
+
+const PROFILES: SeedProfile[] = [
+  {
+    id: DEMO_VETERAN_ID,
+    displayName: "Rajesh N.",
+    branch: "ARMY",
+    cadre: "JCO",
+    roleFamily: "LOGISTICS_CONVOY",
+    years: 17,
+    taskIds: ["t-convoy", "t-inventory", "t-lead", "t-train"],
+    title: "Supply Chain & Fleet Operations Lead",
+    summary:
+      "Logistics professional with 17 years of experience planning transport, controlling inventory and leading teams under tight deadlines.",
+    competencies: ["Supply Chain Optimization", "Inventory Control & Accountability", "Cross-Functional Team Leadership", "Learning & Capability Development"],
+    bullets: [
+      "Planned and scheduled multi-vehicle freight movements across long routes, keeping deliveries on time",
+      "Maintained accurate stock records for high-value stores, with zero unexplained losses at audit",
+      "Led and mentored a team, setting clear daily priorities and developing junior members into supervisors",
+    ],
+    published: false,
+  },
+  {
+    id: "vet-peer-1",
+    displayName: "Imran S.",
+    branch: "NAVY",
+    cadre: "OR",
+    roleFamily: "FLEET_VEHICLE_MAINTENANCE",
+    years: 15,
+    taskIds: ["t-maint", "t-electrical", "t-lead"],
+    title: "Plant Maintenance Supervisor",
+    summary: "Marine engineering technician with 15 years of experience in preventive maintenance and reliability.",
+    competencies: ["Preventive Maintenance Planning", "Facilities & Utilities Reliability", "Cross-Functional Team Leadership"],
+    bullets: [
+      "Ran scheduled preventive maintenance programmes that kept critical equipment available and reduced breakdowns",
+      "Maintained electrical and utility infrastructure for a large site, with safe, uninterrupted supply",
+    ],
+    published: true,
+  },
+  {
+    id: "vet-peer-2",
+    displayName: "Gurpreet K.",
+    branch: "AIR_FORCE",
+    cadre: "JCO",
+    roleFamily: "AVIATION_MRO",
+    years: 20,
+    taskIds: ["t-avionics", "t-risk", "t-train"],
+    title: "Aircraft Maintenance Quality Lead",
+    summary: "Avionics specialist with 20 years of experience in documented inspection and quality assurance.",
+    competencies: ["Airworthiness & Quality Assurance", "Incident & Risk Governance", "Learning & Capability Development"],
+    bullets: [
+      "Carried out documented inspections and servicing of aircraft systems to strict airworthiness standards",
+      "Led structured risk assessments and corrective actions that lowered safety incidents",
+    ],
+    published: true,
+  },
+  {
+    id: "vet-peer-3",
+    displayName: "Meera P.",
+    branch: "ARMY",
+    cadre: "OFFICER",
+    roleFamily: "COMMS_RADAR",
+    years: 12,
+    taskIds: ["t-comms", "t-infosec", "t-project"],
+    title: "Information Security & Systems Manager",
+    summary: "Communications officer with 12 years of experience in secure systems and program delivery.",
+    competencies: ["Information Security Governance", "Systems Reliability Operations", "Program Delivery Management"],
+    bullets: [
+      "Enforced information-handling and access-control procedures across a team, preventing data-handling lapses",
+      "Planned and delivered multi-stage projects on schedule, managing dependencies and risks across teams",
+    ],
+    published: true,
+  },
+];
+
+const JOBS = [
+  ["job-flipkart-scm", "Supply Chain Operations Lead", "Flipkart", "Bengaluru", "E-commerce", "SUPPLY_CHAIN", ["Logistics Planning", "Inventory Management", "Team Leadership", "Data Analysis", "Vendor Management"], "14–20"],
+  ["job-mahindra-fleet", "Fleet Operations Manager", "Mahindra Logistics", "Pune", "Logistics", "SUPPLY_CHAIN", ["Fleet Management", "Logistics Planning", "Team Leadership", "Preventive Maintenance", "Data Analysis"], "12–18"],
+  ["job-lt-reliability", "Plant Reliability Engineer", "Larsen & Toubro", "Vadodara", "Manufacturing", "MANUFACTURING_OPS", ["Preventive Maintenance", "Quality Assurance", "Lean Process Improvement", "Electrical Systems", "Team Leadership"], "10–16"],
+  ["job-tatamotors-qa", "Quality Assurance Supervisor", "Tata Motors", "Pune", "Automotive", "MANUFACTURING_OPS", ["Quality Assurance", "Lean Process Improvement", "Safety Compliance", "Team Leadership", "Documentation & Compliance"], "9–14"],
+  ["job-tcs-soc", "Security Operations Analyst", "Tata Consultancy Services", "Hyderabad", "IT Services", "CYBERSECURITY", ["Network Security", "Incident Response", "Risk Assessment", "Communications Systems", "Documentation & Compliance"], "10–17"],
+  ["job-hdfc-grc", "Governance, Risk & Compliance Analyst", "HDFC Bank", "Mumbai", "Banking", "CYBERSECURITY", ["Risk Assessment", "Documentation & Compliance", "Incident Response", "Data Analysis", "Network Security"], "11–18"],
+  ["job-aiesl-ame", "Aircraft Maintenance Engineer (B1)", "Air India Engineering Services", "Mumbai", "Aviation", "AVIATION_MAINTENANCE", ["Avionics Maintenance", "Quality Assurance", "Safety Compliance", "Documentation & Compliance", "Preventive Maintenance"], "12–20"],
+  ["job-tasl-avionics", "Avionics Technician", "Tata Advanced Systems", "Hyderabad", "Aerospace", "AVIATION_MAINTENANCE", ["Avionics Maintenance", "Electronics Troubleshooting", "Quality Assurance", "Preventive Maintenance", "Communications Systems"], "8–13"],
+  ["job-jsw-ehs", "EHS Manager", "JSW Steel", "Vijayanagar", "Steel & Mining", "FACILITIES_EHS", ["Safety Compliance", "Risk Assessment", "Emergency Response", "Documentation & Compliance", "Team Leadership"], "12–19"],
+  ["job-cbre-fm", "Facilities Manager", "CBRE India", "Gurugram", "Real Estate Services", "FACILITIES_EHS", ["Electrical Systems", "Preventive Maintenance", "Vendor Management", "Civil Works Supervision", "Budgeting"], "9–15"],
+  ["job-tataprojects-pm", "Program Manager, Infrastructure", "Tata Projects", "Hyderabad", "Infrastructure", "PROGRAM_MANAGEMENT", ["Project Management", "Budgeting", "Risk Assessment", "Team Leadership", "Vendor Management"], "16–24"],
+  ["job-infosys-ld", "Learning & Development Manager", "Infosys", "Bengaluru", "IT Services", "HR_LEARNING", ["Training & Development", "HR Administration", "Data Analysis", "Documentation & Compliance", "Team Leadership"], "12–18"],
+  ["job-apollo-ops", "Hospital Operations Manager", "Apollo Hospitals", "Chennai", "Healthcare", "HEALTHCARE_OPS", ["Healthcare Administration", "Inventory Management", "Emergency Response", "Documentation & Compliance", "Procurement"], "10–16"],
+] as const;
+
+const COURSES = [
+  ["course-dgr-scm", "Logistics, Fleet & Supply Chain Management (DGR Resettlement)", "DGR-empanelled training partner", 12, ["Procurement", "Vendor Management", "Inventory Management", "Fleet Management", "Data Analysis"], "Resettlement courses are typically subsidised for JCO/OR; Officers usually self-fund. Confirm current terms with DGR / Zila Sainik Board.", ["JCO", "OR", "OFFICER"]],
+  ["course-pmp", "PMP Certification Prep", "PMI Authorized Training Partner", 6, ["Project Management", "Budgeting", "Risk Assessment", "Vendor Management"], "Officer and senior JCO pathway; 35 contact hours satisfy the PMP prerequisite. Self-funded, partly DGR-assisted.", ["OFFICER", "JCO"]],
+  ["course-lss", "Lean Six Sigma Green Belt", "Quality Council of India partner", 8, ["Lean Process Improvement", "Quality Assurance", "Data Analysis"], "Open to all cadres; DGR-empanelled batches are available for JCO/OR.", ["OFFICER", "JCO", "OR"]],
+  ["course-sec", "CompTIA Security+ with AWS Cloud Foundations", "Industry training partner", 10, ["Network Security", "Risk Assessment", "Incident Response", "Communications Systems"], "Strong fit for Signals/communications trades; subsidised seats for JCO/OR through resettlement tie-ups.", ["JCO", "OR", "OFFICER"]],
+  ["course-iso45001", "ISO 45001 Lead Auditor (OH&S)", "IRCA-recognised provider", 5, ["Safety Compliance", "Risk Assessment", "Documentation & Compliance", "Emergency Response"], "All cadres; Officers often use it to move into EHS leadership roles.", ["OFFICER", "JCO", "OR"]],
+  ["course-car66", "DGCA CAR-66 AME Licence Preparation", "DGCA-approved maintenance training organisation", 24, ["Avionics Maintenance", "Quality Assurance", "Documentation & Compliance", "Electronics Troubleshooting"], "Aimed at JCO/OR with aircraft or avionics trade backgrounds; trade experience may offset part of the prerequisites.", ["JCO", "OR"]],
+  ["course-healthadmin", "Hospital & Healthcare Administration", "DGR-empanelled institute", 16, ["Healthcare Administration", "Procurement", "Emergency Response", "Documentation & Compliance"], "Subsidised for JCO/OR medical and field logistics trades; Officers can join self-funded batches.", ["JCO", "OR", "OFFICER"]],
+  ["course-hr", "HR Analytics & Labour Law for Managers", "Management institute extension programme", 8, ["HR Administration", "Training & Development", "Data Analysis", "Team Leadership"], "Suitable for Personnel & Training Administration trades across all cadres.", ["OFFICER", "JCO", "OR"]],
+  ["course-facilities", "Facilities & Electrical Systems Management", "Skill-council certified provider", 10, ["Electrical Systems", "Preventive Maintenance", "Civil Works Supervision", "Safety Compliance"], "NSQF-aligned; subsidised seats for JCO/OR from engineering trades.", ["JCO", "OR"]],
+] as const;
+
+const MENTORS = [
+  ["mentor-army-scm", "Anil K.", "ARMY", "Logistics (JCO)", "Supply Chain Lead", "Flipkart", ["Logistics Planning", "Inventory Management", "Team Leadership", "Data Analysis"], "Moved from army logistics to e-commerce supply chain in 14 months; mentors on resume translation and interview practice."],
+  ["mentor-navy-reliability", "Suresh M.", "NAVY", "Artificer (OR)", "Plant Reliability Manager", "Larsen & Toubro", ["Preventive Maintenance", "Quality Assurance", "Electrical Systems", "Lean Process Improvement"], "Navy artificer who transitioned into heavy-engineering plant reliability; mentors on maintenance careers."],
+  ["mentor-iaf-ame", "Harpreet S.", "AIR_FORCE", "Avionics (JCO)", "AME Quality Manager", "Air India Engineering Services", ["Avionics Maintenance", "Quality Assurance", "Documentation & Compliance"], "Completed CAR-66 licensing after service; guides veterans through DGCA requirements."],
+  ["mentor-army-soc", "Neha R.", "ARMY", "Signals (Officer)", "Security Operations Lead", "Tata Consultancy Services", ["Network Security", "Incident Response", "Communications Systems", "Risk Assessment"], "Moved from signals into cybersecurity operations; mentors on certifications and SOC career paths."],
+  ["mentor-army-fleet", "Vikram T.", "ARMY", "Vehicle Maintenance (JCO)", "Fleet Operations Head", "Mahindra Logistics", ["Fleet Management", "Preventive Maintenance", "Team Leadership", "Logistics Planning"], "Built a regional fleet operation after service; mentors on logistics management roles."],
+  ["mentor-navy-pm", "Kavita D.", "NAVY", "Logistics (Officer)", "Program Director", "Tata Projects", ["Project Management", "Budgeting", "Vendor Management", "Risk Assessment"], "Naval logistics officer turned infrastructure program director; mentors on PMP and leadership roles."],
+  ["mentor-iaf-ld", "Ramesh P.", "AIR_FORCE", "Training & Admin (JCO)", "Learning & Development Manager", "Infosys", ["Training & Development", "HR Administration", "Data Analysis"], "Moved from personnel and training administration into corporate L&D."],
+] as const;
+
+const FAMILY_TASKS = [
+  ["fam-housing", "HOUSING", "Plan relocation and housing", "Shortlist the post-service city, compare rent versus purchase, and book a relocation date."],
+  ["fam-school", "SCHOOLING", "Arrange children's school transfer", "Collect transfer certificates and apply to schools in the new city before the academic session."],
+  ["fam-echs", "HEALTHCARE", "Enrol family in ECHS", "Apply for ECHS membership and smart cards for the veteran and dependants at the nearest polyclinic."],
+  ["fam-sparsh", "ADMIN", "Complete SPARSH pension registration", "Verify pension details on SPARSH and submit pending documents."],
+  ["fam-zsb", "ADMIN", "Register with the Zila Sainik Board", "Register at the district Zila Sainik Board to access veteran welfare and resettlement schemes."],
+  ["fam-finance", "FINANCE", "Build a post-service budget", "List income from pension and savings, then set a six-month expense plan."],
+  ["fam-insurance", "FINANCE", "Review insurance cover", "Review life and health cover for the family after service and fill any gaps."],
+  ["fam-docs", "ADMIN", "Gather identity and service documents", "Collect certified copies of discharge papers, ID cards and certificates in one folder."],
+] as const;
+
+const BASELINE_EVENTS: ReadonlyArray<readonly [string, number]> = [
+  ["EMPLOYER_CONNECTION", 24],
+  ["PATHWAY_STARTED", 17],
+  ["INTERVIEW_SCHEDULED", 9],
+  ["PLACEMENT_REPORTED", 4],
+  ["MENTOR_REQUESTED", 11],
+];
+
+/** Idempotent: every insert is INSERT OR IGNORE on a stable key. */
+export function seedDatabase(db: DatabaseSync): void {
+  db.exec("BEGIN");
+  try {
+    const profile = db.prepare(
+      `INSERT OR IGNORE INTO veteran_profiles
+       (id, display_name, branch, cadre, role_family, years_of_service, task_ids, civilian_title, summary,
+        competencies, bullets, status, consent_given, share_family_progress, updated_at)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)`,
+    );
+    for (const p of PROFILES) {
+      profile.run(
+        p.id, p.displayName, p.branch, p.cadre, p.roleFamily, p.years, j(p.taskIds), p.title, p.summary,
+        j(p.competencies), j(p.bullets), p.published ? "PUBLISHED" : "DRAFT", p.published ? 1 : 0, NOW,
+      );
+    }
+
+    const job = db.prepare(
+      `INSERT OR IGNORE INTO jobs (id, title, employer, location, sector, family_id, required_skills, salary_range_lpa, verified)
+       VALUES (?,?,?,?,?,?,?,?,1)`,
+    );
+    for (const [id, title, employer, location, sector, family, skills, salary] of JOBS) {
+      job.run(id, title, employer, location, sector, family, j(skills), salary);
+    }
+
+    const course = db.prepare(
+      `INSERT OR IGNORE INTO reskilling_courses (id, title, provider, duration_weeks, teaches_skills, eligibility_note, cadres)
+       VALUES (?,?,?,?,?,?,?)`,
+    );
+    for (const [id, title, provider, weeks, skills, note, cadres] of COURSES) {
+      course.run(id, title, provider, weeks, j(skills), note, j(cadres));
+    }
+
+    const mentor = db.prepare(
+      `INSERT OR IGNORE INTO mentors (id, name, from_branch, from_role, to_role, employer, skills, bio)
+       VALUES (?,?,?,?,?,?,?,?)`,
+    );
+    for (const [id, name, branch, from, to, employer, skills, bio] of MENTORS) {
+      mentor.run(id, name, branch, from, to, employer, j(skills), bio);
+    }
+
+    const task = db.prepare(
+      `INSERT OR IGNORE INTO family_tasks (id, veteran_id, category, title, detail, done, sort_order)
+       VALUES (?,?,?,?,?,0,?)`,
+    );
+    FAMILY_TASKS.forEach(([id, category, title, detail], order) => {
+      task.run(id, DEMO_VETERAN_ID, category, title, detail, order);
+    });
+
+    const event = db.prepare(
+      `INSERT OR IGNORE INTO impact_events (type, veteran_id, ref_id, created_at) VALUES (?,?,?,?)`,
+    );
+    for (const [type, total] of BASELINE_EVENTS) {
+      for (let i = 1; i <= total; i += 1) {
+        event.run(type, "cohort", `baseline-${i}`, NOW);
+      }
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}

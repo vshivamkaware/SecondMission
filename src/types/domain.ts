@@ -62,6 +62,7 @@ export interface TranslationResult {
 
 export interface VeteranProfile {
   id: string;
+  displayName: string;
   branch: ServiceBranch;
   cadre: CadreLevel;
   roleFamily: RoleFamilyId;
