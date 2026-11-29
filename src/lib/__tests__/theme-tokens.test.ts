@@ -116,6 +116,31 @@ describe("constant brand pairs (same in both themes)", () => {
   });
 });
 
+describe("API explorer colour overrides", () => {
+  it("uses AA-contrast fills under white method labels", () => {
+    const fills = [...css.matchAll(/\.opblock-(get|post|put|patch|delete) \.opblock-summary-method\s*\{\s*background:\s*(#[0-9a-f]{6})/gi)];
+    expect(fills.map((m) => m[1]).sort()).toEqual(["delete", "get", "patch", "post", "put"]);
+    for (const [, method, hex] of fills) expect(contrast("#ffffff", hex), method).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("keeps the Authorize button, version badges and links readable on white", () => {
+    expect(contrast("#047857", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#ffffff", "#475569")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#ffffff", "#3f6212")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#1d4ed8", "#ffffff")).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("covers Try it out controls, parameter labels and JSON numbers", () => {
+    expect(contrast("#ffffff", "#1d4ed8")).toBeGreaterThanOrEqual(4.5); // Execute
+    expect(contrast("#b91c1c", "#ffffff")).toBeGreaterThanOrEqual(4.5); // Cancel
+    expect(contrast("#475569", "#eff7ff")).toBeGreaterThanOrEqual(4.5); // "(query)" on the parameter row
+    expect(contrast("#ff9b9b", "#333333")).toBeGreaterThanOrEqual(4.5); // numbers in the dark code block
+    for (const selector of [".btn.execute", ".btn.try-out__btn.cancel", ".parameter__in", ".microlight span"]) {
+      expect(css, selector).toContain(selector);
+    }
+  });
+});
+
 describe("theme switching", () => {
   it("toggles between exactly two themes", () => {
     expect(nextTheme("light")).toBe("dark");

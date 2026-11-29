@@ -128,6 +128,64 @@ html {
   outline-offset: 2px;
 }
 
+/*
+ * API explorer (Swagger UI): its stock palette puts white text on pastel badges (about 2:1). These darker
+ * equivalents keep the same meaning (blue GET, green POST, amber PUT, teal PATCH, red DELETE) and meet WCAG AA.
+ * Scoped to .swagger-ui, so nothing else is affected.
+ */
+.swagger-ui .opblock .opblock-summary-method {
+  color: #ffffff !important;
+}
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: #1d4ed8 !important;
+}
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: #047857 !important;
+}
+.swagger-ui .opblock.opblock-put .opblock-summary-method {
+  background: #b45309 !important;
+}
+.swagger-ui .opblock.opblock-patch .opblock-summary-method {
+  background: #0f766e !important;
+}
+.swagger-ui .opblock.opblock-delete .opblock-summary-method {
+  background: #b91c1c !important;
+}
+.swagger-ui .btn.authorize {
+  color: #047857 !important;
+  border-color: #047857 !important;
+}
+.swagger-ui .btn.authorize svg {
+  fill: #047857 !important;
+}
+.swagger-ui .info .title small {
+  background: #475569 !important;
+}
+.swagger-ui .info .title small.version-stamp {
+  background: #3f6212 !important;
+}
+.swagger-ui .info a,
+.swagger-ui .info .url {
+  color: #1d4ed8 !important;
+}
+.swagger-ui .btn.execute {
+  background: #1d4ed8 !important;
+  border-color: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+.swagger-ui .btn.try-out__btn.cancel {
+  color: #b91c1c !important;
+  border-color: #b91c1c !important;
+}
+.swagger-ui .parameter__in {
+  color: #475569 !important;
+}
+/* Syntax-highlighted JSON numbers are dark red on the dark code block; lighten them. */
+.swagger-ui .microlight span[style*="d36363"],
+.swagger-ui .microlight span[style*="211, 99, 99"] {
+  color: #ff9b9b !important;
+}
+
 /* Surfaces */
 @utility card {
   @apply rounded-xl border border-line bg-card p-5 shadow-xs sm:p-6;
