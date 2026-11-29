@@ -115,7 +115,7 @@ On Windows PowerShell: `Remove-Item data\secondmission.db*`.
 
 ## Printing the resume to PDF
 
-Click **Print / Export PDF** in the Resume Studio. A print stylesheet in `src/app/globals.css` (`@media print`) hides the navigation, forms and tabs; only the preview card remains. Choose *Save as PDF*.
+Click **Print / Export PDF** in the Resume Studio. A print stylesheet in `src/app/globals.css` (`@media print`) hides the navigation, forms and tabs; only the preview card remains. Choose *Save as PDF*. The print rules produce one plain column in Arial with black text and no shadows or boxes; `resume-text.test.ts` checks them so a later style change cannot quietly break ATS-friendly output. Never add multi-column layouts, tables or icons to `.print-resume`.
 
 ## Deploying
 

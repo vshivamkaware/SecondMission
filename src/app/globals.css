@@ -63,13 +63,15 @@ html {
   @apply inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white;
 }
 
-/* Crisp one-page civilian resume: everything except the resume preview is hidden. */
+/* Crisp one-page civilian resume. Everything except the resume preview is hidden and the page is a single plain
+   column in a standard font, so applicant-tracking parsers and PDF text extraction read it in order. */
 @media print {
   @page {
     margin: 14mm;
   }
   body {
     background: #fff;
+    color: #000;
   }
   .no-print {
     display: none !important;
@@ -82,7 +84,22 @@ html {
     box-shadow: none !important;
     padding: 0 !important;
     width: 100% !important;
+    max-width: none !important;
+    background: #fff !important;
+    color: #000 !important;
+    font-family: Arial, Helvetica, sans-serif !important;
     font-size: 11pt;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+  .print-resume * {
+    color: #000 !important;
+  }
+  .print-resume h3,
+  .print-resume h4 {
+    break-after: avoid;
+  }
+  .print-resume li {
     break-inside: avoid;
   }
 }

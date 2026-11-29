@@ -125,7 +125,7 @@ score % = round(100 × matched required skills ÷ total required skills)
 
 ### 6. Resume bullets
 
-Each ticked task has a fixed HR-ready bullet. A sentence from which too little real content survives redaction (fewer than 3 meaningful words) is dropped rather than shown as a fragment. The **plain-text ATS resume** (`resume-text.ts`) is built from the same draft: standard headings, `-` bullets and ASCII-only punctuation. Accomplishment text is **redacted first**, split into sentences, stripped of dangling phrases left by redaction, and jargon is rewritten (for example *jawans / troops* → *team members*, *SOP* → *standard operating procedures*). At least three bullets are always produced; the first mentions the years of service.
+Each ticked task has a fixed HR-ready bullet. A sentence from which too little real content survives redaction (fewer than 3 meaningful words) is dropped rather than shown as a fragment. The **plain-text ATS resume** (`resume-text.ts`) is built from the same draft: standard headings, `-` bullets and ASCII-only punctuation. The headings are shared constants (`ATS_HEADINGS`: Summary, Skills, Experience) used by the preview and the copy text, and `atsChecks()` in the same file drives the advisory ATS readiness panel. Both were written from general ATS principles, not adapted from any resume project (see [Open-source notes](open-source-notes.md)). Accomplishment text is **redacted first**, split into sentences, stripped of dangling phrases left by redaction, and jargon is rewritten (for example *jawans / troops* → *team members*, *SOP* → *standard operating procedures*). At least three bullets are always produced; the first mentions the years of service.
 
 ## Skill vocabulary
 

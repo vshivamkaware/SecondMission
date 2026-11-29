@@ -19,7 +19,7 @@ Licenses were read from the GitHub API on **2026-11-29**. Always re-check the up
 
 ## Decisions that follow from the review
 
-- **ATS resume layout** is implemented from scratch: a single-column preview, standard headings, plain bullets, ASCII-only copy text, and a print stylesheet. No open-resume code is used because of AGPL-3.0.
+- **ATS resume layout** is implemented from scratch: a single-column preview, standard headings, plain bullets, ASCII-only copy text, an advisory readiness checklist (`atsChecks()`), and a print stylesheet. No open-resume code is used because of AGPL-3.0.
 - **PII and OPSEC detection** (`src/lib/opsec.ts`) stays a single pure TypeScript module with no imports and no network access. Patterns are our own and are covered by tests, including false-positive checks.
 - **Skill vocabulary** is a small hand-curated JSON file. It is not derived from ESCO or from the unlicensed taxonomy project.
 - **Job ingestion never scrapes.** Scraping job boards such as LinkedIn or Indeed commonly breaches their terms of service and can expose veterans to unverified or fraudulent listings. The sync CLI only reads a **normalised JSON feed that the operator supplies** (a local file, or an explicit `--url` to a JSON endpoint they are entitled to use). It runs only when invoked by hand, never during `npm run build`, `npm test`, a user request or a demo.

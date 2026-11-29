@@ -72,6 +72,7 @@ The left side is the editor, the right side is a live preview of the finished re
 - Add or remove **competencies** (type and press Enter, or click *Add*).
 - Edit, add or remove **bullets**.
 - The same OPSEC Shield watches every field. While anything is flagged, saving and publishing are disabled.
+- An **ATS readiness** panel runs 8 quick checks on how an applicant-tracking system will read your resume: a name and title, a 40-600 character summary, at least 4 skills and 3 bullets, bullets of one or two lines that start with a capital letter, and plain characters. It is **advice only**: it never blocks saving, consent or publishing. The preview uses the standard headings *Summary*, *Skills* and *Experience*.
 
 The badge shows `DRAFT`, `DRAFT (unsaved changes)` or `PUBLISHED`.
 
@@ -84,7 +85,7 @@ The badge shows `DRAFT`, `DRAFT (unsaved changes)` or `PUBLISHED`.
 | **Publish profile** | Saves and publishes. Verified employers can now see it. Requires the consent box. |
 | **Unpublish** | Returns the profile to `DRAFT` and hides it from employers. |
 | **Copy Plain-Text ATS Resume** | Copies a clean, ASCII-only, single-column version (standard headings, `-` bullets) to your clipboard for online application forms. The button shows *Copied* for a moment. It is disabled while the OPSEC Shield flags anything or the title, summary or bullets are missing. |
-| **Print / Export PDF** | Opens the browser print dialog. A print stylesheet hides everything except the resume preview, giving a clean one-page civilian resume. Choose *Save as PDF* as the destination. |
+| **Print / Export PDF** | Opens the browser print dialog. A print stylesheet hides everything except the resume preview, giving a clean one-page civilian resume in a single plain column (Arial, black text, standard headings, no shadows or boxes). Choose *Save as PDF* as the destination. |
 
 Editing a published profile and saving it makes it a draft again and removes your consent, so you must tick the box again to re-publish.
 

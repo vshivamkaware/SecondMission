@@ -15,7 +15,7 @@ SecondMission translates **non-sensitive** experience into civilian competencies
 | --- | --- |
 | **OPSEC Shield**: live scan + 1-click redaction in the browser, re-enforced on the server before any write | `src/lib/opsec.ts`, `OpsecBanner` |
 | **Guided Skill Translator**: branch × cadre × role family × tasks → top-3 civilian role families with fit %, competencies (NSQF-aligned), plain-language bullets, plus skills recognised in your own words from a local 42-skill vocabulary | `src/lib/translator.ts`, `src/lib/skills.ts` |
-| **Resume Studio**: editable draft, `DRAFT` until the veteran ticks the consent gate, print-ready one-page PDF, and a **Copy Plain-Text ATS Resume** button (ASCII-only, standard headings) | `ResumeStudio`, `src/lib/resume-text.ts` |
+| **Resume Studio**: editable draft, `DRAFT` until the veteran ticks the consent gate, print-ready one-page PDF, an advisory **ATS readiness** checklist, and a **Copy Plain-Text ATS Resume** button (ASCII-only, standard headings) | `ResumeStudio`, `src/lib/resume-text.ts` |
 | **Matcher**: transparent job score (share of required skills held), matched vs missing skills, a per-job **Recommended Reskilling Bridge** (courses that close that job's own gaps, with Start Pathway and a jump to the Reskilling tab), mentor ranking | `src/lib/matcher.ts` |
 | **Trust & provenance**: every job and course shows its source, last-verified date and zero-fee status, e.g. *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026*, so demo data is never mistaken for a live feed | `src/lib/provenance.ts`, `ProvenanceBadge` |
 | **Family Transition Hub**: ECHS, SPARSH, Zila Sainik Board, housing, schooling, finance; veteran-owned sharing lock enforced by the API | `FamilyHub`, `/api/family` |
@@ -148,7 +148,7 @@ All GET handlers are `force-dynamic` so demo mutations show immediately. Databas
 ## Testing and verification
 
 ```bash
-npm test            # 218 tests: OPSEC + PII, translator, skills vocabulary, matcher, bridge, provenance, ATS text, job feed + sync, database migration, API integration, OpenAPI contract, offline guards
+npm test            # 227 tests: OPSEC + PII, translator, skills vocabulary, matcher, bridge, provenance, ATS text, job feed + sync, database migration, API integration, OpenAPI contract, offline guards
 npx tsc --noEmit    # type check
 npm run lint
 npm run build

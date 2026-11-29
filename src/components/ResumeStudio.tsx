@@ -4,9 +4,10 @@ import { Check, CheckCircle2, ClipboardCopy, FileText, Plus, Printer, Save, Send
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/client";
 import { redactSensitiveContent, scanForSensitiveContent } from "@/lib/opsec";
-import { toPlainTextResume } from "@/lib/resume-text";
+import { ATS_HEADINGS, atsChecks, toPlainTextResume } from "@/lib/resume-text";
 import { BRANCH_LABELS } from "@/lib/taxonomy";
 import type { VeteranProfile } from "@/types/domain";
+import { AtsReadiness } from "./AtsReadiness";
 import { OpsecBanner } from "./OpsecBanner";
 
 export const CONSENT_TEXT =
@@ -66,6 +67,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
     [draft],
   );
   const scan = useMemo(() => scanForSensitiveContent(allText), [allText]);
+  const ats = useMemo(() => atsChecks(draft), [draft]);
   const dirty = JSON.stringify(toDraft(saved)) !== JSON.stringify(draft);
   const complete = draft.civilianTitle.trim() !== "" && draft.summary.trim() !== "" && draft.bullets.some((b) => b.trim() !== "");
   const published = saved.status === "PUBLISHED" && !dirty;
@@ -264,6 +266,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
           </fieldset>
 
           <OpsecBanner scan={scan} onRedact={redactAll} />
+          <AtsReadiness checks={ats} />
 
           <div className="space-y-3 rounded-lg border border-line bg-slate-50 p-4">
             <label className="flex cursor-pointer items-start gap-3 text-sm font-medium">
@@ -317,15 +320,15 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
             </p>
           </header>
           <section className="mt-4">
-            <h4 className="text-sm font-bold uppercase tracking-wide">Summary</h4>
+            <h4 className="text-sm font-bold uppercase tracking-wide">{ATS_HEADINGS.summary}</h4>
             <p className="mt-1 text-sm leading-relaxed">{draft.summary || "Your professional summary appears here."}</p>
           </section>
           <section className="mt-4">
-            <h4 className="text-sm font-bold uppercase tracking-wide">Core competencies</h4>
-            <p className="mt-1 text-sm">{draft.competencies.join(" · ") || "—"}</p>
+            <h4 className="text-sm font-bold uppercase tracking-wide">{ATS_HEADINGS.skills}</h4>
+            <p className="mt-1 text-sm">{draft.competencies.join(", ") || "Add your skills in the editor."}</p>
           </section>
           <section className="mt-4">
-            <h4 className="text-sm font-bold uppercase tracking-wide">Experience highlights</h4>
+            <h4 className="text-sm font-bold uppercase tracking-wide">{ATS_HEADINGS.experience}</h4>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed">
               {draft.bullets.filter((b) => b.trim()).map((b, i) => (
                 <li key={i}>{b}</li>
