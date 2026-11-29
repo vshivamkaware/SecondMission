@@ -1,0 +1,149 @@
+# User Guide
+
+SecondMission has four views. Switch between them with the bar at the top of every page (the **demo role switcher**).
+
+| View | Who it is for | Address |
+| --- | --- | --- |
+| Veteran Workspace | The veteran | `/` |
+| Verified Employer Portal | Hiring employers | `/employer` |
+| Family View | Spouse, parents, family | `/family` |
+| Impact & SaaS Metrics | Programme owners, judges, sponsors | `/impact` |
+
+The coloured pill **OPSEC Shield Active** is always visible: the app never asks for classified, unit, location, mission or service-number details.
+
+> **Demo note:** the role switcher is a convenience for demonstrations, not a login. There are no accounts in this version.
+
+---
+
+## 1. Veteran Workspace
+
+The workspace has five tabs: **Translator & Resume**, **Verified Jobs**, **Reskilling Pathways**, **Veteran Mentors** and **Family Hub**. Use the mouse or the left/right arrow keys to move between tabs.
+
+### 1.1 Translate your experience
+
+On the **Translator & Resume** tab, fill in the *Guided Skill Translator*:
+
+| Field | What to choose |
+| --- | --- |
+| Service branch | Indian Army, Indian Navy or Indian Air Force |
+| Cadre level | Officer, JCO (Junior Commissioned Officer) or OR (Other Ranks & equivalents) |
+| Non-sensitive role family | One of eight broad families, for example *Logistics & Convoy Operations* or *Aviation MRO & Avionics* |
+| Years of service | Whole number, 0 to 45 |
+| Tasks you performed | Tick every statement that applies (17 non-sensitive tasks such as "Supervised preventive maintenance of equipment") |
+| Optional accomplishments | Plain text, up to 2000 characters, for example *Cut vehicle turnaround time by 20 percent* |
+
+Click **Translate to civilian profile**. You get:
+
+- **Top civilian role families**: the three best matches with a fit % bar and a one-line reason.
+- **Recognised civilian competencies**: for example *Supply Chain Optimization*, with an indicative **NSQF level** for your cadre.
+- **Plain-language resume bullets**: military wording rewritten for HR readers.
+
+Translating **replaces** the title, summary, competencies and bullets in your draft below, so translate first and then edit.
+
+### 1.2 The OPSEC Shield
+
+As you type in the accomplishments box, the shield scans the text instantly.
+
+- **Green message**: nothing sensitive found.
+- **Amber alert**: it lists each flagged term and why (service number, unit/formation, operational term, location).
+- Click **Redact Flagged Terms** to replace each one with `[REDACTED]`.
+
+Examples that are flagged: `IC-12345`, `5th Battalion`, `INS Vikrant`, `Command HQ`, `classified`, `deployment`, `Operation Vijay`, `LAC`, `Siachen`. See [OPSEC & Privacy](opsec-and-privacy.md) for the full list.
+
+If you translate without redacting, the server removes the sensitive parts for you and tells you it did.
+
+### 1.3 Edit your resume in the Resume Studio
+
+The left side is the editor, the right side is a live preview of the finished resume.
+
+- Edit your **display name**, **civilian title** and **summary**.
+- Add or remove **competencies** (type and press Enter, or click *Add*).
+- Edit, add or remove **bullets**.
+- The same OPSEC Shield watches every field. While anything is flagged, saving and publishing are disabled.
+
+The badge shows `DRAFT`, `DRAFT (unsaved changes)` or `PUBLISHED`.
+
+### 1.4 Save, publish and print
+
+| Button | What it does |
+| --- | --- |
+| **Save draft** | Stores your edits privately. A saved edit always returns the profile to `DRAFT`. |
+| Consent checkbox | *"I confirm this profile contains no classified, unit, or deployment details and approve it for publishing."* It unlocks only when the shield is clear and the title, summary and at least one bullet are filled in. |
+| **Publish profile** | Saves and publishes. Verified employers can now see it. Requires the consent box. |
+| **Unpublish** | Returns the profile to `DRAFT` and hides it from employers. |
+| **Print / Export PDF** | Opens the browser print dialog. A print stylesheet hides everything except the resume preview, giving a clean one-page civilian resume. Choose *Save as PDF* as the destination. |
+
+Editing a published profile and saving it makes it a draft again and removes your consent, so you must tick the box again to re-publish.
+
+### 1.5 Verified Jobs
+
+Each job card shows:
+
+- Title, employer, city, sector, salary range (₹ lakh per annum) and a *Verified employer* badge.
+- **Match %**: the share of the job's required skills you hold, for example "3 of 5 required skills = 60%".
+- **Skills you match** (green with a tick) and **Skill gaps** (amber with an alert icon).
+- **Close these gaps**: up to two courses that teach the missing skills, each with a **Start Pathway** button.
+- **Express Interest / Apply**: sends your interest to the employer. After applying, **I got this job** lets you voluntarily report a placement.
+- A note **Interview invite received** appears if an employer invited you.
+
+### 1.6 Reskilling Pathways
+
+Courses are ranked by how many of your top skill gaps they close. Each card shows the provider, duration, the gaps it closes, and an eligibility note. A badge tells you whether the course is open to your cadre. Click **Start Pathway** to record that you have begun. Resettlement terms change, so always confirm eligibility with DGR or your Zila Sainik Board.
+
+### 1.7 Veteran Mentors
+
+Mentors are veterans who made similar transitions (demo data uses composite profiles). Cards show their journey, shared skills and the gaps they can help with. Click **Request intro**, review or edit the message (the shield checks it, and **Send request** is disabled while anything is flagged), then send. Each mentor can be requested once.
+
+### 1.8 Family Hub (veteran side)
+
+- The switch **Share transition progress with family view: ON/OFF** is yours alone. OFF hides all progress from the Family View immediately.
+- The checklist covers *Housing & relocation*, *Children's schooling*, *Healthcare (ECHS)*, *Pension & admin (SPARSH, Zila Sainik Board)* and *Financial planning*. Tick items as you complete them.
+
+---
+
+## 2. Verified Employer Portal
+
+Employers see **only profiles that are published with consent**. Drafts never appear.
+
+1. Use **Filter by civilian competency** to narrow the list. The counter shows *Showing N of M consented profiles*.
+2. Each card shows the display name, civilian title, branch, cadre, years of service, summary, competencies and highlights.
+3. Choose the role to interview for, then click **Send interview invite**. A veteran can be invited once per role. The invite appears in the veteran's *Verified Jobs* tab.
+
+---
+
+## 3. Family View
+
+A **read-only** view of the veteran's transition checklist.
+
+- While the veteran's lock is **ON**: you see the progress bar and each step with a done / not-done icon.
+- While it is **OFF**: you see *"Progress is private"* and nothing else. The server withholds the data, so it cannot be seen by other means.
+
+---
+
+## 4. Impact & SaaS Metrics
+
+All numbers come live from the database.
+
+- **Outcomes**: Verified Employer Connections (applications), Training Pathways Started, Interviews Scheduled (employer invites), Voluntary Placements Reported, plus mentor intros requested, veteran-approved profiles and verified employers.
+- **Transition funnel**: connections, interviews and placements as bars.
+- **SaaS sustainability model**: annual revenue from *employer hiring subscriptions* (verified employers × ₹1,20,000) and *sponsored reskilling pathways* (pathways started × ₹4,000). Veterans always use the service free. These prices are illustrative assumptions.
+- **Responsible design audit**: the safeguards built into the product.
+
+Seeded baseline counts (for example 24 connections) represent earlier cohort activity so the dashboard is meaningful on first run; every action you take adds to them.
+
+---
+
+## A 90-second walkthrough
+
+1. Open **Veteran Workspace**. Type `Led 30 jawans in 5th Battalion IC-12345 deployment` into accomplishments, see the alert, click **Redact Flagged Terms**.
+2. Click **Translate to civilian profile**.
+3. In the Resume Studio tick the consent box and **Publish profile**.
+4. **Verified Jobs**: open the top match, **Start Pathway** on a suggested course, then **Express Interest / Apply**.
+5. **Veteran Mentors**: **Request intro**.
+6. **Family Hub**: switch sharing **OFF**, open **Family View** and see it locked.
+7. **Verified Employer Portal**: filter by *Supply Chain Optimization* and **Send interview invite**.
+8. **Impact & SaaS Metrics**: watch the counters move.
+
+## Resetting the demo
+
+Stop the server and delete `data/secondmission.db`, `data/secondmission.db-wal` and `data/secondmission.db-shm`. The next start recreates and reseeds everything.

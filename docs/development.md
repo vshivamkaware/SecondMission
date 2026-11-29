@@ -1,0 +1,139 @@
+# Developer Guide
+
+## Prerequisites
+
+- **Node.js 22.13 or newer** (the app uses the built-in `node:sqlite`; developed on Node 24). Check with `node -v`.
+- npm (bundled with Node) and Git.
+
+## Run it
+
+```bash
+git clone https://github.com/vshivamkaware/SecondMission.git
+cd SecondMission
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. On the first request the app creates `data/secondmission.db`, applies the schema and seeds demo data.
+
+### npm scripts
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server with hot reload (port 3000) |
+| `npm run build` | Production build (type-checks and compiles) |
+| `npm start` | Serve the production build (run `npm run build` first) |
+| `npm test` | Run all tests once (Vitest) |
+| `npm run lint` | ESLint |
+| `npm run db:seed` | Open/seed the database and print the row count of each table |
+| `npx tsc --noEmit` | Type-check only |
+
+Use another port with `npx next dev -p 3100` or `npx next start -p 3100`.
+
+## Configuration
+
+All optional. Set them in the shell or a `.env.local` file (git-ignored).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `SECONDMISSION_DB` | `data/secondmission.db` | SQLite file path. Use `:memory:` for a throwaway database. |
+| `OPENAI_API_KEY` | none | Enables AI phrasing polish via OpenAI |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Model used with `OPENAI_API_KEY` |
+| `GEMINI_API_KEY` | none | Enables AI phrasing polish via Gemini (used only if no OpenAI key) |
+| `GEMINI_MODEL` | `gemini-2.0-flash` | Model used with `GEMINI_API_KEY` |
+
+### Optional AI phrasing
+
+Without keys everything works. With a key, `POST /api/translate` sends only the **already-redacted** bullets to the model and asks it to reword them in plain HR language. The reply is accepted only if it is a JSON array with the same number of bullets and it passes the OPSEC scan again. On any problem (timeout of 8 seconds, network error, bad format, sensitive output) the deterministic bullets are returned and `enhancedBy` is `null`. When used, `enhancedBy` is `"openai"` or `"gemini"`.
+
+## Testing
+
+```bash
+npm test
+```
+
+| File | Covers |
+| --- | --- |
+| `src/lib/__tests__/core.test.ts` | OPSEC patterns and redaction, translator across branches and cadres, determinism, job/course/mentor ranking |
+| `src/lib/__tests__/db.test.ts` | Seed volume, idempotent seeding, number-safe write results, database constraints |
+| `src/app/api/__tests__/api.test.ts` | The real route handlers against an in-memory database: consent, OPSEC rejection before writes, role gates, idempotent writes, family lock, BigInt-safe JSON |
+
+Tests use `SECONDMISSION_DB=:memory:`, so they never touch your demo data.
+
+Before a pull request run:
+
+```bash
+npx tsc --noEmit && npm run lint && npm test && npm run build
+```
+
+## Common changes
+
+### Add a job, course or mentor
+
+Edit the arrays in `src/lib/seed.ts` and keep the ids unique and lowercase (`^[a-z0-9-]{3,64}$`). Seeding uses `INSERT OR IGNORE`, so on an **existing** database new rows are added but existing rows are not changed. To re-read edited rows, reset the database (below). Required skills must use names from `taxonomy.ts` (for example `"Logistics Planning"`) so matching works.
+
+### Add a task checkbox
+
+Add an entry to `TASKS` in `src/lib/taxonomy.ts`: `id` (`t-…`), `label`, `skills` (existing skill names), `competency` and the resume `bullet`. It appears in the translator automatically and is accepted by the API validator.
+
+### Add a skill, role family or civilian family
+
+Update `ROLE_FAMILIES`, `ROLE_DEFAULT_COMPETENCY`, `ROLE_HOME_FAMILY` (and the `RoleFamilyId` type in `src/types/domain.ts`) for a military role family, or `CIVILIAN_FAMILIES` (and `CivilianRoleFamilyId`) for a civilian one. TypeScript will point out every place that needs updating.
+
+### Tune the OPSEC patterns
+
+Edit the `RULES` array in `src/lib/opsec.ts` and add a test case in `core.test.ts`. Prefer specific patterns to avoid flagging ordinary words.
+
+### Add an API endpoint
+
+1. Create `src/app/api/<name>/route.ts` exporting `GET`/`POST`/… functions that take a `Request` and return a `Response`.
+2. Validate input in `src/lib/validate.ts`; put SQL in `src/lib/repo.ts`.
+3. Check the role with `getDemoRole(request)` and run `scanFields` / `scanForSensitiveContent` on any free text before writing.
+4. For `GET` handlers export `const dynamic = "force-dynamic";`.
+5. Convert any database count or row id with `Number(...)` (the helpers in `db.ts` already do).
+6. Add tests to `api.test.ts` and document the route in [API Reference](api-reference.md).
+
+### Change the database schema
+
+The schema is the `SCHEMA` string in `src/lib/db.ts` (`CREATE TABLE IF NOT EXISTS`). Adding a column to an existing table needs a manual `ALTER TABLE` on existing databases (or a reset in development). There is no migration tool in this demo.
+
+## Resetting the database
+
+Stop the server, then delete the database files and restart:
+
+```bash
+rm data/secondmission.db data/secondmission.db-wal data/secondmission.db-shm
+```
+
+On Windows PowerShell: `Remove-Item data\secondmission.db*`.
+
+## Printing the resume to PDF
+
+Click **Print / Export PDF** in the Resume Studio. A print stylesheet in `src/app/globals.css` (`@media print`) hides the navigation, forms and tabs; only the preview card remains. Choose *Save as PDF*.
+
+## Deploying
+
+The app is a standard Next.js server (`npm run build` then `npm start`). Notes:
+
+- It writes to a **local SQLite file**, so it needs a host with a persistent disk and a single running instance (a VM, container with a volume, or similar). Serverless platforms with ephemeral file systems will lose data.
+- Set `SECONDMISSION_DB` to a path on the persistent volume.
+- Before real use, add authentication, per-user data ownership, backups and HTTPS. See [OPSEC & Privacy](opsec-and-privacy.md#what-this-demo-does-not-do).
+
+## Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| `Cannot find module 'node:sqlite'` or an experimental-feature error | Upgrade to Node 22.13+ |
+| `EADDRINUSE` / port already in use | Use another port (`npx next dev -p 3100`) or stop the other process |
+| Page says the demo profile is missing | The database is damaged or empty; reset it (above) |
+| Changes to `seed.ts` do not show up | Seeding never overwrites existing rows; reset the database |
+| `database is locked` | Make sure only one server uses the same database file |
+| Matches tab shows an error with *Retry* | The API call failed; check the server console, then click Retry |
+| Resume print shows the whole page | Print from the **Translator & Resume** tab, which is where the print button lives |
+
+## Code conventions
+
+- TypeScript strict mode; shared types in `src/types`.
+- Pure logic in `src/lib` with no HTTP or SQL; SQL only in `repo.ts` and `db.ts`.
+- No sensitive text in logs. Do not add logging of request bodies.
+- Commits follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`).

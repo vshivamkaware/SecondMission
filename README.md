@@ -23,6 +23,17 @@ SecondMission translates **non-sensitive** experience into civilian competencies
 
 All translation, redaction, matching and phrasing is **deterministic and works with zero API keys**.
 
+## Documentation
+
+| Guide | For |
+| --- | --- |
+| [User Guide](docs/user-guide.md) | Using every screen, step by step |
+| [API Reference](docs/api-reference.md) | Every endpoint with curl examples, errors and valid ids |
+| [Architecture](docs/architecture.md) | Design, scoring formulas, database tables |
+| [OPSEC & Privacy](docs/opsec-and-privacy.md) | What is blocked, how consent works, current limits |
+| [Developer Guide](docs/development.md) | Setup, config, testing, extending, deploying, troubleshooting |
+| [Glossary](docs/glossary.md) | JCO, ECHS, SPARSH, NSQF and other terms |
+
 ## Quick start
 
 Requires **Node 22.13+** (uses the built-in `node:sqlite`; verified on Node 24).
