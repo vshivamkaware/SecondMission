@@ -553,15 +553,16 @@ export const openApiSpec = {
       },
       MatchesResponse: {
         type: "object",
-        required: ["heldSkills", "gapSkills", "jobs", "jobCourseIds", "catalogue", "courses", "mentors", "applications", "invites", "startedCourseIds", "requestedMentorIds"],
+        required: ["heldSkills", "gapSkills", "jobs", "jobBridges", "catalogue", "courses", "mentors", "applications", "invites", "startedCourseIds", "requestedMentorIds"],
         properties: {
           heldSkills: { type: "array", items: { type: "string" }, description: "Skills with evidence weight of at least 2" },
           gapSkills: { type: "array", items: { type: "string" }, description: "Most often missing skills across the 5 best-matching jobs" },
           jobs: { type: "array", items: ref("JobMatch"), description: "Every job, best match first" },
-          jobCourseIds: {
+          jobBridges: {
             type: "object",
-            additionalProperties: { type: "array", items: { type: "string" } },
-            description: "Job id to ids of courses that close at least one of that job's missing skills",
+            additionalProperties: { type: "array", items: ref("CourseRecommendation") },
+            description:
+              "Recommended reskilling bridge per job id: up to 2 courses closing that job's own missing skills, best first (empty when there are no gaps or no matching course). `closesSkills` is relative to that job.",
           },
           catalogue: { type: "array", items: ref("Course") },
           courses: { type: "array", items: ref("CourseRecommendation") },

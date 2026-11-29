@@ -211,6 +211,18 @@ describe("skill translator", () => {
     expect(joined).toContain("Cut vehicle turnaround time by 20 percent");
   });
 
+  it("drops sentences that are mostly sensitive instead of leaving nonsense fragments", () => {
+    const { bullets } = translateExperience({
+      ...base,
+      accomplishments:
+        "Served with 5 Para during Op Rakshak near the Line of Control. Managed a team in Pune and Bengaluru. Cut vehicle turnaround time by 20 percent.",
+    });
+    const joined = bullets.join(" | ");
+    expect(joined).not.toMatch(/Served with|during near|REDACTED|Para|Rakshak|Line of Control/);
+    expect(bullets).toContain("Managed a team in Pune and Bengaluru");
+    expect(bullets).toContain("Cut vehicle turnaround time by 20 percent");
+  });
+
   it("holds only skills with sufficient evidence", () => {
     const skills = heldSkills(base);
     expect(skills).toContain("Logistics Planning");

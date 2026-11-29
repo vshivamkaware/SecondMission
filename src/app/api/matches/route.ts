@@ -1,5 +1,5 @@
 import { fail, getDemoRole, ok } from "@/lib/http";
-import { matchJobs, matchMentors, recommendCourses, topGapSkills } from "@/lib/matcher";
+import { matchJobs, matchMentors, recommendBridge, recommendCourses, topGapSkills } from "@/lib/matcher";
 import {
   ACTIVE_VETERAN_ID,
   getProfile,
@@ -24,15 +24,13 @@ export async function GET(request: Request): Promise<Response> {
   // Headline gaps come from the best-fitting jobs so courses and mentors stay relevant to the veteran.
   const gapSkills = topGapSkills(jobs);
   const catalogue = listCourses();
-  const jobCourseIds = Object.fromEntries(
-    jobs.map((m) => [m.job.id, recommendCourses(m.missingSkills, catalogue, profile.cadre).map((r) => r.course.id)]),
-  );
+  const jobBridges = Object.fromEntries(jobs.map((m) => [m.job.id, recommendBridge(m, catalogue, profile.cadre)]));
 
   return ok({
     heldSkills: held,
     gapSkills,
     jobs,
-    jobCourseIds,
+    jobBridges,
     catalogue,
     courses: recommendCourses(gapSkills, catalogue, profile.cadre),
     mentors: matchMentors(listMentors(), held, gapSkills, profile.branch),

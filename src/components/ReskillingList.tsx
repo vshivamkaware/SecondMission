@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock, GraduationCap } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { CADRE_LABELS } from "@/lib/taxonomy";
 import type { MatchesResponse } from "@/types/api";
@@ -12,11 +12,20 @@ interface Props {
   data: MatchesResponse;
   cadre: CadreLevel;
   onChanged: () => void;
+  /** Course to scroll to and highlight (set when arriving from a job's reskilling bridge). */
+  focusCourseId?: string | null;
 }
 
-export function ReskillingList({ data, cadre, onChanged }: Props) {
+export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusCourseId) return;
+    const card = document.getElementById(`pathway-${focusCourseId}`);
+    card?.scrollIntoView({ block: "center" });
+    card?.focus({ preventScroll: true });
+  }, [focusCourseId]);
 
   const recommendedIds = new Set(data.courses.map((r) => r.course.id));
   const others = data.catalogue.filter((c) => !recommendedIds.has(c.id));
@@ -37,7 +46,12 @@ export function ReskillingList({ data, cadre, onChanged }: Props) {
   const renderCard = (course: ReskillingCourse, closesSkills: string[], eligible: boolean) => {
     const started = data.startedCourseIds.includes(course.id);
     return (
-      <li key={course.id} className="card space-y-3">
+      <li
+        key={course.id}
+        id={`pathway-${course.id}`}
+        tabIndex={-1}
+        className={`card space-y-3 ${focusCourseId === course.id ? "ring-4 ring-amber-brand" : ""}`}
+      >
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold">{course.title}</h2>

@@ -1601,7 +1601,7 @@
           "heldSkills",
           "gapSkills",
           "jobs",
-          "jobCourseIds",
+          "jobBridges",
           "catalogue",
           "courses",
           "mentors",
@@ -1632,15 +1632,15 @@
             },
             "description": "Every job, best match first"
           },
-          "jobCourseIds": {
+          "jobBridges": {
             "type": "object",
             "additionalProperties": {
               "type": "array",
               "items": {
-                "type": "string"
+                "$ref": "#/components/schemas/CourseRecommendation"
               }
             },
-            "description": "Job id to ids of courses that close at least one of that job's missing skills"
+            "description": "Recommended reskilling bridge per job id: up to 2 courses closing that job's own missing skills, best first (empty when there are no gaps or no matching course). `closesSkills` is relative to that job."
           },
           "catalogue": {
             "type": "array",

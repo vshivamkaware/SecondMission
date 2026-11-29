@@ -11,8 +11,8 @@ export interface MatchesResponse {
   heldSkills: string[];
   gapSkills: string[];
   jobs: JobMatch[];
-  /** Job id -> ids of courses that close at least one of that job's missing skills. */
-  jobCourseIds: Record<string, string[]>;
+  /** Job id -> the courses that close that job's own missing skills (best first, eligible first). */
+  jobBridges: Record<string, CourseRecommendation[]>;
   catalogue: ReskillingCourse[];
   courses: CourseRecommendation[];
   mentors: MentorMatch[];

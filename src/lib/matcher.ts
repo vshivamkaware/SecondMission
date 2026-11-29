@@ -63,6 +63,19 @@ export function recommendCourses(
     );
 }
 
+/**
+ * The "reskilling bridge" for one job: the courses that close the most of that
+ * job's own missing skills (not the veteran's overall gaps), eligible ones first.
+ */
+export function recommendBridge(
+  match: JobMatch,
+  courses: readonly ReskillingCourse[],
+  cadre: CadreLevel,
+  limit = 2,
+): CourseRecommendation[] {
+  return recommendCourses(match.missingSkills, courses, cadre).slice(0, limit);
+}
+
 /** Mentors ranked by shared skills, coverage of the veteran's gaps and branch. */
 export function matchMentors(
   mentors: readonly Mentor[],

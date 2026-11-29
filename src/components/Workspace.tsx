@@ -25,7 +25,13 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
   const [saved, setSaved] = useState(initialProfile);
   const [draft, setDraft] = useState<ResumeDraft>(toDraft(initialProfile));
   const [tab, setTab] = useState<TabId>("studio");
+  const [focusCourseId, setFocusCourseId] = useState<string | null>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function viewPathway(courseId: string): void {
+    setFocusCourseId(courseId);
+    setTab("courses");
+  }
   const matches = useMatches(`${saved.updatedAt}|${saved.taskIds.join(",")}`);
 
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number): void {
@@ -110,10 +116,10 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
       </div>
 
       <div id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" hidden={tab !== "jobs"} className="no-print">
-        {tab === "jobs" ? matchPanel((data) => <JobMatchList data={data} onChanged={matches.reload} />) : null}
+        {tab === "jobs" ? matchPanel((data) => <JobMatchList data={data} onChanged={matches.reload} onViewPathway={viewPathway} />) : null}
       </div>
       <div id="panel-courses" role="tabpanel" aria-labelledby="tab-courses" hidden={tab !== "courses"} className="no-print">
-        {tab === "courses" ? matchPanel((data) => <ReskillingList data={data} cadre={saved.cadre} onChanged={matches.reload} />) : null}
+        {tab === "courses" ? matchPanel((data) => <ReskillingList data={data} cadre={saved.cadre} onChanged={matches.reload} focusCourseId={focusCourseId} />) : null}
       </div>
       <div id="panel-mentors" role="tabpanel" aria-labelledby="tab-mentors" hidden={tab !== "mentors"} className="no-print">
         {tab === "mentors" ? matchPanel((data) => <MentorList data={data} onChanged={matches.reload} />) : null}

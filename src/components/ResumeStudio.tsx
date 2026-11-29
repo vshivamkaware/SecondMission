@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckCircle2, FileText, Plus, Printer, Save, Send, Undo2, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { Check, CheckCircle2, ClipboardCopy, FileText, Plus, Printer, Save, Send, Undo2, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/client";
 import { redactSensitiveContent, scanForSensitiveContent } from "@/lib/opsec";
+import { toPlainTextResume } from "@/lib/resume-text";
 import { BRANCH_LABELS } from "@/lib/taxonomy";
 import type { VeteranProfile } from "@/types/domain";
 import { OpsecBanner } from "./OpsecBanner";
@@ -51,7 +52,14 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
   const [consent, setConsent] = useState(false);
   const [newCompetency, setNewCompetency] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
   const allText = useMemo(
     () => [draft.displayName, draft.civilianTitle, draft.summary, ...draft.competencies, ...draft.bullets].join("\n"),
@@ -85,6 +93,30 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
       competencies: draft.competencies.map((c) => c.trim()).filter(Boolean),
       bullets: draft.bullets.map((b) => b.trim()).filter(Boolean),
     };
+  }
+
+  async function copyAtsResume(): Promise<void> {
+    const text = toPlainTextResume(cleaned());
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // Clipboard API can be unavailable (insecure origin, denied permission): fall back to a hidden textarea.
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      const done = document.execCommand("copy");
+      document.body.removeChild(area);
+      if (!done) {
+        setMessage({ kind: "error", text: "Could not copy automatically. Select the resume preview and copy it manually." });
+        return;
+      }
+    }
+    setCopied(true);
+    setMessage({ kind: "ok", text: "Copied: the plain-text ATS resume is on your clipboard." });
   }
 
   async function run(action: () => Promise<string>): Promise<void> {
@@ -259,6 +291,10 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
               ) : null}
               <button type="button" className="btn-secondary" onClick={() => window.print()}>
                 <Printer aria-hidden className="size-4" /> Print / Export PDF
+              </button>
+              <button type="button" className="btn-secondary" onClick={copyAtsResume} disabled={!scan.safe || !complete}>
+                {copied ? <Check aria-hidden className="size-4" /> : <ClipboardCopy aria-hidden className="size-4" />}
+                {copied ? "Copied" : "Copy Plain-Text ATS Resume"}
               </button>
             </div>
             <div aria-live="polite">

@@ -3,6 +3,7 @@ process.env.SECONDMISSION_DB = ":memory:";
 
 import { describe, expect, it } from "vitest";
 import { GET as getImpact } from "../impact/route";
+import { GET as getMatches } from "../matches/route";
 import { GET as getFamily, PATCH as patchFamily } from "../family/route";
 import { PATCH as patchApplication, POST as postApplication } from "../applications/route";
 import { POST as postMentorRequest } from "../mentors/request/route";
@@ -203,6 +204,38 @@ describe("family hub privacy lock", () => {
 
     await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { shareFamilyProgress: true } });
     expect((await call(getFamily, "/api/family", { role: "family" })).json.tasks).toHaveLength(8);
+  });
+});
+
+describe("matches payload", () => {
+  it("returns provenance on every job and course, plus a per-job reskilling bridge", async () => {
+    const { status, json } = await call(getMatches, "/api/matches", { role: "veteran" });
+    expect(status).toBe(200);
+    for (const { job } of json.jobs) {
+      expect(job.sourceType).toBe("curated_demo");
+      expect(job.lastVerifiedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(job.zeroFeeVerified).toBe(true);
+    }
+    for (const course of json.catalogue) {
+      expect(["curated_demo", "dgr_reference", "partner_feed"]).toContain(course.sourceType);
+      expect(typeof course.zeroFeeVerified).toBe("boolean");
+    }
+
+    expect(Object.keys(json.jobBridges).sort()).toEqual(json.jobs.map((m: { job: { id: string } }) => m.job.id).sort());
+    for (const m of json.jobs) {
+      const bridge = json.jobBridges[m.job.id];
+      expect(bridge.length).toBeLessThanOrEqual(2);
+      if (m.missingSkills.length === 0) expect(bridge).toEqual([]);
+      // Every bridge course must close at least one of THIS job's own missing skills.
+      for (const rec of bridge) {
+        expect(rec.closesSkills.length).toBeGreaterThan(0);
+        for (const skill of rec.closesSkills) expect(m.missingSkills).toContain(skill);
+      }
+    }
+  });
+
+  it("keeps matches visible to the veteran only", async () => {
+    expect((await call(getMatches, "/api/matches", { role: "employer" })).status).toBe(403);
   });
 });
 

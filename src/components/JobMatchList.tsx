@@ -1,22 +1,22 @@
 "use client";
 
-import { BadgeCheck, Check, CircleAlert, MapPin, Send, Trophy } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, CircleAlert, MapPin, Send, Trophy } from "lucide-react";
 import { useState } from "react";
 import { api } from "@/lib/client";
 import type { MatchesResponse } from "@/types/api";
-import type { JobMatch, ReskillingCourse } from "@/types/domain";
+import type { CourseRecommendation, JobMatch } from "@/types/domain";
 import { ProvenanceBadge } from "./ProvenanceBadge";
 
 interface Props {
   data: MatchesResponse;
   onChanged: () => void;
+  /** Jump to the Reskilling tab, highlighting this course. */
+  onViewPathway: (courseId: string) => void;
 }
 
-export function JobMatchList({ data, onChanged }: Props) {
+export function JobMatchList({ data, onChanged, onViewPathway }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
-
-  const courseById = new Map<string, ReskillingCourse>(data.catalogue.map((c) => [c.id, c]));
 
   async function act(key: string, action: () => Promise<unknown>): Promise<void> {
     setBusyKey(key);
@@ -35,6 +35,7 @@ export function JobMatchList({ data, onChanged }: Props) {
     <div className="space-y-4">
       <p className="text-sm text-slate-ink">
         Match score = share of a role’s required skills you can credibly claim ({data.heldSkills.length} skills evidenced from your profile). No hidden weights.
+        Listings are curated demo data, not live job feeds.
       </p>
       {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-900">{error}</p> : null}
       <ul className="space-y-4">
@@ -45,12 +46,13 @@ export function JobMatchList({ data, onChanged }: Props) {
             applicationId={data.applications.find((a) => a.jobId === match.job.id)?.id}
             placed={[...data.applications, ...data.invites].some((a) => a.jobId === match.job.id && a.status === "PLACED")}
             invited={data.invites.some((i) => i.jobId === match.job.id)}
-            courses={(data.jobCourseIds[match.job.id] ?? []).slice(0, 2).map((id) => courseById.get(id)).filter((c): c is ReskillingCourse => c !== undefined)}
+            bridge={data.jobBridges[match.job.id] ?? []}
             startedCourseIds={data.startedCourseIds}
             busyKey={busyKey}
             onApply={() => act(`apply-${match.job.id}`, () => api("veteran", "/api/applications", { method: "POST", body: { jobId: match.job.id } }))}
             onPlaced={(id) => act(`placed-${match.job.id}`, () => api("veteran", "/api/applications", { method: "PATCH", body: { applicationId: id, status: "PLACED" } }))}
             onStart={(courseId) => act(`start-${courseId}`, () => api("veteran", "/api/pathways", { method: "POST", body: { courseId } }))}
+            onViewPathway={onViewPathway}
           />
         ))}
       </ul>
@@ -63,15 +65,16 @@ interface CardProps {
   applicationId: number | undefined;
   placed: boolean;
   invited: boolean;
-  courses: ReskillingCourse[];
+  bridge: CourseRecommendation[];
   startedCourseIds: string[];
   busyKey: string | null;
   onApply: () => void;
   onPlaced: (applicationId: number) => void;
   onStart: (courseId: string) => void;
+  onViewPathway: (courseId: string) => void;
 }
 
-function JobCard({ match, applicationId, placed, invited, courses, startedCourseIds, busyKey, onApply, onPlaced, onStart }: CardProps) {
+function JobCard({ match, applicationId, placed, invited, bridge, startedCourseIds, busyKey, onApply, onPlaced, onStart, onViewPathway }: CardProps) {
   const { job, scorePercent, matchedSkills, missingSkills } = match;
   const applied = applicationId !== undefined;
   return (
@@ -122,23 +125,42 @@ function JobCard({ match, applicationId, placed, invited, courses, startedCourse
         </div>
       </div>
 
-      {courses.length > 0 ? (
-        <div className="rounded-lg bg-slate-50 p-3">
-          <p className="text-sm font-semibold">Close these gaps</p>
-          <ul className="mt-2 space-y-2">
-            {courses.map((c) => {
-              const started = startedCourseIds.includes(c.id);
-              return (
-                <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  <span>{c.title} · {c.durationWeeks} weeks</span>
-                  <button type="button" className="btn-secondary" disabled={started || busyKey === `start-${c.id}`} onClick={() => onStart(c.id)}>
-                    {started ? "Pathway started" : "Start Pathway"}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      {missingSkills.length > 0 ? (
+        <section aria-label={`Recommended reskilling bridge for ${job.title}`} className="rounded-lg bg-slate-50 p-3">
+          <h3 className="text-sm font-bold">Recommended Reskilling Bridge</h3>
+          {bridge.length === 0 ? (
+            <p className="mt-1 text-sm text-slate-ink">No pathway in the catalogue covers these gaps yet. Ask a mentor how they closed them.</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {bridge.map(({ course, closesSkills, eligibleForCadre }) => {
+                const started = startedCourseIds.includes(course.id);
+                return (
+                  <li key={course.id} className="space-y-1 text-sm">
+                    <p className="font-semibold">{course.title} · {course.durationWeeks} weeks</p>
+                    <p>
+                      Closes {closesSkills.length} of {missingSkills.length} gaps: <span className="font-semibold">{closesSkills.join(", ")}</span>
+                    </p>
+                    <p>
+                      <span className={`mr-2 rounded px-2 py-0.5 text-xs font-bold ${eligibleForCadre ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-navy"}`}>
+                        {eligibleForCadre ? "Open to your cadre" : "Check eligibility for your cadre"}
+                      </span>
+                      {course.eligibilityNote}
+                    </p>
+                    <ProvenanceBadge provenance={course} />
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button type="button" className="btn-primary" disabled={started || busyKey === `start-${course.id}`} onClick={() => onStart(course.id)}>
+                        {started ? "Pathway started" : "Start Pathway"}
+                      </button>
+                      <button type="button" className="btn-secondary" onClick={() => onViewPathway(course.id)}>
+                        View in Reskilling <ArrowRight aria-hidden className="size-4" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
       ) : null}
 
       <div className="flex flex-wrap items-center gap-3">

@@ -129,9 +129,26 @@ function plainLanguage(text: string): string {
   return JARGON.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text);
 }
 
+/** Words that carry no meaning on their own once the sensitive phrase between them is removed. */
+const FUNCTION_WORDS = new Set(
+  ["in", "at", "during", "with", "from", "to", "of", "on", "and", "under", "near", "for", "by", "the", "a", "an", "as", "into", "over", "after", "before"],
+);
+const MIN_CONTENT_WORDS_AFTER_REDACTION = 3;
+
+/** A redacted sentence is only usable if enough real content survives (not just "Served with during near the"). */
+function hasEnoughContentAfterRedaction(sentence: string): boolean {
+  if (!sentence.includes("[REDACTED]")) return true;
+  const contentWords = sentence
+    .replace(/\[REDACTED\]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w && !FUNCTION_WORDS.has(w.toLowerCase()));
+  return contentWords.length >= MIN_CONTENT_WORDS_AFTER_REDACTION;
+}
+
 function accomplishmentBullets(accomplishments: string): string[] {
   return redactSensitiveContent(accomplishments)
     .split(/[\n.;]+/)
+    .filter(hasEnoughContentAfterRedaction)
     .map((line) =>
       plainLanguage(
         line
