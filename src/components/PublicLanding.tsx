@@ -20,8 +20,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import type { ImpactMetrics } from "@/types/domain";
+import { CountUp } from "./CountUp";
+import { HeroArt } from "./HeroArt";
 
-const num = new Intl.NumberFormat("en-IN");
 
 const PROBLEMS: { icon: LucideIcon; title: string; body: string }[] = [
   {
@@ -114,6 +115,36 @@ interface ImpactSnapshot {
   publishedProfiles: number;
 }
 
+const STORIES = [
+  {
+    name: "ravi",
+    who: "Army JCO · 17 years · Logistics",
+    from: "Convoy and stores planning",
+    to: "Supply chain operations lead",
+    tone: "bg-navy",
+    skills: ["Logistics Planning", "Inventory Management", "Team Leadership"],
+    helped: "The translator mapped convoy tasks to supply chain skills, the job match showed one gap, and a short reskilling pathway closed it before applying.",
+  },
+  {
+    name: "karan",
+    who: "Agniveer · 4-year exit · Vehicle maintenance",
+    from: "Fleet maintenance and training",
+    to: "Fleet maintenance associate",
+    tone: "bg-[#047857]",
+    skills: ["Preventive Maintenance", "Safety Compliance", "Training & Development"],
+    helped: "A 12-week pre-exit fellowship started before leaving service, and an NSQF credit bridge kept the door to a degree open.",
+  },
+  {
+    name: "neha",
+    who: "Military spouse · relocating family",
+    from: "Moves every few years",
+    to: "Remote tutoring and skilling",
+    tone: "bg-amber-brand",
+    skills: ["Online tutoring", "Digital skilling", "Flexible hours"],
+    helped: "With the veteran's permission, the family hub showed remote-friendly pathways that move with a posting.",
+  },
+] as const;
+
 /** Front page for signed-out visitors. Everything leads to sign in or to a public trust page. */
 export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
   const { metrics } = impact;
@@ -133,7 +164,8 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
   return (
     <main className="flex-1">
       <section className="border-b border-line bg-gradient-to-b from-ok-bg/60 to-transparent">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-10 px-4 py-14 sm:px-6 sm:py-20">
+          <div className="min-w-72 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ok-ink">SecondMission · Skills-to-career transition for veterans</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-bold tracking-tight text-ink sm:text-5xl">
             Your service already built a civilian career. Let’s translate it.
@@ -150,6 +182,8 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
             <Link href="/how-it-works" className="btn-ghost">See how it works</Link>
           </div>
           <p className="mt-4 text-sm text-slate-ink">Free for veterans. Works offline in demo mode: no API keys, no tracking.</p>
+          </div>
+          <HeroArt className="mx-auto w-full max-w-md shrink-0" />
         </div>
       </section>
 
@@ -203,6 +237,30 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
           </ul>
         </section>
 
+        <section aria-labelledby="stories-heading" className="space-y-6">
+          <div className="max-w-2xl">
+            <h2 id="stories-heading" className="text-2xl font-bold tracking-tight">What a transition can look like</h2>
+            <p className="mt-2 text-slate-ink">Three illustrative journeys, not real people. Each starts with non-sensitive experience only.</p>
+          </div>
+          <ul className="grid gap-4 md:grid-cols-3">
+            {STORIES.map((story) => (
+              <li key={story.name} className="card space-y-3 overflow-hidden p-0">
+                <div className={`px-5 py-4 text-white ${story.tone}`}>
+                  <p className="text-xs font-semibold uppercase tracking-wide opacity-90">{story.who}</p>
+                  <p className="mt-1 text-lg font-bold leading-snug">{story.from}</p>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold opacity-95"><ArrowRight aria-hidden className="size-4" /> {story.to}</p>
+                </div>
+                <div className="space-y-3 px-5 pb-5">
+                  <ul className="flex flex-wrap gap-1.5" aria-label="Skills recognised">
+                    {story.skills.map((skill) => <li key={skill} className="chip">{skill}</li>)}
+                  </ul>
+                  <p className="text-sm leading-relaxed text-slate-ink">{story.helped}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section aria-labelledby="steps-heading" className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 id="steps-heading" className="text-2xl font-bold tracking-tight">How it works for a veteran</h2>
@@ -242,7 +300,7 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
                 <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-surface-muted ring-1 ring-line">
                   <Icon className="size-5 text-ink" />
                 </span>
-                <p className="mt-4 text-4xl font-bold tracking-tight tabular-nums">{num.format(value)}</p>
+                <p className="mt-4 text-4xl font-bold tracking-tight"><CountUp value={value} /></p>
                 <p className="mt-1 text-sm font-semibold text-slate-ink">{label}</p>
               </li>
             ))}
@@ -252,7 +310,7 @@ export function PublicLanding({ impact }: { impact: ImpactSnapshot }) {
               <li key={label} className="card-inset flex items-center gap-3">
                 <Icon aria-hidden className="size-5 shrink-0 text-ok" />
                 <span className="text-sm text-slate-ink">
-                  <strong className="mr-1.5 text-lg font-bold tabular-nums text-ink">{num.format(value)}</strong>
+                  <strong className="mr-1.5 text-lg font-bold text-ink"><CountUp value={value} /></strong>
                   {label}
                 </span>
               </li>

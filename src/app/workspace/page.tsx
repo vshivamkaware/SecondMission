@@ -2,7 +2,7 @@ import { Workflow } from "lucide-react";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { Workspace } from "@/components/Workspace";
 import Link from "next/link";
-import { countUnreadNotifications, getProfile, listNotifications } from "@/lib/repo";
+import { countUnreadNotifications, getProfile, listFamilyTasks, listNotifications } from "@/lib/repo";
 import { requireVeteranPage } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,8 @@ export default async function WorkspaceHome() {
   const next = nextStep(profile);
   const unread = countUnreadNotifications(user.profileId);
   const latest = listNotifications(user.profileId, 1)[0];
+  const tasks = listFamilyTasks(user.profileId);
+  const family = { done: tasks.filter((t) => t.done).length, total: tasks.length };
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">
@@ -52,7 +54,7 @@ export default async function WorkspaceHome() {
           <h2 id="workspace-heading" className="text-xl font-bold tracking-tight">Your tools</h2>
           <p className="mt-1.5 text-slate-ink">Everything here is yours alone. Open a module below or use the sidebar.</p>
         </div>
-        <Workspace initialProfile={profile} />
+        <Workspace initialProfile={profile} family={family} />
       </section>
     </main>
   );

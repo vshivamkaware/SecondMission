@@ -3,6 +3,7 @@
 import { ArrowRight, Briefcase, FileText, GraduationCap, Handshake, Languages, Users } from "lucide-react";
 import Link from "next/link";
 import type { VeteranProfile } from "@/types/domain";
+import { JourneyCard } from "./JourneyCard";
 import { OverviewStats } from "./OverviewStats";
 import { useMatches } from "./useMatches";
 import { WorkflowSteps } from "./WorkflowSteps";
@@ -52,7 +53,7 @@ const WORKSPACE_CARDS = [
   },
 ] as const;
 
-export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }) {
+export function Workspace({ initialProfile, family }: { initialProfile: VeteranProfile; family: { done: number; total: number } }) {
   const matches = useMatches(`${initialProfile.updatedAt}|${initialProfile.taskIds.join(",")}`);
   const hasDraft = Boolean(initialProfile.civilianTitle && initialProfile.bullets.length > 0);
   const published = initialProfile.status === "PUBLISHED";
@@ -60,6 +61,7 @@ export function Workspace({ initialProfile }: { initialProfile: VeteranProfile }
 
   return (
     <div className="space-y-6">
+      <JourneyCard profile={initialProfile} matches={matches.data} family={family} />
       <OverviewStats profile={initialProfile} matches={matches.data} loading={matches.loading} />
       <WorkflowSteps current={currentStep} done={[hasDraft, hasDraft, published, false]} />
 
