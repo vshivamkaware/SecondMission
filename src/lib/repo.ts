@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import type {
   AppNotification,
+  MentorRequestSummary,
+  MentorSessionType,
   CatalogFreshness,
   FamilyTask,
   ImpactEventType,
@@ -316,15 +318,24 @@ export function respondToInvite(applicationId: number, veteranId: string, to: "A
   return { ok: true, jobId: row.job_id };
 }
 
-export function createMentorRequest(mentorId: string, veteranId: string, message: string): boolean {
+export function createMentorRequest(mentorId: string, veteranId: string, message: string, sessionType: MentorSessionType = "CAREER_CHAT"): boolean {
   const result = run(
-    "INSERT OR IGNORE INTO mentorship_requests (mentor_id, veteran_id, message, created_at) VALUES (?,?,?,?)",
+    "INSERT OR IGNORE INTO mentorship_requests (mentor_id, veteran_id, message, session_type, created_at) VALUES (?,?,?,?,?)",
     mentorId,
     veteranId,
     message,
+    sessionType,
     new Date().toISOString(),
   );
   return result.changes > 0;
+}
+
+/** The veteran's own mentor requests with the session type each asked for. */
+export function listMentorRequests(veteranId: string): MentorRequestSummary[] {
+  return all<{ mentor_id: string; session_type: MentorSessionType }>(
+    "SELECT mentor_id, session_type FROM mentorship_requests WHERE veteran_id = ? ORDER BY id",
+    veteranId,
+  ).map((r) => ({ mentorId: r.mentor_id, sessionType: r.session_type }));
 }
 
 export function listMentorRequestIds(veteranId: string): string[] {

@@ -217,3 +217,11 @@ export interface AppNotification {
   createdAt: string;
   read: boolean;
 }
+
+/** What a veteran wants from a mentor: a general chat, a practice interview, a resume review, or an onboarding buddy. */
+export type MentorSessionType = "CAREER_CHAT" | "MOCK_INTERVIEW" | "RESUME_REVIEW" | "ONBOARDING_BUDDY";
+
+export interface MentorRequestSummary {
+  mentorId: string;
+  sessionType: MentorSessionType;
+}

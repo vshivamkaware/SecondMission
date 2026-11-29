@@ -313,13 +313,13 @@ Employer invites (`POST` with an employer session) are limited to **open roles o
 
 Requests an intro to a mentor. **Role:** `veteran`.
 
-Body: `{ "mentorId": "mentor-army-scm", "message": "Would love an intro" }`. `message` is optional, ≤ 500 chars, and OPSEC-scanned.
+Body: `{ "mentorId": "mentor-army-scm", "message": "Could we practise an interview?", "sessionType": "MOCK_INTERVIEW" }`. `message` is optional, ≤ 500 chars, and OPSEC-scanned. `sessionType` is optional and one of `CAREER_CHAT` (default), `MOCK_INTERVIEW`, `RESUME_REVIEW` or `ONBOARDING_BUDDY`; the first request for a mentor keeps its type. `GET /api/matches` returns the same requests as `requestedMentors: [{ mentorId, sessionType }]`.
 
 | Response | When |
 | --- | --- |
-| `201 { "created": true, "mentorId": "…" }` | first request for that mentor |
+| `201 { "created": true, "mentorId": "…", "sessionType": "MOCK_INTERVIEW" }` | first request for that mentor |
 | `200 { "created": false, … }` | repeat |
-| `400` | unknown mentor, or message too long |
+| `400` | unknown mentor, unknown `sessionType`, or message too long |
 | `422 { "error", "findings": [ … ] }` | message contains sensitive content |
 
 Logs `MENTOR_REQUESTED` once per mentor.

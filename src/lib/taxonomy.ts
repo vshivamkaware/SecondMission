@@ -1,4 +1,5 @@
 import type {
+  MentorSessionType,
   RoleTrack,
   CadreLevel,
   CivilianRoleFamilyId,
@@ -174,3 +175,19 @@ export const ROLE_TRACK_LABEL: Record<RoleTrack, string> = {
 
 /** Inclusion and track tags an employer can attach to a role. */
 export const INCLUSION_TAGS = ["Women Veterans", "PwD-Inclusive", "GCC / Tech Fast-Track", "Agniveer-Friendly"] as const;
+
+export const SESSION_TYPES: readonly MentorSessionType[] = ["CAREER_CHAT", "MOCK_INTERVIEW", "RESUME_REVIEW", "ONBOARDING_BUDDY"];
+
+export const SESSION_TYPE_LABEL: Record<MentorSessionType, string> = {
+  CAREER_CHAT: "Career chat",
+  MOCK_INTERVIEW: "Mock interview",
+  RESUME_REVIEW: "Resume review",
+  ONBOARDING_BUDDY: "Onboarding buddy",
+};
+
+export const SESSION_TYPE_HELP: Record<MentorSessionType, string> = {
+  CAREER_CHAT: "A short conversation about how the mentor moved into a civilian career.",
+  MOCK_INTERVIEW: "A practice interview with feedback, for a role you are aiming at.",
+  RESUME_REVIEW: "The mentor reads your civilian resume and suggests improvements.",
+  ONBOARDING_BUDDY: "A friendly guide for your first weeks in a new civilian job.",
+};

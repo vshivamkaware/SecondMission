@@ -7,6 +7,7 @@ import {
   listImpactRefs,
   listJobs,
   listMentorRequestIds,
+  listMentorRequests,
   listMentors,
 } from "@/lib/repo";
 import { heldSkills } from "@/lib/translator";
@@ -40,5 +41,6 @@ export async function GET(request: Request): Promise<Response> {
     invites: listApplications(veteranId, "EMPLOYER_INVITE"),
     startedCourseIds: listImpactRefs("PATHWAY_STARTED", veteranId),
     requestedMentorIds: listMentorRequestIds(veteranId),
+    requestedMentors: listMentorRequests(veteranId),
   });
 }

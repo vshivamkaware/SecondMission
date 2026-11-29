@@ -86,6 +86,7 @@ CREATE TABLE IF NOT EXISTS mentorship_requests (
   mentor_id TEXT NOT NULL REFERENCES mentors(id),
   veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
   message TEXT NOT NULL DEFAULT '',
+  session_type TEXT NOT NULL DEFAULT 'CAREER_CHAT' CHECK (session_type IN ('CAREER_CHAT','MOCK_INTERVIEW','RESUME_REVIEW','ONBOARDING_BUDDY')),
   status TEXT NOT NULL DEFAULT 'PENDING',
   created_at TEXT NOT NULL,
   UNIQUE (mentor_id, veteran_id)
@@ -152,7 +153,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 7;
+const SCHEMA_VERSION = 8;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -235,6 +236,10 @@ export function migrateSchema(db: DatabaseSync): void {
   if (!hasColumn(db, "users", "company")) db.exec("ALTER TABLE users ADD COLUMN company TEXT");
   if (!hasColumn(db, "jobs", "closed")) db.exec("ALTER TABLE jobs ADD COLUMN closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))");
   if (!hasColumn(db, "jobs", "owner_user_id")) db.exec("ALTER TABLE jobs ADD COLUMN owner_user_id TEXT");
+  // Mentorship session types.
+  if (!hasColumn(db, "mentorship_requests", "session_type")) {
+    db.exec("ALTER TABLE mentorship_requests ADD COLUMN session_type TEXT NOT NULL DEFAULT 'CAREER_CHAT' CHECK (session_type IN ('CAREER_CHAT','MOCK_INTERVIEW','RESUME_REVIEW','ONBOARDING_BUDDY'))");
+  }
   // Role tracks and inclusion tags.
   if (!hasColumn(db, "jobs", "role_track")) {
     db.exec("ALTER TABLE jobs ADD COLUMN role_track TEXT NOT NULL DEFAULT 'FULL_TIME' CHECK (role_track IN ('FULL_TIME','PRE_EXIT_FELLOWSHIP'))");

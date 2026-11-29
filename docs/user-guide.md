@@ -135,6 +135,10 @@ Choose **Agniveer (4-year short-service exit)** as your cadre if you are leaving
 
 When a verified employer invites you to interview, you are told straight away: the **bell** in the top bar shows a red unread count, the workspace shows a **"You have N new notifications"** banner, and the **Notifications** page (sidebar, `/notifications`) lists each invite with the role, the employer and the time, plus **View role** and **Mark read** buttons. The role itself also carries an **Invited** badge in **Verified Jobs**. Only you can see your notifications.
 
+### Mentor sessions
+
+When you request a mentor, choose what you want help with: a **Career chat**, a **Mock interview**, a **Resume review** or an **Onboarding buddy** for your first weeks in a job. Your message is still checked for sensitive details. The mentor card then shows a **Requested: …** badge with the type you chose.
+
 ### Finding the right job
 
 **Verified Jobs** has a filter bar that stays in view as you scroll. **Role track** switches between *All*, *Full-Time* and *Pre-Exit Fellowship (T-180d)*: a 12-week fellowship you can start about 180 days before you leave service (the pay is a stipend). **Inclusion** chips (*Women Veterans*, *PwD-Inclusive*, *GCC / Tech Fast-Track*, *Agniveer-Friendly*) keep roles that carry **any** of the chips you pick. You can also: search by role, employer or city, filter by sector and minimum match, sort by best match, highest salary or role name, and narrow to *Not applied*, *Applied* or *Invited to interview*. **Reset** clears it.

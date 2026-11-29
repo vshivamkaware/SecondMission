@@ -1,4 +1,4 @@
-import type { CourseRecommendation, JobMatch, MentorMatch, ReskillingCourse } from "./domain";
+import type { CourseRecommendation, JobMatch, MentorMatch, MentorRequestSummary, ReskillingCourse } from "./domain";
 
 export interface TrackedApplication {
   id: number;
@@ -20,4 +20,6 @@ export interface MatchesResponse {
   invites: TrackedApplication[];
   startedCourseIds: string[];
   requestedMentorIds: string[];
+  /** The same requests with the session type the veteran asked for. */
+  requestedMentors: MentorRequestSummary[];
 }

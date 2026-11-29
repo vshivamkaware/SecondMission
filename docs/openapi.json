@@ -687,7 +687,8 @@
               },
               "example": {
                 "mentorId": "mentor-army-scm",
-                "message": "Would love an intro"
+                "message": "Could we practise an interview for a supply chain role?",
+                "sessionType": "MOCK_INTERVIEW"
               }
             }
           }
@@ -714,7 +715,7 @@
             }
           },
           "400": {
-            "description": "Unknown mentor or message longer than 500 characters",
+            "description": "Unknown mentor, unknown sessionType, or message longer than 500 characters",
             "content": {
               "application/json": {
                 "schema": {
@@ -2925,7 +2926,8 @@
           "applications",
           "invites",
           "startedCourseIds",
-          "requestedMentorIds"
+          "requestedMentorIds",
+          "requestedMentors"
         ],
         "properties": {
           "heldSkills": {
@@ -3000,6 +3002,31 @@
             "items": {
               "type": "string"
             }
+          },
+          "requestedMentors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "mentorId",
+                "sessionType"
+              ],
+              "properties": {
+                "mentorId": {
+                  "type": "string"
+                },
+                "sessionType": {
+                  "type": "string",
+                  "enum": [
+                    "CAREER_CHAT",
+                    "MOCK_INTERVIEW",
+                    "RESUME_REVIEW",
+                    "ONBOARDING_BUDDY"
+                  ]
+                }
+              }
+            },
+            "description": "The same requests with the session type asked for."
           }
         }
       },
@@ -3111,6 +3138,17 @@
             "type": "string",
             "maxLength": 500,
             "description": "Optional; OPSEC-scanned."
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "CAREER_CHAT",
+              "MOCK_INTERVIEW",
+              "RESUME_REVIEW",
+              "ONBOARDING_BUDDY"
+            ],
+            "default": "CAREER_CHAT",
+            "description": "What the veteran wants help with."
           }
         }
       },
@@ -3118,7 +3156,8 @@
         "type": "object",
         "required": [
           "created",
-          "mentorId"
+          "mentorId",
+          "sessionType"
         ],
         "properties": {
           "created": {
@@ -3126,6 +3165,15 @@
           },
           "mentorId": {
             "type": "string"
+          },
+          "sessionType": {
+            "type": "string",
+            "enum": [
+              "CAREER_CHAT",
+              "MOCK_INTERVIEW",
+              "RESUME_REVIEW",
+              "ONBOARDING_BUDDY"
+            ]
           }
         }
       },

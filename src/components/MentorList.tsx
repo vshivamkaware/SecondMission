@@ -4,9 +4,9 @@ import { Handshake } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client";
 import { redactSensitiveContent, scanForSensitiveContent } from "@/lib/opsec";
-import { BRANCH_LABELS } from "@/lib/taxonomy";
+import { BRANCH_LABELS, SESSION_TYPES, SESSION_TYPE_HELP, SESSION_TYPE_LABEL } from "@/lib/taxonomy";
 import type { MatchesResponse } from "@/types/api";
-import type { Mentor } from "@/types/domain";
+import type { Mentor, MentorSessionType } from "@/types/domain";
 import { OpsecBanner } from "./OpsecBanner";
 
 interface Props {
@@ -25,6 +25,7 @@ export function MentorList({ data, onChanged }: Props) {
       <ul className="grid gap-4 md:grid-cols-2">
         {data.mentors.map(({ mentor, sharedSkills, gapSkillsCovered, sameBranch }) => {
           const requested = data.requestedMentorIds.includes(mentor.id);
+          const requestedType = data.requestedMentors?.find((r) => r.mentorId === mentor.id)?.sessionType;
           return (
             <li key={mentor.id} className="card flex flex-col gap-3">
               <div>
@@ -39,6 +40,9 @@ export function MentorList({ data, onChanged }: Props) {
                 {sharedSkills.length > 0 ? <p><span className="font-semibold">Shared skills:</span> {sharedSkills.join(", ")}</p> : null}
                 {gapSkillsCovered.length > 0 ? <p><span className="font-semibold">Can help with your gaps:</span> {gapSkillsCovered.join(", ")}</p> : null}
               </div>
+              {requested && requestedType ? (
+                <p><span className="badge-ok font-semibold">Requested: {SESSION_TYPE_LABEL[requestedType]}</span></p>
+              ) : null}
               <button type="button" className="btn-primary mt-auto self-start" disabled={requested} onClick={() => setTarget(mentor)}>
                 <Handshake aria-hidden className="size-4" />
                 {requested ? "Intro requested" : "Request intro"}
@@ -70,6 +74,7 @@ interface DialogProps {
 function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [message, setMessage] = useState(`Hello ${mentor.name.split(" ")[0]}, I would value 20 minutes to learn how you moved into ${mentor.toRole.toLowerCase()}.`);
+  const [sessionType, setSessionType] = useState<MentorSessionType>("CAREER_CHAT");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const scan = useMemo(() => scanForSensitiveContent(message), [message]);
@@ -83,7 +88,7 @@ function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
     setBusy(true);
     setError(null);
     try {
-      await api("/api/mentors/request", { method: "POST", body: { mentorId: mentor.id, message } });
+      await api("/api/mentors/request", { method: "POST", body: { mentorId: mentor.id, message, sessionType } });
       onSent();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send request.");
@@ -98,8 +103,13 @@ function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
       onClose={onClose}
       className="m-auto w-[min(32rem,92vw)] rounded-xl border border-line bg-card p-6 text-ink backdrop:bg-navy/60"
     >
-      <h2 id="intro-heading" className="text-lg font-bold">Request an intro to {mentor.name}</h2>
+      <h2 id="intro-heading" className="text-lg font-bold">Request a session with {mentor.name}</h2>
       <p className="mt-1 text-sm text-slate-ink">Keep it non-sensitive: no unit, location, service number or mission details.</p>
+      <label htmlFor="intro-session" className="field-label mt-4">What would you like help with?</label>
+      <select id="intro-session" className="field" value={sessionType} onChange={(e) => setSessionType(e.target.value as MentorSessionType)}>
+        {SESSION_TYPES.map((t) => <option key={t} value={t}>{SESSION_TYPE_LABEL[t]}</option>)}
+      </select>
+      <p className="mt-1 text-xs leading-relaxed text-slate-ink">{SESSION_TYPE_HELP[sessionType]}</p>
       <label htmlFor="intro-message" className="field-label mt-4">Your message</label>
       <textarea id="intro-message" rows={4} maxLength={500} className="field" value={message} onChange={(e) => setMessage(e.target.value)} />
       <div className="mt-2">

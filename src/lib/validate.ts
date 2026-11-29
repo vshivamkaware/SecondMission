@@ -1,6 +1,6 @@
-import type { CadreLevel, CivilianRoleFamilyId, RoleFamilyId, RoleTrack, ServiceBranch, TranslatorInput } from "../types/domain";
+import type { CadreLevel, CivilianRoleFamilyId, MentorSessionType, RoleFamilyId, RoleTrack, ServiceBranch, TranslatorInput } from "../types/domain";
 import { resolveSkillName } from "./skills";
-import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, INCLUSION_TAGS, ROLE_FAMILIES, ROLE_TRACKS, TASKS } from "./taxonomy";
+import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, INCLUSION_TAGS, ROLE_FAMILIES, ROLE_TRACKS, SESSION_TYPES, TASKS } from "./taxonomy";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -109,6 +109,13 @@ export function parseProfileDraft(body: unknown): Parsed<ProfileDraftInput> {
 
 export function parseMessage(value: unknown): string | undefined {
   return text(value, 500, false);
+}
+
+/** Missing means a plain career chat; anything that is not one of the four session types is invalid. */
+export function parseSessionType(value: unknown): Parsed<MentorSessionType> {
+  if (value === undefined || value === null) return { ok: true, value: "CAREER_CHAT" };
+  const type = enumValue(value, [...SESSION_TYPES]);
+  return type ? { ok: true, value: type } : { ok: false, error: "sessionType must be CAREER_CHAT, MOCK_INTERVIEW, RESUME_REVIEW or ONBOARDING_BUDDY." };
 }
 
 export function parseId(value: unknown): string | undefined {

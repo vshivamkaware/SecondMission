@@ -252,11 +252,11 @@ export const openApiSpec = {
         summary: "Request an intro to a mentor",
         description: "The optional message is OPSEC-scanned. One request per mentor; logs `MENTOR_REQUESTED` once.",
         security: [{ SessionCookie: [] }],
-        requestBody: { required: true, content: json(ref("MentorRequest"), { mentorId: "mentor-army-scm", message: "Would love an intro" }) },
+        requestBody: { required: true, content: json(ref("MentorRequest"), { mentorId: "mentor-army-scm", message: "Could we practise an interview for a supply chain role?", sessionType: "MOCK_INTERVIEW" }) },
         responses: {
           "201": { description: "Request created", content: json(ref("MentorRequestResponse")) },
           "200": { description: "Already requested", content: json(ref("MentorRequestResponse")) },
-          "400": errorResponse("Unknown mentor or message longer than 500 characters"),
+          "400": errorResponse("Unknown mentor, unknown sessionType, or message longer than 500 characters"),
           "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can request an intro"),
           "422": errorResponse("Message contains sensitive content", ref("FindingsError")),
@@ -878,7 +878,7 @@ export const openApiSpec = {
       },
       MatchesResponse: {
         type: "object",
-        required: ["heldSkills", "gapSkills", "jobs", "jobBridges", "catalogue", "courses", "mentors", "applications", "invites", "startedCourseIds", "requestedMentorIds"],
+        required: ["heldSkills", "gapSkills", "jobs", "jobBridges", "catalogue", "courses", "mentors", "applications", "invites", "startedCourseIds", "requestedMentorIds", "requestedMentors"],
         properties: {
           heldSkills: { type: "array", items: { type: "string" }, description: "Skills with evidence weight of at least 2" },
           gapSkills: { type: "array", items: { type: "string" }, description: "Most often missing skills across the 5 best-matching jobs" },
@@ -896,6 +896,7 @@ export const openApiSpec = {
           invites: { type: "array", items: ref("TrackedApplication") },
           startedCourseIds: { type: "array", items: { type: "string" } },
           requestedMentorIds: { type: "array", items: { type: "string" } },
+          requestedMentors: { type: "array", items: { type: "object", required: ["mentorId", "sessionType"], properties: { mentorId: { type: "string" }, sessionType: { type: "string", enum: ["CAREER_CHAT", "MOCK_INTERVIEW", "RESUME_REVIEW", "ONBOARDING_BUDDY"] } } }, description: "The same requests with the session type asked for." },
         },
       },
       ApplicationRequest: {
@@ -940,12 +941,13 @@ export const openApiSpec = {
         properties: {
           mentorId: { type: "string" },
           message: { type: "string", maxLength: 500, description: "Optional; OPSEC-scanned." },
+          sessionType: { type: "string", enum: ["CAREER_CHAT", "MOCK_INTERVIEW", "RESUME_REVIEW", "ONBOARDING_BUDDY"], default: "CAREER_CHAT", description: "What the veteran wants help with." },
         },
       },
       MentorRequestResponse: {
         type: "object",
-        required: ["created", "mentorId"],
-        properties: { created: { type: "boolean" }, mentorId: { type: "string" } },
+        required: ["created", "mentorId", "sessionType"],
+        properties: { created: { type: "boolean" }, mentorId: { type: "string" }, sessionType: { type: "string", enum: ["CAREER_CHAT", "MOCK_INTERVIEW", "RESUME_REVIEW", "ONBOARDING_BUDDY"] } },
       },
       PathwayRequest: {
         type: "object",
