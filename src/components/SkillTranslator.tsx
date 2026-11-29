@@ -58,8 +58,9 @@ export function SkillTranslator({ initial, onApply }: Props) {
   return (
     <section id="skill-translator" aria-labelledby="translator-heading" className="card no-print scroll-mt-6 space-y-6">
       <div>
-        <h2 id="translator-heading" className="flex items-center gap-2 text-xl font-bold">
-          <Languages aria-hidden className="size-5 text-amber-dark" />
+        <p className="kicker">Step 1 · OPSEC-guarded input</p>
+        <h2 id="translator-heading" className="mt-1 flex items-center gap-2 text-xl font-bold tracking-tight">
+          <Languages aria-hidden className="size-5 text-navy" />
           Guided Skill Translator
         </h2>
         <p className="mt-1 text-sm text-slate-ink">
@@ -110,7 +111,7 @@ export function SkillTranslator({ initial, onApply }: Props) {
         <legend className="field-label">Leadership and technical tasks you performed</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {TASKS.map((task) => (
-            <label key={task.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-line px-3 py-2 text-sm has-[:checked]:border-navy has-[:checked]:bg-slate-100">
+            <label key={task.id} className="flex min-h-11 cursor-pointer items-start gap-2 rounded-lg border border-line bg-white px-3 py-2 text-sm transition-colors hover:bg-surface-muted has-[:checked]:border-navy has-[:checked]:bg-surface-muted has-[:checked]:font-medium">
               <input
                 type="checkbox"
                 className="mt-0.5 size-4 accent-amber-dark"
@@ -123,7 +124,7 @@ export function SkillTranslator({ initial, onApply }: Props) {
         </div>
       </fieldset>
 
-      <div className="space-y-2">
+      <div className="card-inset space-y-2">
         <label htmlFor="accomplishments" className="field-label">Optional accomplishments (plain text)</label>
         <textarea
           id="accomplishments"
@@ -153,8 +154,8 @@ export function SkillTranslator({ initial, onApply }: Props) {
       </div>
 
       <div aria-live="polite">
-        {error ? <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-900">{error}</p> : null}
-        {notice ? <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-navy">{notice}</p> : null}
+        {error ? <p role="alert" className="rounded-lg border border-danger/30 bg-danger-bg px-3 py-2 text-sm font-medium text-danger-ink">{error}</p> : null}
+        {notice ? <p className="rounded-lg border border-amber-dark/40 bg-warn-bg px-3 py-2 text-sm font-medium text-warn-ink">{notice}</p> : null}
       </div>
 
       {result ? <TranslationOutput result={result} /> : null}
@@ -164,26 +165,28 @@ export function SkillTranslator({ initial, onApply }: Props) {
 
 function TranslationOutput({ result }: { result: TranslateResponse }) {
   return (
-    <div className="space-y-5 border-t border-line pt-5">
+    <div className="space-y-6 border-t border-line pt-6">
       <div>
-        <h3 className="text-base font-bold">Top civilian role families</h3>
-        <ul className="mt-3 space-y-3">
-          {result.roleMatches.map((m) => (
+        <p className="kicker">Step 2 · Civilian competencies and bullets</p>
+        <h3 className="mt-1 text-lg font-bold tracking-tight">Top civilian role families</h3>
+        <ul className="mt-3 space-y-4">
+          {result.roleMatches.map((m, i) => (
             <li key={m.familyId}>
               <div className="flex items-baseline justify-between gap-3 text-sm font-semibold">
                 <span>{m.title}</span>
-                <span>{m.fitPercent}% fit</span>
+                <span className="tabular-nums">{m.fitPercent}% fit</span>
               </div>
-              <div role="progressbar" aria-label={`${m.title} fit`} aria-valuenow={m.fitPercent} aria-valuemin={0} aria-valuemax={100} className="mt-1 h-2 rounded-full bg-slate-200">
-                <div className="h-2 rounded-full bg-amber-dark" style={{ width: `${m.fitPercent}%` }} />
+              <div role="progressbar" aria-label={`${m.title} fit`} aria-valuenow={m.fitPercent} aria-valuemin={0} aria-valuemax={100} className="mt-1.5 h-2.5 rounded-full bg-surface-muted ring-1 ring-line">
+                <div className={`h-full rounded-full ${i === 0 ? "bg-ok" : "bg-navy/60"}`} style={{ width: `${m.fitPercent}%` }} />
               </div>
-              <p className="mt-1 text-sm text-slate-ink">{m.rationale}</p>
+              <p className="mt-1.5 max-w-prose text-sm text-slate-ink">{m.rationale}</p>
             </li>
           ))}
         </ul>
       </div>
+
       <div>
-        <h3 className="text-base font-bold">Recognised civilian competencies</h3>
+        <h3 className="text-base font-bold tracking-tight">Recognised civilian competencies</h3>
         <p className="text-sm text-slate-ink">Indicative alignment: {result.nsqfEquivalent}</p>
         <ul className="mt-2 flex flex-wrap gap-2">
           {result.competencies.map((c) => (
@@ -191,24 +194,26 @@ function TranslationOutput({ result }: { result: TranslateResponse }) {
           ))}
         </ul>
       </div>
+
       {result.detectedSkills.length > 0 ? (
         <div>
-          <h3 className="text-base font-bold">Skills recognised in your own words</h3>
+          <h3 className="text-base font-bold tracking-tight">Skills recognised in your own words</h3>
           <ul className="mt-2 flex flex-wrap gap-2">
             {result.detectedSkills.map((s) => (
-              <li key={s} className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">{s}</li>
+              <li key={s} className="badge-ok">{s}</li>
             ))}
           </ul>
         </div>
       ) : null}
+
       <div>
-        <h3 className="text-base font-bold">Plain-language resume bullets</h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+        <h3 className="text-base font-bold tracking-tight">Plain-language resume bullets</h3>
+        <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-navy">
           {result.bullets.map((b) => (
             <li key={b}>{b}</li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-slate-ink">
+        <p className="mt-3 text-xs text-slate-ink">
           {result.enhancedBy
             ? `Phrasing polished by ${result.enhancedBy === "openai" ? "OpenAI" : "Gemini"} after OPSEC redaction.`
             : "Generated by the built-in deterministic engine (no API key needed)."}{" "}

@@ -55,6 +55,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [exportMessage, setExportMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     if (!copied) return;
@@ -113,12 +114,12 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
       const done = document.execCommand("copy");
       document.body.removeChild(area);
       if (!done) {
-        setMessage({ kind: "error", text: "Could not copy automatically. Select the resume preview and copy it manually." });
+        setExportMessage({ kind: "error", text: "Could not copy automatically. Select the resume preview and copy it manually." });
         return;
       }
     }
     setCopied(true);
-    setMessage({ kind: "ok", text: "Copied: the plain-text ATS resume is on your clipboard." });
+    setExportMessage({ kind: "ok", text: "Copied: the plain-text ATS resume is on your clipboard." });
   }
 
   async function run(action: () => Promise<string>): Promise<void> {
@@ -166,17 +167,16 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
 
   return (
     <section id="resume-studio" aria-labelledby="studio-heading" className="scroll-mt-6 space-y-4">
-      <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <h2 id="studio-heading" className="flex items-center gap-2 text-xl font-bold">
-          <FileText aria-hidden className="size-5 text-amber-dark" />
-          Plain-Language Resume Studio
-        </h2>
-        <span
-          className={`rounded-full px-3 py-1 text-sm font-bold ${
-            published ? "bg-emerald-100 text-emerald-900" : "bg-slate-200 text-navy"
-          }`}
-        >
-          {published ? "PUBLISHED" : dirty ? "DRAFT (unsaved changes)" : "DRAFT"}
+      <div className="no-print flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="kicker">Step 3 · Consent review and ATS resume</p>
+          <h2 id="studio-heading" className="mt-1 flex items-center gap-2 text-xl font-bold tracking-tight">
+            <FileText aria-hidden className="size-5 text-navy" />
+            Plain-Language Resume Studio
+          </h2>
+        </div>
+        <span className={published ? "badge-ok" : "badge-muted"}>
+          {published ? "PUBLISHED (Visible to Verified Employers)" : dirty ? "DRAFT (Private, unsaved changes)" : "DRAFT (Private)"}
         </span>
       </div>
 
@@ -268,7 +268,8 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
           <OpsecBanner scan={scan} onRedact={redactAll} />
           <AtsReadiness checks={ats} />
 
-          <div className="space-y-3 rounded-lg border border-line bg-slate-50 p-4">
+          <div className="card-inset space-y-3">
+            <p className="text-sm font-bold">Consent and publishing</p>
             <label className="flex cursor-pointer items-start gap-3 text-sm font-medium">
               <input
                 type="checkbox"
@@ -288,21 +289,14 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
                 <Send aria-hidden className="size-4" /> Publish profile
               </button>
               {published ? (
-                <button type="button" className="btn-secondary" onClick={unpublish} disabled={busy}>
+                <button type="button" className="btn-ghost" onClick={unpublish} disabled={busy}>
                   <Undo2 aria-hidden className="size-4" /> Unpublish
                 </button>
               ) : null}
-              <button type="button" className="btn-secondary" onClick={() => window.print()}>
-                <Printer aria-hidden className="size-4" /> Print / Export PDF
-              </button>
-              <button type="button" className="btn-secondary" onClick={copyAtsResume} disabled={!scan.safe || !complete}>
-                {copied ? <Check aria-hidden className="size-4" /> : <ClipboardCopy aria-hidden className="size-4" />}
-                {copied ? "Copied" : "Copy Plain-Text ATS Resume"}
-              </button>
             </div>
             <div aria-live="polite">
               {message ? (
-                <p role={message.kind === "error" ? "alert" : "status"} className={`flex items-center gap-2 text-sm font-medium ${message.kind === "error" ? "text-red-900" : "text-emerald-900"}`}>
+                <p role={message.kind === "error" ? "alert" : "status"} className={`flex items-center gap-2 text-sm font-medium ${message.kind === "error" ? "text-danger-ink" : "text-ok-ink"}`}>
                   {message.kind === "ok" ? <CheckCircle2 aria-hidden className="size-4" /> : null}
                   {message.text}
                 </p>
@@ -311,31 +305,56 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
           </div>
         </div>
 
-        <article aria-label="Resume preview" className="card print-resume">
-          <header className="border-b-2 border-navy pb-3">
-            <h3 className="text-2xl font-bold">{draft.displayName || "Your name"}</h3>
-            <p className="text-lg font-semibold text-amber-dark">{draft.civilianTitle || "Civilian title"}</p>
-            <p className="text-sm text-slate-ink">
-              Veteran, {BRANCH_LABELS[draft.branch]} · {draft.yearsOfService} years of service
-            </p>
-          </header>
-          <section className="mt-4">
-            <h4 className="text-sm font-bold uppercase tracking-wide">{ATS_HEADINGS.summary}</h4>
-            <p className="mt-1 text-sm leading-relaxed">{draft.summary || "Your professional summary appears here."}</p>
-          </section>
-          <section className="mt-4">
-            <h4 className="text-sm font-bold uppercase tracking-wide">{ATS_HEADINGS.skills}</h4>
-            <p className="mt-1 text-sm">{draft.competencies.join(", ") || "Add your skills in the editor."}</p>
-          </section>
-          <section className="mt-4">
-            <h4 className="text-sm font-bold uppercase tracking-wide">{ATS_HEADINGS.experience}</h4>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed">
-              {draft.bullets.filter((b) => b.trim()).map((b, i) => (
-                <li key={i}>{b}</li>
-              ))}
-            </ul>
-          </section>
-        </article>
+        <div className="space-y-3 lg:sticky lg:top-20 lg:self-start">
+          {/* Document tools are separate from publishing: exporting never changes who can see the profile. */}
+          <div role="group" aria-label="Resume export tools" className="no-print card-inset flex flex-wrap items-center gap-2 p-3">
+            <p className="mr-auto text-sm font-bold">Your resume</p>
+            <button type="button" className="btn-secondary" onClick={() => window.print()}>
+              <Printer aria-hidden className="size-4" /> Print / Export PDF
+            </button>
+            <button type="button" className="btn-secondary" onClick={copyAtsResume} disabled={!scan.safe || !complete}>
+              {copied ? <Check aria-hidden className="size-4" /> : <ClipboardCopy aria-hidden className="size-4" />}
+              {copied ? "Copied" : "Copy Plain-Text ATS Resume"}
+            </button>
+            <div aria-live="polite" className="w-full">
+              {exportMessage ? (
+                <p
+                  role={exportMessage.kind === "error" ? "alert" : "status"}
+                  className={`flex items-center gap-2 text-sm font-medium ${exportMessage.kind === "error" ? "text-danger-ink" : "text-ok-ink"}`}
+                >
+                  {exportMessage.kind === "ok" ? <CheckCircle2 aria-hidden className="size-4" /> : null}
+                  {exportMessage.text}
+                </p>
+              ) : null}
+            </div>
+          </div>
+
+          <article aria-label="Resume preview" className="print-resume rounded-xl border-2 border-navy/15 bg-white p-6 shadow-sm sm:p-8">
+            <header className="border-b-2 border-navy pb-4">
+              <h3 className="text-3xl font-bold tracking-tight">{draft.displayName || "Your name"}</h3>
+              <p className="mt-1 text-lg font-semibold text-slate-ink">{draft.civilianTitle || "Civilian title"}</p>
+              <p className="mt-1 text-sm text-slate-ink">
+                Veteran, {BRANCH_LABELS[draft.branch]} | {draft.yearsOfService} years of service
+              </p>
+            </header>
+            <section className="mt-5">
+              <h4 className="border-b border-navy/20 pb-1 text-xs font-bold uppercase tracking-[0.14em]">{ATS_HEADINGS.summary}</h4>
+              <p className="mt-2 text-sm leading-relaxed">{draft.summary || "Your professional summary appears here."}</p>
+            </section>
+            <section className="mt-5">
+              <h4 className="border-b border-navy/20 pb-1 text-xs font-bold uppercase tracking-[0.14em]">{ATS_HEADINGS.skills}</h4>
+              <p className="mt-2 text-sm leading-relaxed">{draft.competencies.join(", ") || "Add your skills in the editor."}</p>
+            </section>
+            <section className="mt-5">
+              <h4 className="border-b border-navy/20 pb-1 text-xs font-bold uppercase tracking-[0.14em]">{ATS_HEADINGS.experience}</h4>
+              <ul className="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed marker:text-navy">
+                {draft.bullets.filter((b) => b.trim()).map((b, i) => (
+                  <li key={i}>{b}</li>
+                ))}
+              </ul>
+            </section>
+          </article>
+        </div>
       </div>
     </section>
   );

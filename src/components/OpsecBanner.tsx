@@ -14,26 +14,28 @@ interface Props {
   onRedact: () => void;
 }
 
-/** Live OPSEC Shield status with a 1-click redaction action. */
+/** Live OPSEC Shield status with a 1-click redaction action. Calm when clear, unmistakable when not. */
 export function OpsecBanner({ scan, onRedact }: Props) {
   if (scan.safe) {
     return (
-      <p role="status" className="flex items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-900">
+      <p role="status" className="flex items-center gap-2 rounded-lg border border-ok/30 bg-ok-bg px-3 py-2 text-sm font-medium text-ok-ink">
         <ShieldCheck aria-hidden className="size-4 shrink-0" />
         OPSEC Shield Active — no sensitive terms detected.
       </p>
     );
   }
   return (
-    <div role="alert" className="rounded-lg border-2 border-amber-dark bg-amber-50 px-3 py-3 text-sm text-navy">
-      <p className="flex items-center gap-2 font-semibold">
-        <ShieldAlert aria-hidden className="size-4 shrink-0 text-amber-dark" />
-        OPSEC Shield Active — {scan.findings.length} sensitive{" "}
-        {scan.findings.length === 1 ? "term" : "terms"} flagged. Never include unit, location, service number or mission details.
+    <div role="alert" className="rounded-lg border-2 border-danger/50 bg-danger-bg px-4 py-3 text-sm text-navy">
+      <p className="flex items-start gap-2 font-semibold text-danger-ink">
+        <ShieldAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <span>
+          OPSEC Shield Active — {scan.findings.length} sensitive {scan.findings.length === 1 ? "term" : "terms"} flagged. Never include unit, location,
+          service number, contact or mission details.
+        </span>
       </p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {scan.findings.map((f) => (
-          <li key={`${f.start}-${f.end}`} className="rounded bg-white px-2 py-1 text-xs font-medium ring-1 ring-amber-dark">
+          <li key={`${f.start}-${f.end}`} className="badge-danger">
             “{f.match}” · {CATEGORY_LABEL[f.category]}
           </li>
         ))}
