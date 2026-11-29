@@ -1,5 +1,6 @@
-import type { CadreLevel, RoleFamilyId, ServiceBranch, TranslatorInput } from "../types/domain";
-import { BRANCH_LABELS, CADRE_LABELS, ROLE_FAMILIES, TASKS } from "./taxonomy";
+import type { CadreLevel, CivilianRoleFamilyId, RoleFamilyId, ServiceBranch, TranslatorInput } from "../types/domain";
+import { resolveSkillName } from "./skills";
+import { BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, ROLE_FAMILIES, TASKS } from "./taxonomy";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -109,4 +110,70 @@ export function parseMessage(value: unknown): string | undefined {
 
 export function parseId(value: unknown): string | undefined {
   return typeof value === "string" && /^[a-z0-9-]{3,64}$/.test(value) ? value : undefined;
+}
+
+// ---------- employer roles ----------
+
+/** Industries an employer can post a role under (same values the curated listings use). */
+export const SECTORS = [
+  "E-commerce",
+  "Logistics",
+  "Manufacturing",
+  "Automotive",
+  "IT Services",
+  "Banking",
+  "Aviation",
+  "Aerospace",
+  "Steel & Mining",
+  "Real Estate Services",
+  "Infrastructure",
+  "Healthcare",
+  "FMCG Manufacturing",
+  "Other",
+] as const;
+
+export interface RoleInput {
+  title: string;
+  location: string;
+  sector: string;
+  familyId: CivilianRoleFamilyId;
+  requiredSkills: string[];
+  /** Lakh rupees per annum, normalised to "low–high". */
+  salaryRangeLpa: string;
+}
+
+const PLAIN_TEXT = /^[\p{L}\p{N} &,.()/+'’-]+$/u;
+
+export function parseRoleInput(body: unknown): Parsed<RoleInput> {
+  const o = asObject(body);
+  if (!o) return { ok: false, error: "Request body must be a JSON object." };
+
+  const title = text(o.title, 80, true);
+  if (!title || title.length < 3 || !PLAIN_TEXT.test(title)) return { ok: false, error: "title must be 3 to 80 plain characters." };
+  const location = text(o.location, 60, true);
+  if (!location || location.length < 2 || !PLAIN_TEXT.test(location)) return { ok: false, error: "location must be 2 to 60 plain characters." };
+  const sector = typeof o.sector === "string" ? (SECTORS as readonly string[]).find((x) => x === o.sector) : undefined;
+  if (!sector) return { ok: false, error: "sector must be one of the listed sectors." };
+  const familyId = enumValue(o.familyId, Object.keys(CIVILIAN_FAMILIES) as CivilianRoleFamilyId[]);
+  if (!familyId) return { ok: false, error: "familyId is not a recognised civilian role family." };
+
+  if (!Array.isArray(o.requiredSkills) || o.requiredSkills.length > 12) {
+    return { ok: false, error: "requiredSkills must be a list of 3 to 8 known skills." };
+  }
+  const skills: string[] = [];
+  for (const raw of o.requiredSkills) {
+    const name = typeof raw === "string" ? resolveSkillName(raw) : undefined;
+    if (!name) return { ok: false, error: `Unknown skill: ${String(raw).slice(0, 40)}. Choose from the skill list.` };
+    if (!skills.includes(name)) skills.push(name);
+  }
+  if (skills.length < 3 || skills.length > 8) return { ok: false, error: "requiredSkills must contain 3 to 8 different skills." };
+
+  const range = typeof o.salaryRangeLpa === "string" ? /^(\d{1,3})\s*[-–]\s*(\d{1,3})$/.exec(o.salaryRangeLpa.trim()) : null;
+  const low = range ? Number(range[1]) : NaN;
+  const high = range ? Number(range[2]) : NaN;
+  if (!range || low < 1 || high < low || high > 200) {
+    return { ok: false, error: "salaryRangeLpa must look like 12-18 (lakh rupees per year, low to high, at most 200)." };
+  }
+
+  return { ok: true, value: { title, location, sector, familyId, requiredSkills: skills, salaryRangeLpa: `${low}–${high}` } };
 }

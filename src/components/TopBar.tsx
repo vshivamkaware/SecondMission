@@ -1,16 +1,23 @@
 "use client";
 
-import { Menu, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen, Search, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { NotificationBell } from "./NotificationBell";
 import { ThemeToggle } from "./ThemeToggle";
+import { initialsOf, ROLE_LABEL, type useSessionUser } from "./useSessionUser";
 
 interface Props {
+  session: ReturnType<typeof useSessionUser>;
   onOpenMenu: () => void;
   onOpenSearch: () => void;
+  /** Desktop sidebar state and its toggle. */
+  sidebarCollapsed: boolean;
+  onToggleSidebar: () => void;
 }
 
 /** Sticky, translucent top bar: menu (mobile), search/command palette, trust badge, primary action. */
-export function TopBar({ onOpenMenu, onOpenSearch }: Props) {
+export function TopBar({ session, onOpenMenu, onOpenSearch, sidebarCollapsed, onToggleSidebar }: Props) {
+  const { user } = session;
   const startClass = "btn-primary hidden sm:inline-flex";
 
   return (
@@ -18,6 +25,16 @@ export function TopBar({ onOpenMenu, onOpenSearch }: Props) {
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6">
         <button type="button" onClick={onOpenMenu} aria-label="Open navigation menu" className="btn-ghost -ml-2 px-2.5 lg:hidden">
           <Menu aria-hidden className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+          aria-pressed={sidebarCollapsed}
+          title={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+          className="btn-ghost -ml-2 hidden px-2.5 lg:inline-flex"
+        >
+          {sidebarCollapsed ? <PanelLeftOpen aria-hidden className="size-5" /> : <PanelLeftClose aria-hidden className="size-5" />}
         </button>
 
         <button
@@ -38,19 +55,30 @@ export function TopBar({ onOpenMenu, onOpenSearch }: Props) {
             <span className="hidden md:inline">OPSEC Shield Active</span>
           </Link>
 
-          <Link href="/translator" className={startClass}>
-            <Sparkles aria-hidden className="size-4" /> Start translating
-          </Link>
+          {user?.role === "veteran" ? (
+            <Link href="/translator" className={startClass}>
+              <Sparkles aria-hidden className="size-4" /> Start translating
+            </Link>
+          ) : null}
+
+          {user?.role === "veteran" ? <NotificationBell /> : null}
 
           <ThemeToggle />
 
-          <Link
-            href="/login"
-            aria-label="Account sign in or switch user"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#047857]"
-          >
-            SM
-          </Link>
+          {user ? (
+            <span
+              role="img"
+              aria-label={`Signed in as ${user.name}, ${ROLE_LABEL[user.role]} account`}
+              title={`${user.name} · ${ROLE_LABEL[user.role]}`}
+              className="grid size-9 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white shadow-xs"
+            >
+              {initialsOf(user.name)}
+            </span>
+          ) : (
+            <Link href="/login" className="btn-secondary min-h-9 px-3 py-1.5">
+              Sign in
+            </Link>
+          )}
         </div>
       </div>
     </header>

@@ -1,56 +1,88 @@
-import { fail, getDemoRole, ok, readJson } from "@/lib/http";
+import { getManagedJob } from "@/lib/employer";
+import { authorize, fail, ok, readJson } from "@/lib/http";
+import { canVeteranRespond } from "@/lib/pipeline";
 import {
-  ACTIVE_VETERAN_ID,
   createApplication,
+  createNotification,
+  getJob,
   getProfile,
   jobExists,
   logImpact,
   markPlaced,
+  respondToInvite,
 } from "@/lib/repo";
 import { asObject, parseId } from "@/lib/validate";
 
 /**
- * Veteran: kind APPLICATION (express interest in a job).
- * Employer: kind EMPLOYER_INVITE for a veteran whose profile is published with consent.
+ * Veteran: kind APPLICATION (express interest in an open job), always for their own profile. Applying shares the
+ * veteran's current profile with that job's employer.
+ * Employer: kind EMPLOYER_INVITE, only for an open role of the employer's own company and only for a veteran whose
+ * profile is published with consent. The invite belongs to that employer account.
  */
 export async function POST(request: Request): Promise<Response> {
+  const actor = authorize(request, ["veteran", "employer"], "Family viewers cannot create applications.");
+  if (actor instanceof Response) return actor;
   const body = asObject(await readJson(request));
   const jobId = parseId(body?.jobId);
-  if (!body || !jobId || !jobExists(jobId)) return fail(400, "jobId must reference a verified job.");
+  if (!body || !jobId || !jobExists(jobId)) return fail(400, "jobId must reference an open, verified job.");
 
-  const role = getDemoRole(request);
-  if (role === "veteran") {
+  if (actor.role === "veteran") {
+    if (!actor.veteranId) return fail(500, "Your account has no veteran profile.");
     if (body.kind !== undefined && body.kind !== "APPLICATION") return fail(403, "Veterans can only submit applications.");
-    const created = createApplication(jobId, ACTIVE_VETERAN_ID, "APPLICATION");
-    logImpact("EMPLOYER_CONNECTION", ACTIVE_VETERAN_ID, jobId);
+    const created = createApplication(jobId, actor.veteranId, "APPLICATION");
+    logImpact("EMPLOYER_CONNECTION", actor.veteranId, jobId);
     return ok({ created, kind: "APPLICATION", jobId }, created ? 201 : 200);
   }
 
-  if (role === "employer") {
-    const veteranId = parseId(body.veteranId);
-    const target = veteranId ? getProfile(veteranId) : undefined;
-    if (!veteranId || !target) return fail(400, "veteranId must reference an existing profile.");
-    if (target.status !== "PUBLISHED" || !target.consentGiven) {
-      return fail(403, "This veteran has not published their profile with consent.");
-    }
-    const created = createApplication(jobId, veteranId, "EMPLOYER_INVITE");
-    logImpact("INTERVIEW_SCHEDULED", veteranId, jobId);
-    return ok({ created, kind: "EMPLOYER_INVITE", jobId, veteranId }, created ? 201 : 200);
+  if (!actor.company || !getManagedJob(actor.company, jobId)) {
+    return fail(403, "You can only invite for an open role of your own company.");
   }
-
-  return fail(403, "Family viewers cannot create applications.");
+  const veteranId = parseId(body.veteranId);
+  const target = veteranId ? getProfile(veteranId) : undefined;
+  if (!veteranId || !target) return fail(400, "veteranId must reference an existing profile.");
+  if (target.status !== "PUBLISHED" || !target.consentGiven) {
+    return fail(403, "This veteran has not published their profile with consent.");
+  }
+  const created = createApplication(jobId, veteranId, "EMPLOYER_INVITE", actor.userId);
+  logImpact("INTERVIEW_SCHEDULED", veteranId, `${jobId}:${actor.userId}`);
+  if (created) {
+    // Tell the veteran: they otherwise would never learn about the invite.
+    const job = getJob(jobId);
+    createNotification(veteranId, {
+      kind: "INTERVIEW_INVITE",
+      title: `Interview invite: ${job?.title ?? "a verified role"}`,
+      body: `${actor.name} invited you to interview for ${job?.title ?? "a role"}${job ? ` at ${job.employer}` : ""}. Review the role and your skill match.`,
+      href: "/jobs",
+      refKey: `${jobId}:${actor.userId}`,
+    });
+  }
+  return ok({ created, kind: "EMPLOYER_INVITE", jobId, veteranId }, created ? 201 : 200);
 }
 
-/** The veteran voluntarily reports a placement for one of their applications or invites. */
+/**
+ * The veteran updates one of their own rows:
+ * `PLACED` (voluntarily reports a placement) or, for an employer invite, `ACCEPTED` / `DECLINED`.
+ */
 export async function PATCH(request: Request): Promise<Response> {
-  if (getDemoRole(request) !== "veteran") return fail(403, "Only the veteran can report a placement.");
+  const actor = authorize(request, ["veteran"], "Only the veteran can update their applications and invites.");
+  if (actor instanceof Response) return actor;
+  if (!actor.veteranId) return fail(500, "Your account has no veteran profile.");
   const body = asObject(await readJson(request));
   const applicationId = body?.applicationId;
-  if (!body || typeof applicationId !== "number" || !Number.isInteger(applicationId) || body.status !== "PLACED") {
-    return fail(400, "Provide an integer applicationId and status PLACED.");
+  const status = body?.status;
+  if (!body || typeof applicationId !== "number" || !Number.isInteger(applicationId) || (status !== "PLACED" && status !== "ACCEPTED" && status !== "DECLINED")) {
+    return fail(400, "Provide an integer applicationId and status PLACED, ACCEPTED or DECLINED.");
   }
-  const result = markPlaced(applicationId, ACTIVE_VETERAN_ID);
-  if (!result) return fail(404, "Application not found.");
-  logImpact("PLACEMENT_REPORTED", ACTIVE_VETERAN_ID, result.jobId);
-  return ok({ applicationId, status: "PLACED", alreadyPlaced: result.alreadyPlaced });
+
+  if (status === "PLACED") {
+    const result = markPlaced(applicationId, actor.veteranId);
+    if (!result) return fail(404, "Application not found.");
+    logImpact("PLACEMENT_REPORTED", actor.veteranId, result.jobId);
+    return ok({ applicationId, status: "PLACED", alreadyPlaced: result.alreadyPlaced });
+  }
+
+  if (!canVeteranRespond("SUBMITTED", status)) return fail(400, "Invalid response.");
+  const result = respondToInvite(applicationId, actor.veteranId, status);
+  if (!result.ok) return fail(result.status, result.error);
+  return ok({ applicationId, status });
 }

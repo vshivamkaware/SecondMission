@@ -13,7 +13,7 @@ The API is described by an **OpenAPI 3.1** document, the machine-readable source
 | Committed copy for tools and code generators | [`docs/openapi.json`](openapi.json) |
 | Source (TypeScript) | `src/lib/openapi.ts` |
 
-**Try it in the browser:** open `/api-docs`, click **Authorize**, enter `veteran` (or `employer` / `family`) as the `x-demo-role` value, then expand any operation and press **Try it out → Execute**.
+**Try it in the browser:** sign in at `/login` first (the explorer then sends your session cookie automatically), open `/api-docs`, expand any operation and press **Try it out → Execute**. Operations answer for the account you are signed in as.
 
 **Use it with tools:** import `docs/openapi.json` (or the `/api/openapi.json` URL) into Postman, Insomnia or Bruno, or generate a client, for example `npx openapi-typescript docs/openapi.json -o api-types.ts`.
 
@@ -24,21 +24,31 @@ The spec cannot silently drift from the code: `npm test` validates it against th
 
 ## Conventions
 
-### Roles (demo gate)
+### Accounts and separate workspaces
 
-There are no accounts. Cross-role rules are demonstrated with a request header:
+Identity comes **only** from the HttpOnly `sm_session` cookie that `/api/auth/login` and `/api/auth/register` set. A request without a valid session gets `401`; a signed-in account of the wrong type gets `403`. The old `x-demo-role` header is **ignored**.
 
+Each account works only on its own data, enforced by the server:
+
+| Account | May do | Sees |
+| --- | --- | --- |
+| `veteran` | Edit and publish **own** profile, read matches, apply, report placement, request mentors, start pathways, edit **own** family hub | Only their own profile, applications, pathways, mentor requests and checklist |
+| `employer` | Manage the company's roles, review and move applications, read published profiles, send interview invites for the company's open roles | Their company's roles and applications, published consented profiles, and the invites **that employer account** sent |
+| `family` | Read one veteran's family hub **only if that veteran allows it** | The single veteran named at registration (`veteranEmail`) |
+
+A new veteran account gets a private, empty profile and a private family checklist, with family sharing **OFF** until the veteran turns it on. After 5 failed sign-ins for an email the account is locked for 15 minutes (`429` with `Retry-After`).
+
+### Signing in with curl
+
+```bash
+curl -s -c cookies.txt http://localhost:3000/api/auth/login \
+  -H "content-type: application/json" \
+  -d '{"email":"rajesh.veteran@secondmission.in","password":"demo1234"}'
 ```
-x-demo-role: veteran | employer | family
-```
 
-A missing or unrecognised value is treated as **`family`** (least privilege). This header is a **demo device, not authentication**; a production system would use real identity.
+Add `-b cookies.txt` to every following request. Demo accounts (all with password `demo1234`): `rajesh.veteran@secondmission.in` (veteran), `hr@tatalogistics.in` (employer for **Tata Logistics**, which owns three seeded roles), `sunita.family@secondmission.in` (family, follows Rajesh).
 
-| Role | May do |
-| --- | --- |
-| `veteran` | Read/edit/publish own profile, read matches, apply, report placement, request mentors, start pathways, edit family hub |
-| `employer` | Read published profiles, send interview invites |
-| `family` | Read the family hub **only if the veteran allows it** |
+Registering an **employer** needs a `company` (2 to 80 characters): `{ "name": "…", "email": "…", "password": "…", "role": "employer", "company": "Acme Freight" }`.
 
 ### Content type and errors
 
@@ -162,7 +172,7 @@ The veteran has exactly one profile (the demo veteran `vet-demo`).
 ```
 
 ```bash
-curl -s http://localhost:3000/api/profile -H "x-demo-role: veteran"
+curl -s http://localhost:3000/api/profile -b cookies.txt
 curl -s "http://localhost:3000/api/profile?scope=published"
 ```
 
@@ -181,7 +191,7 @@ curl -s "http://localhost:3000/api/profile?scope=published"
 
 ```bash
 curl -s -X POST http://localhost:3000/api/profile \
-  -H "x-demo-role: veteran" -H "content-type: application/json" \
+  -b cookies.txt -H "content-type: application/json" \
   -d '{"displayName":"Rajesh N.","branch":"ARMY","cadre":"JCO","roleFamily":"LOGISTICS_CONVOY",
        "yearsOfService":17,"taskIds":["t-convoy"],"civilianTitle":"Supply Chain Lead",
        "summary":"Logistics professional.","competencies":["Supply Chain Optimization"],
@@ -213,7 +223,7 @@ curl -s -X POST http://localhost:3000/api/profile \
 
 ```bash
 curl -s -X PUT http://localhost:3000/api/profile \
-  -H "x-demo-role: veteran" -H "content-type: application/json" \
+  -b cookies.txt -H "content-type: application/json" \
   -d '{"status":"PUBLISHED","consent":true}'
 ```
 
@@ -239,7 +249,7 @@ curl -s -X PUT http://localhost:3000/api/profile \
 Every `job` and `course` carries **provenance** fields: `sourceType` (`curated_demo`, `dgr_reference` or `partner_feed`), `lastVerifiedAt` (`YYYY-MM-DD`) and `zeroFeeVerified` (no recruitment or placement fee charged to the veteran). Jobs also carry `sourceUrl` (link to the original listing, or `null` for demo data). Seeded data is `curated_demo` or `dgr_reference`; neither is a live feed. Jobs imported with the optional [job-sync CLI](job-sync.md) can be `partner_feed`.
 
 ```bash
-curl -s http://localhost:3000/api/matches -H "x-demo-role: veteran"
+curl -s http://localhost:3000/api/matches -b cookies.txt
 ```
 
 See [Architecture → Scoring](architecture.md#how-scores-are-calculated) for the formulas.
@@ -274,20 +284,26 @@ Creates an application (veteran) or an interview invite (employer). Idempotent.
 ```bash
 # veteran applies
 curl -s -X POST http://localhost:3000/api/applications \
-  -H "x-demo-role: veteran" -H "content-type: application/json" -d '{"jobId":"job-flipkart-scm"}'
+  -b cookies.txt -H "content-type: application/json" -d '{"jobId":"job-flipkart-scm"}'
 
 # employer invites a published veteran
 curl -s -X POST http://localhost:3000/api/applications \
-  -H "x-demo-role: employer" -H "content-type: application/json" \
+  -b employer-cookies.txt -H "content-type: application/json" \
   -d '{"jobId":"job-lt-reliability","veteranId":"vet-peer-1"}'
 ```
 
 ### PATCH /api/applications
 
-The veteran voluntarily reports a placement. **Role:** `veteran`.
+The veteran updates one of their own rows. **Role:** `veteran`.
 
-Body: `{ "applicationId": 1, "status": "PLACED" }` (`applicationId` is the integer `id` from `/api/matches`).
-Response: `{ "applicationId": 1, "status": "PLACED", "alreadyPlaced": false }`. Logs `PLACEMENT_REPORTED` once. `404` if the application is not the veteran's.
+| Body `status` | Meaning | Response |
+| --- | --- | --- |
+| `PLACED` | Voluntarily report a placement (application or invite) | `{ "applicationId": 1, "status": "PLACED", "alreadyPlaced": false }`; logs `PLACEMENT_REPORTED` once |
+| `ACCEPTED` / `DECLINED` | Answer an **employer invite** | `{ "applicationId": 5, "status": "ACCEPTED" }` |
+
+`applicationId` is the integer `id` from `/api/matches` (`applications` or `invites`). `404` if the row is not the veteran's (or, for `ACCEPTED` / `DECLINED`, is not an invite); `409` if the invite was already answered.
+
+Employer invites (`POST` with an employer session) are limited to **open roles of the employer's own company** and to veterans who published with consent; anything else is `403`.
 
 ---
 
@@ -349,15 +365,90 @@ Response: the same shape as `GET` (full hub). `400` if neither is sent or types 
 
 ```bash
 curl -s -X PATCH http://localhost:3000/api/family \
-  -H "x-demo-role: veteran" -H "content-type: application/json" \
+  -b cookies.txt -H "content-type: application/json" \
   -d '{"shareFamilyProgress":false}'
 ```
 
 ---
 
+## Employer workspace
+
+All three endpoints need an **employer** session with a company (`403` otherwise). Roles are the jobs whose employer name matches the account's company; an employer never reaches another company's roles or applications.
+
+### GET /api/employer/jobs
+
+```bash
+curl -s http://localhost:3000/api/employer/jobs -b employer-cookies.txt
+```
+
+Returns `{ "company": "Tata Logistics", "roles": [ { "job": {…}, "applicants": 2, "newApplicants": 1, "invitesSent": 0 } ] }`, open roles first.
+
+### POST /api/employer/jobs: post a role
+
+```bash
+curl -s -X POST http://localhost:3000/api/employer/jobs -b employer-cookies.txt \
+  -H "content-type: application/json" \
+  -d '{"title":"Depot Operations Manager","location":"Nagpur","sector":"Logistics","familyId":"SUPPLY_CHAIN","requiredSkills":["Warehouse Operations","Inventory Management","Team Leadership"],"salaryRangeLpa":"10-15"}'
+```
+
+`201` with `{ "job": {…} }`. The job is `verified: false`, `zeroFeeVerified: false`, `postedByEmployer: true`, so veterans see it labelled as unverified. Validation (`400`): title 3 to 80 plain characters, city 2 to 60, `sector` from the sector list, `familyId` a civilian role family, **3 to 8** different skills from the platform vocabulary, salary `low-high` in lakh rupees (low at least 1, high at most 200, high not below low).
+
+### PATCH /api/employer/jobs: close or reopen
+
+Body `{ "jobId": "job-tatalogistics-transport", "status": "CLOSED" }` (or `"OPEN"`). A closed role disappears from veterans' `/api/matches` and takes no applications or invites (`400`). `404` if the role is not the company's.
+
+### GET /api/employer/applications
+
+`{ "applications": [ Applicant ] }`, newest first. Each applicant has `applicationId`, `status`, `appliedAt`, `updatedAt`, `job`, `scorePercent`, `matchedSkills`, `missingSkills` and the applicant's current `profile`. A veteran who applies shares their current profile with that role's employer.
+
+### PATCH /api/employer/applications: move an application
+
+Body `{ "applicationId": 4, "status": "SHORTLISTED" }`. Allowed steps:
+
+| From | To |
+| --- | --- |
+| `SUBMITTED` | `SHORTLISTED`, `DECLINED` |
+| `SHORTLISTED` | `INTERVIEW`, `DECLINED` |
+| `INTERVIEW` | `DECLINED` |
+
+Any other move is `409`; an unknown status is `400`; an application of another company is `404`. Each move creates an `APPLICATION_UPDATE` [notification](#notifications) for the veteran.
+
+## Notifications
+
+Veteran accounts only, and only their own alerts. An alert is created automatically when an employer sends the veteran an **interview invite** (once per employer, job and veteran; repeating the invite does not add another) and whenever an employer **shortlists, interviews or declines** one of their applications (`kind` `APPLICATION_UPDATE`). The veteran sees a bell with an unread count in the top bar, a banner on the workspace, and the `/notifications` page.
+
+### GET /api/notifications
+
+```bash
+curl -s http://localhost:3000/api/notifications -b cookies.txt
+```
+
+```json
+{
+  "notifications": [
+    {
+      "id": 3,
+      "kind": "INTERVIEW_INVITE",
+      "title": "Interview invite: Supply Chain Operations Lead",
+      "body": "Priya Menon (Employer) invited you to interview for Supply Chain Operations Lead at Flipkart. Review the role and your skill match.",
+      "href": "/jobs",
+      "createdAt": "2026-11-29T09:30:00.000Z",
+      "read": false
+    }
+  ],
+  "unreadCount": 1
+}
+```
+
+Errors: `401` signed out, `403` not a veteran account.
+
+### POST /api/notifications
+
+Mark one alert read with `{ "id": 3 }` or every alert with `{ "all": true }`. Returns the same shape as GET. `400` if neither is sent. Only the signed-in veteran's own rows can change.
+
 ## GET /api/impact
 
-**Role:** any. Live outcome metrics and the SaaS model.
+**Role:** any. Live outcome metrics, the SaaS model, and catalog freshness/provenance breakdown.
 
 ```json
 {
@@ -369,6 +460,19 @@ curl -s -X PATCH http://localhost:3000/api/family \
     "employerSubscriptions": { "employers": 13, "pricePerYearInr": 120000, "totalInr": 1560000 },
     "sponsoredPathways": { "pathways": 17, "feePerPathwayInr": 4000, "totalInr": 68000 },
     "totalAnnualInr": 1628000
+  },
+  "catalog": {
+    "jobsCount": 18,
+    "coursesCount": 13,
+    "totalListings": 31,
+    "zeroFeeCount": 31,
+    "zeroFeePercent": 100,
+    "latestVerifiedAt": "2026-11-20",
+    "bySource": [
+      { "sourceType": "partner_feed", "label": "Partner Feed", "count": 0 },
+      { "sourceType": "dgr_reference", "label": "DGR Reference Data", "count": 8 },
+      { "sourceType": "curated_demo", "label": "Curated Demo Data", "count": 23 }
+    ]
   }
 }
 ```

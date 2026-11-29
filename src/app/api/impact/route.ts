@@ -1,11 +1,19 @@
-import { ok } from "@/lib/http";
-import { impactContext, impactMetrics } from "@/lib/repo";
+import { authorize, ok } from "@/lib/http";
+import { catalogFreshness, impactContext, impactMetrics } from "@/lib/repo";
 import { buildSaasModel } from "@/lib/saas";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<Response> {
+/** Aggregate, anonymous counts; any signed-in account may read them. */
+export async function GET(request: Request): Promise<Response> {
+  const actor = authorize(request, ["veteran", "employer", "family"]);
+  if (actor instanceof Response) return actor;
   const metrics = impactMetrics();
   const context = impactContext();
-  return ok({ metrics, context, saas: buildSaasModel(metrics, context.verifiedEmployers) });
+  return ok({
+    metrics,
+    context,
+    saas: buildSaasModel(metrics, context.verifiedEmployers),
+    catalog: catalogFreshness(),
+  });
 }

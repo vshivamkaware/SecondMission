@@ -22,7 +22,7 @@ export function TranslatorClient({ initialProfile }: { initialProfile: VeteranPr
         }}
         onApply={async (input, result) => {
           try {
-            await api("veteran", "/api/profile", {
+            await api("/api/profile", {
               method: "POST",
               body: {
                 displayName: initialProfile.displayName,

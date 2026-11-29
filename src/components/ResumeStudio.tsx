@@ -136,7 +136,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
 
   const saveDraft = () =>
     run(async () => {
-      const { profile } = await api<{ profile: VeteranProfile }>("veteran", "/api/profile", { method: "POST", body: cleaned() });
+      const { profile } = await api<{ profile: VeteranProfile }>("/api/profile", { method: "POST", body: cleaned() });
       onSaved(profile);
       onDraftChange(toDraft(profile));
       return "Draft saved. It stays private until you approve it for publishing.";
@@ -144,8 +144,8 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
 
   const publish = () =>
     run(async () => {
-      const first = await api<{ profile: VeteranProfile }>("veteran", "/api/profile", { method: "POST", body: cleaned() });
-      const { profile } = await api<{ profile: VeteranProfile }>("veteran", "/api/profile", {
+      const first = await api<{ profile: VeteranProfile }>("/api/profile", { method: "POST", body: cleaned() });
+      const { profile } = await api<{ profile: VeteranProfile }>("/api/profile", {
         method: "PUT",
         body: { status: "PUBLISHED", consent: true },
       });
@@ -157,7 +157,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
 
   const unpublish = () =>
     run(async () => {
-      const { profile } = await api<{ profile: VeteranProfile }>("veteran", "/api/profile", {
+      const { profile } = await api<{ profile: VeteranProfile }>("/api/profile", {
         method: "PUT",
         body: { status: "DRAFT" },
       });
@@ -195,7 +195,7 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
           </div>
           <div>
             <label htmlFor="summary" className="field-label">Professional summary</label>
-            <textarea id="summary" rows={3} maxLength={2000} className="field" value={draft.summary} onChange={(e) => set("summary", e.target.value)} />
+            <textarea id="summary" rows={5} maxLength={2000} className="field" value={draft.summary} onChange={(e) => set("summary", e.target.value)} />
           </div>
 
           <fieldset>
@@ -312,9 +312,9 @@ export function ResumeStudio({ draft, onDraftChange, saved, onSaved }: Props) {
             <button type="button" className="btn-secondary" onClick={() => window.print()}>
               <Printer aria-hidden className="size-4" /> Print / Export PDF
             </button>
-            <button type="button" className="btn-secondary" onClick={copyAtsResume} disabled={!scan.safe || !complete}>
+            <button type="button" aria-label="Copy Plain-Text ATS Resume" className="btn-secondary whitespace-nowrap" onClick={copyAtsResume} disabled={!scan.safe || !complete}>
               {copied ? <Check aria-hidden className="size-4" /> : <ClipboardCopy aria-hidden className="size-4" />}
-              {copied ? "Copied" : "Copy Plain-Text ATS Resume"}
+              {copied ? "Copied" : "Copy ATS Text"}
             </button>
             <div aria-live="polite" className="w-full">
               {exportMessage ? (

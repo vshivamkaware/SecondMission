@@ -76,7 +76,7 @@ Keyboard-accessible controls with visible focus, labelled fields, proper heading
 
 Be clear about the limits before using it beyond a demo:
 
-- **No real authentication or accounts.** The `x-demo-role` header and role switcher illustrate the rules; anyone who can reach the server can set the header. A real deployment needs identity (sign-in), per-user data ownership and employer verification.
+- **Accounts are basic.** Sign-in uses scrypt-hashed passwords, HttpOnly session cookies and a lock after repeated failures, and every account works only on its own data. There is no email verification, password reset, MFA or employer verification, and a family member is linked simply by naming the veteran's email (the veteran's sharing lock, OFF by default, is what protects the checklist). Add those before real use.
 - **No encryption at rest, backups or audit trail** for the SQLite file.
 - **Employers, mentors and courses are illustrative.** Company names do not imply any hiring relationship; mentors are composite profiles.
 - **Eligibility notes are indicative.** Confirm DGR/resettlement terms with DGR or the Zila Sainik Board.

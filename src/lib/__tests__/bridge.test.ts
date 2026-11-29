@@ -15,7 +15,7 @@ const job: Job = {
   sourceType: "curated_demo",
   lastVerifiedAt: "2026-11-20",
   zeroFeeVerified: true,
-  sourceUrl: null,
+  sourceUrl: null, closed: false, postedByEmployer: false,
 };
 
 const course = (id: string, teachesSkills: string[], cadres: ReskillingCourse["cadres"]): ReskillingCourse => ({

@@ -22,7 +22,7 @@ const CATEGORY_LABEL: Record<FamilyTask["category"], string> = {
 const CATEGORY_ORDER = Object.keys(CATEGORY_LABEL) as FamilyTask["category"][];
 
 /** `veteran` can tick items and flip the sharing lock; `family` is read-only and server-gated. */
-export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
+export function FamilyHub({ mode, veteranName }: { mode: "veteran" | "family"; veteranName?: string }) {
   const [data, setData] = useState<FamilyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -30,7 +30,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
 
   useEffect(() => {
     let cancelled = false;
-    api<FamilyResponse>(mode, "/api/family")
+    api<FamilyResponse>("/api/family")
       .then((d) => {
         if (!cancelled) {
           setData(d);
@@ -49,7 +49,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
     setBusy(true);
     setError(null);
     try {
-      setData(await api<FamilyResponse>("veteran", "/api/family", { method: "PATCH", body }));
+      setData(await api<FamilyResponse>("/api/family", { method: "PATCH", body }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Update failed.");
     } finally {
@@ -116,7 +116,7 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
           </span>
           <p className="text-lg font-bold tracking-tight">Progress is private</p>
           <p className="text-sm leading-relaxed text-slate-ink">
-            The veteran has chosen not to share their transition progress right now. Ask them to turn sharing on if you would like to follow along.
+            {veteranName ?? "The veteran"} has chosen not to share their transition progress right now. You can ask them to turn sharing on if you would like to follow along.
           </p>
         </div>
       ) : null}
@@ -132,6 +132,29 @@ export function FamilyHub({ mode }: { mode: "veteran" | "family" }) {
               <div className="h-full rounded-full bg-ok transition-all" style={{ width: `${percent}%` }} />
             </div>
           </div>
+          {mode === "family" ? (
+            <section aria-labelledby="open-heading" className="card space-y-3">
+              <h2 id="open-heading" className="text-lg font-bold tracking-tight">Where you can help</h2>
+              {tasks.some((t) => !t.done) ? (
+                <ul className="space-y-2 text-sm">
+                  {tasks
+                    .filter((t) => !t.done)
+                    .slice(0, 3)
+                    .map((t) => (
+                      <li key={t.id} className="flex items-start gap-2">
+                        <Circle aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-dark" />
+                        <span>
+                          <strong className="font-semibold">{t.title}</strong>
+                          <span className="block text-slate-ink">{t.detail}</span>
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-ink">Every step is complete. Nothing is waiting on the family.</p>
+              )}
+            </section>
+          ) : null}
           {CATEGORY_ORDER.map((category) => {
             const items = tasks.filter((t) => t.category === category);
             if (items.length === 0) return null;

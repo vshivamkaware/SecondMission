@@ -10,17 +10,30 @@ import { POST as postMentorRequest } from "../mentors/request/route";
 import { POST as postPathway } from "../pathways/route";
 import { GET as getProfile, POST as postProfile, PUT as putProfile } from "../profile/route";
 import { POST as postTranslate } from "../translate/route";
+import { createSession } from "@/lib/auth";
 import type { ImpactMetrics, VeteranProfile } from "@/types/domain";
 
 type Role = "veteran" | "employer" | "family";
 type Handler = (request: Request) => Promise<Response>;
+
+// Identity is the session cookie: each role signs in as its seeded demo account. Omitting the role means signed out.
+const SEEDED_USER: Record<Role, string> = { veteran: "user-vet", employer: "user-emp", family: "user-fam" };
+const cookies = new Map<Role, string>();
+function cookieFor(role: Role): string {
+  let cookie = cookies.get(role);
+  if (!cookie) {
+    cookie = `sm_session=${createSession(SEEDED_USER[role]).token}`;
+    cookies.set(role, cookie);
+  }
+  return cookie;
+}
 
 async function call(handler: Handler, path: string, options: { method?: string; role?: Role; body?: unknown } = {}) {
   const response = await handler(
     new Request(`http://test${path}`, {
       method: options.method ?? "GET",
       headers: {
-        ...(options.role ? { "x-demo-role": options.role } : {}),
+        ...(options.role ? { cookie: cookieFor(options.role) } : {}),
         "content-type": "application/json",
       },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -31,10 +44,10 @@ async function call(handler: Handler, path: string, options: { method?: string; 
   return { status: response.status, json: (await response.json()) as Record<string, any> };
 }
 
-const metrics = async (): Promise<ImpactMetrics> => (await call(getImpact, "/api/impact")).json.metrics;
+const metrics = async (): Promise<ImpactMetrics> => (await call(getImpact, "/api/impact", { role: "veteran" })).json.metrics;
 const ownProfile = async (): Promise<VeteranProfile> => (await call(getProfile, "/api/profile", { role: "veteran" })).json.profile;
 const publishedIds = async (): Promise<string[]> =>
-  (await call(getProfile, "/api/profile?scope=published")).json.profiles.map((p: VeteranProfile) => p.id);
+  (await call(getProfile, "/api/profile?scope=published", { role: "employer" })).json.profiles.map((p: VeteranProfile) => p.id);
 
 const draftBody = (p: VeteranProfile, overrides: Partial<VeteranProfile> = {}) => ({ ...p, ...overrides });
 
@@ -55,7 +68,7 @@ describe("translate API", () => {
   };
 
   it("reports OPSEC findings and never echoes sensitive text into bullets", async () => {
-    const { status, json } = await call(postTranslate, "/api/translate", { method: "POST", body });
+    const { status, json } = await call(postTranslate, "/api/translate", { method: "POST", role: "veteran", body });
     expect(status).toBe(200);
     expect(json.opsec.safe).toBe(false);
     expect(json.opsec.findings.length).toBeGreaterThanOrEqual(3);
@@ -64,13 +77,14 @@ describe("translate API", () => {
   });
 
   it("rejects invalid input", async () => {
-    const { status } = await call(postTranslate, "/api/translate", { method: "POST", body: { ...body, branch: "SPACE_FORCE" } });
+    const { status } = await call(postTranslate, "/api/translate", { method: "POST", role: "veteran", body: { ...body, branch: "SPACE_FORCE" } });
     expect(status).toBe(400);
   });
 });
 
 describe("profile consent and OPSEC enforcement", () => {
-  it("hides the draft from non-veteran roles", async () => {
+  it("hides the draft from non-veteran roles and signed-out visitors", async () => {
+    expect((await call(getProfile, "/api/profile")).status).toBe(401);
     expect((await call(getProfile, "/api/profile", { role: "family" })).status).toBe(403);
     expect((await call(getProfile, "/api/profile", { role: "employer" })).status).toBe(403);
   });
@@ -136,7 +150,7 @@ describe("applications and employer invites", () => {
     const { status } = await call(postApplication, "/api/applications", {
       method: "POST",
       role: "employer",
-      body: { jobId: "job-lt-reliability", veteranId: "vet-demo" },
+      body: { jobId: "job-tatalogistics-transport", veteranId: "vet-demo" },
     });
     expect(status).toBe(403);
     expect((await metrics()).interviewsScheduled).toBe(before.interviewsScheduled);
@@ -145,7 +159,7 @@ describe("applications and employer invites", () => {
   it("creates an invite once and counts it once after publishing", async () => {
     await publish();
     const before = await metrics();
-    const body = { jobId: "job-lt-reliability", veteranId: "vet-demo" };
+    const body = { jobId: "job-tatalogistics-transport", veteranId: "vet-demo" };
     expect((await call(postApplication, "/api/applications", { method: "POST", role: "employer", body })).status).toBe(201);
     expect((await call(postApplication, "/api/applications", { method: "POST", role: "employer", body })).status).toBe(200);
     expect((await metrics()).interviewsScheduled).toBe(before.interviewsScheduled + 1);
@@ -213,7 +227,7 @@ describe("family hub privacy lock", () => {
     await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { shareFamilyProgress: false } });
     const hidden = await call(getFamily, "/api/family", { role: "family" });
     expect(hidden.json).toEqual({ shareEnabled: false, tasks: null, progress: null });
-    expect((await call(getFamily, "/api/family")).json.tasks).toBeNull();
+    expect((await call(getFamily, "/api/family")).status).toBe(401);
     expect((await call(getFamily, "/api/family", { role: "veteran" })).json.tasks).toHaveLength(8);
 
     await call(patchFamily, "/api/family", { method: "PATCH", role: "veteran", body: { shareFamilyProgress: true } });
@@ -255,7 +269,7 @@ describe("matches payload", () => {
 
 describe("impact metrics", () => {
   it("returns plain JSON numbers (no BigInt) for every counter and revenue figure", async () => {
-    const { status, json } = await call(getImpact, "/api/impact");
+    const { status, json } = await call(getImpact, "/api/impact", { role: "family" });
     expect(status).toBe(200);
     for (const value of Object.values(json.metrics)) expect(typeof value).toBe("number");
     expect(typeof json.saas.totalAnnualInr).toBe("number");

@@ -28,7 +28,7 @@
 | **Draft / Published** | A profile is *Draft* (private) until the veteran gives consent and publishes it. |
 | **Consent gate** | The checkbox the veteran must tick to confirm the profile holds no classified, unit or deployment details before publishing. |
 | **Sharing lock** | The veteran's ON/OFF switch controlling whether the Family View shows checklist progress. |
-| **Demo role switcher** | The "Demo roles" group in the sidebar, used to move between the Veteran, Employer, Family and Impact views. It is not a login. |
+| **Account type** | Veteran, employer or family. It is fixed when the account is created and decides which pages, menu items and API calls are available. Accounts never see each other's private data. |
 | **Command palette** | The quick-jump search opened with Ctrl+K (or ⌘K) or the top-bar search box. |
 | **Idempotent** | Safe to repeat: doing the same action twice has the same effect as doing it once. |
 | **SaaS** | Software as a Service: here, employers and sponsors pay while veterans use the service free. |

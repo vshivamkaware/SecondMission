@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Bell,
   BookOpen,
   Briefcase,
   FileText,
@@ -10,6 +11,7 @@ import {
   Languages,
   LogIn,
   LogOut,
+  Send,
   ShieldCheck,
   UserRound,
   Users,
@@ -17,16 +19,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { NAV_GROUPS, resolveNavHref, type NavIcon } from "@/lib/nav";
-
-interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  role: string;
-}
+import { usePathname } from "next/navigation";
+import { roleHomeFor as roleHome } from "@/lib/roles";
+import { navGroupsFor, resolveNavHref, type NavIcon } from "@/lib/nav";
+import { initialsOf, ROLE_LABEL, type useSessionUser } from "./useSessionUser";
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   user: UserRound,
@@ -40,56 +36,28 @@ const ICONS: Record<NavIcon, LucideIcon> = {
   shield: ShieldCheck,
   workflow: Workflow,
   book: BookOpen,
+  bell: Bell,
+  send: Send,
 };
 
 interface Props {
+  /** The signed-in account (from useSessionUser); the menu only lists what that account type may open. */
+  session: ReturnType<typeof useSessionUser>;
   /** Called after any link is followed; the mobile drawer uses it to close itself. */
   onNavigate?: () => void;
 }
 
-/** Grouped dashboard navigation. The first group is the 1-click demo role switcher. */
-export function SidebarNav({ onNavigate }: Props) {
+/** Grouped dashboard navigation, filtered to the signed-in account type. */
+export function SidebarNav({ session, onNavigate }: Props) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const { user, following, signOut } = session;
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = (): void => {
-      fetch("/api/auth/me")
-        .then((r) => r.json())
-        .then((d: { user?: AuthUser | null }) => {
-          if (!cancelled) setUser(d.user ?? null);
-        })
-        .catch(() => undefined);
-    };
-    load();
-    window.addEventListener("sm-auth-change", load);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("sm-auth-change", load);
-    };
-  }, [pathname]);
-
-  async function logout(): Promise<void> {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
-    window.dispatchEvent(new Event("sm-auth-change"));
-    router.push("/login");
-    router.refresh();
-  }
-
-  const initials = user
-    ? user.name
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((w) => w[0]?.toUpperCase() ?? "")
-        .join("")
-    : "GS";
+  const homeHref = user ? roleHome(user.role) : "/";
+  const initials = user ? initialsOf(user.name) : "?";
 
   return (
     <div className="flex h-full flex-col text-ink" onClick={(e) => ((e.target as Element).closest("a") ? onNavigate?.() : undefined)}>
-      <Link href="/" className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-5 text-ink">
+      <Link href={homeHref} className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-5 text-ink">
         <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#059669] text-white shadow-xs">
           <UserRound className="size-5" />
         </span>
@@ -100,7 +68,7 @@ export function SidebarNav({ onNavigate }: Props) {
       </Link>
 
       <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto px-3 py-3">
-        {NAV_GROUPS.map((group) => (
+        {navGroupsFor(user?.role ?? null).map((group) => (
           <nav key={group.id} aria-label={group.ariaLabel}>
             <p aria-hidden className="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-ink">
               {group.label}
@@ -143,12 +111,12 @@ export function SidebarNav({ onNavigate }: Props) {
               <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white">{initials}</span>
               <p className="min-w-0 text-sm leading-tight">
                 <span className="block truncate font-semibold text-ink">{user.name}</span>
-                <span className="block truncate text-xs capitalize text-slate-ink">{user.role} · signed in</span>
+                <span className="block truncate text-xs text-slate-ink">{ROLE_LABEL[user.role]}{following ? ` · following ${following}` : ""}</span>
               </p>
             </div>
             <button
               type="button"
-              onClick={logout}
+              onClick={() => void signOut()}
               aria-label="Log out"
               title="Log out"
               className="grid size-8 shrink-0 place-items-center rounded-lg text-slate-ink transition-colors hover:bg-card hover:text-ink"
@@ -162,10 +130,10 @@ export function SidebarNav({ onNavigate }: Props) {
             className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted p-2.5 transition-colors hover:border-ink/40"
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white">GS</span>
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white">?</span>
               <p className="min-w-0 text-sm leading-tight">
                 <span className="block truncate font-semibold text-ink">Sign in / Register</span>
-                <span className="block truncate text-xs text-slate-ink">Simulated demo ready</span>
+                <span className="block truncate text-xs text-slate-ink">Open your own workspace</span>
               </p>
             </div>
             <LogIn aria-hidden className="size-4 shrink-0 text-amber-dark" />

@@ -18,7 +18,7 @@ SecondMission translates **non-sensitive** experience into civilian competencies
 | **Resume Studio**: editable draft, `DRAFT` until the veteran ticks the consent gate, print-ready one-page PDF, an advisory **ATS readiness** checklist, and a **Copy Plain-Text ATS Resume** button (ASCII-only, standard headings) | `ResumeStudio`, `src/lib/resume-text.ts` |
 | **Matcher**: transparent job score (share of required skills held), matched vs missing skills, a per-job **Recommended Reskilling Bridge** (courses that close that job's own gaps, with Start Pathway and a jump to the Reskilling tab), mentor ranking | `src/lib/matcher.ts` |
 | **Trust & provenance**: every job and course shows its source, last-verified date and zero-fee status, e.g. *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026*, so demo data is never mistaken for a live feed | `src/lib/provenance.ts`, `ProvenanceBadge` |
-| **Dashboard UI**: fixed sidebar (demo roles, workspace shortcuts, trust links), sticky top bar with a **Ctrl/Cmd+K command palette**, mobile drawer, and **light and dark themes** (system default, remembered, WCAG-checked by tests) | `AppShell`, `src/lib/nav.ts`, `src/lib/theme.ts` |
+| **Dashboard UI**: fixed sidebar (your workspace, workspace shortcuts, trust links), sticky top bar with a **Ctrl/Cmd+K command palette**, mobile drawer, and **light and dark themes** (system default, remembered, WCAG-checked by tests) | `AppShell`, `src/lib/nav.ts`, `src/lib/theme.ts` |
 | **Family Transition Hub**: ECHS, SPARSH, Zila Sainik Board, housing, schooling, finance; veteran-owned sharing lock enforced by the API | `FamilyHub`, `/api/family` |
 | **Verified Employer Portal**: consented profiles only, filter by competency, interview invites | `/employer` |
 | **Impact & SaaS Metrics**: live DB outcomes + B2B sustainability model + responsible-design audit | `/impact` |
@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The SQLite database (`data/secondmission.db`) is created and seeded automatically on first request.
+Open http://localhost:3000: signed-out visitors see the public front page (with How it works, Safeguards and API docs); signing in opens your own workspace (`/workspace` for veterans, `/employer`, `/family`). The SQLite database (`data/secondmission.db`) is created and seeded automatically on first request.
 
 ### Optional configuration
 
@@ -79,7 +79,7 @@ Every job records `sourceType`, `sourceUrl`, `lastVerifiedAt` and `zeroFeeVerifi
  │ SkillTranslator · ResumeStudio · Jobs/Reskilling/Mentors · FamilyHub   │
  │ OPSEC Shield (live)  <-- src/lib/opsec.ts, same pure code as server    │
  └──────────────────────────────┬─────────────────────────────────────────┘
-                                │ fetch + x-demo-role header
+                                │ fetch + session cookie
                                 v
  NEXT.JS SERVER
  ┌────────────────────────────────────────────────────────────────────────┐
@@ -114,7 +114,7 @@ Source map: `src/lib` (domain logic and data access), `src/data/skills.json` (lo
 
 **Honest limits.** The shield is a pattern-based safety net, not a guarantee: it cannot recognise every sensitive detail, and a deliberate evasion (for example spelling out a codename in a novel way) can slip through. The veteran's consent confirmation is the final human check. A number directly before a regiment name ("12 Jat") is treated as a unit, which can occasionally flag harmless text.
 
-> The role switcher is a **demo device**, not authentication. The API honours an `x-demo-role` header only to prove the cross-role rules above (unknown or missing = family, the least privileged role). A production system would use real identity.
+> Sign-in uses real sessions: every veteran, employer and family account works only on its own data, enforced by the API (`401` signed out, `403` wrong account type). Seeded demo accounts (password `demo1234`): `rajesh.veteran@secondmission.in`, `hr@tatalogistics.in` (employer for Tata Logistics, which owns three seeded roles), `sunita.family@secondmission.in`. Employers register with a company and get a workspace with a dashboard, candidates, applications (shortlist / interview / decline, with veteran notifications), invites and role posting. There is no email verification, password reset or MFA yet.
 
 ## 90-second demo script
 

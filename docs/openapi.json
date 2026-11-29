@@ -4,7 +4,7 @@
     "title": "SecondMission API",
     "version": "1.0.0",
     "summary": "Skills-to-career transition for Indian veterans, with OPSEC guarding and veteran-controlled privacy.",
-    "description": "REST API behind SecondMission. All translation, redaction and matching is deterministic and needs no API key.\n\n**Authentication & Roles.** Sign in via `/api/auth/login` or `/api/auth/register` to receive an HttpOnly `sm_session` cookie. For automated tests or Swagger UI exploration without signing in, you may also send the `x-demo-role` header (`veteran`, `employer` or `family`).\n\n**OPSEC.** Free text is scanned for service numbers, units/formations, operational terms and sensitive locations. Writes containing them are rejected with `422` before reaching the database.\n\n**Idempotency.** Applications, invites, mentor requests and pathway starts can be repeated safely: the first call returns `201` (`created: true`), repeats return `200` (`created: false`) and never double-count metrics."
+    "description": "REST API behind SecondMission. All translation, redaction and matching is deterministic and needs no API key.\n\n**Authentication & separate accounts.** Sign in via `/api/auth/login` or `/api/auth/register` to receive an HttpOnly `sm_session` cookie; every other endpoint needs it (`401` when missing or expired). There are three account types and each works only on its own data: a **veteran** owns one private profile, resume, applications, pathways, mentor requests and family checklist; an **employer** can browse only profiles that veterans published with consent and sends invites under its own account; a **family** account follows exactly one veteran and sees their checklist only while that veteran's sharing lock is ON. Wrong account type returns `403`. In Swagger UI, sign in first (use `POST /api/auth/login`); the browser then sends the cookie automatically.\n\n**OPSEC.** Free text is scanned for service numbers, units/formations, operational terms and sensitive locations. Writes containing them are rejected with `422` before reaching the database.\n\n**Idempotency.** Applications, invites, mentor requests and pathway starts can be repeated safely: the first call returns `201` (`created: true`), repeats return `200` (`created: false`) and never double-count metrics."
   },
   "servers": [
     {
@@ -40,6 +40,14 @@
     {
       "name": "Impact",
       "description": "Live outcome metrics and the SaaS model"
+    },
+    {
+      "name": "Employer",
+      "description": "An employer account's roles, applications and hiring pipeline (company-scoped)"
+    },
+    {
+      "name": "Notifications",
+      "description": "A veteran's own alerts, such as employer interview invites"
     }
   ],
   "paths": {
@@ -49,8 +57,13 @@
           "Translation"
         ],
         "operationId": "translate",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
         "summary": "Translate non-sensitive experience into civilian roles, competencies and bullets",
-        "description": "Scans `accomplishments` with the OPSEC guard and builds the translation from the **redacted** text. Never fails because of sensitive content; instead the findings are returned. Writes nothing to the database. Any role may call it.",
+        "description": "Scans `accomplishments` with the OPSEC guard and builds the translation from the **redacted** text. Never fails because of sensitive content; instead the findings are returned. Writes nothing to the database. Veteran accounts only.",
         "requestBody": {
           "required": true,
           "content": {
@@ -92,6 +105,26 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veteran accounts can translate",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -103,10 +136,10 @@
         ],
         "operationId": "getProfile",
         "summary": "Read the veteran's own profile, or list published profiles",
-        "description": "Without `scope`, returns the veteran's own profile (draft or published) and requires the `veteran` role. With `scope=published`, returns only profiles that are `PUBLISHED` **and** have recorded consent; any role may call this form.",
+        "description": "Without `scope`, returns the veteran's own profile (draft or published) and requires the `veteran` role. With `scope=published`, returns only profiles that are `PUBLISHED` **and** have recorded consent; this form needs an employer account.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "parameters": [
@@ -170,6 +203,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Only the veteran can read their own draft",
             "content": {
@@ -201,7 +244,7 @@
         "description": "Rejects any OPSEC finding **before** the database write. Saving always sets `status` to `DRAFT` and clears consent, so an edited profile is never published without fresh approval.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -243,6 +286,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Only the veteran can edit their profile",
             "content": {
@@ -274,7 +327,7 @@
         "description": "Publishing requires `consent: true`, a civilian title, a summary and at least one bullet, and re-scans the stored fields. `{status: DRAFT}` unpublishes and clears consent.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -331,6 +384,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Only the veteran can publish",
             "content": {
@@ -374,7 +437,7 @@
         "description": "Computed from the saved profile. `scorePercent` is the share of a job's required skills the veteran holds. Veteran role only.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "responses": {
@@ -384,6 +447,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MatchesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -421,7 +494,7 @@
         "description": "**Veteran:** records an application and logs an `EMPLOYER_CONNECTION` impact event. **Employer:** records an interview invite for a veteran who is published with consent and logs `INTERVIEW_SCHEDULED`. Idempotent per job (and veteran).",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -480,8 +553,18 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
-            "description": "Wrong role, or the veteran has not published with consent",
+            "description": "Wrong role, the role is not your company's, or the veteran has not published with consent",
             "content": {
               "application/json": {
                 "schema": {
@@ -497,11 +580,11 @@
           "Applications"
         ],
         "operationId": "reportPlacement",
-        "summary": "Voluntarily report a placement",
-        "description": "The veteran marks one of their applications or invites as placed. Logs `PLACEMENT_REPORTED` once.",
+        "summary": "Report a placement, or answer an employer invite",
+        "description": "Veteran only, and only on their own rows. `PLACED` voluntarily marks an application or invite as placed (logs `PLACEMENT_REPORTED` once). `ACCEPTED` or `DECLINED` answers an **employer invite** that has not been answered yet (`409` if it was).",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -530,7 +613,17 @@
             }
           },
           "400": {
-            "description": "applicationId must be an integer and status PLACED",
+            "description": "applicationId must be an integer and status PLACED, ACCEPTED or DECLINED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
             "content": {
               "application/json": {
                 "schema": {
@@ -550,7 +643,17 @@
             }
           },
           "404": {
-            "description": "Application not found",
+            "description": "Application or invite not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The invite was already answered",
             "content": {
               "application/json": {
                 "schema": {
@@ -572,7 +675,7 @@
         "description": "The optional message is OPSEC-scanned. One request per mentor; logs `MENTOR_REQUESTED` once.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -620,6 +723,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Only the veteran can request an intro",
             "content": {
@@ -653,7 +766,7 @@
         "description": "Idempotent per course; logs `PATHWAY_STARTED` once.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -700,6 +813,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Only the veteran can start a pathway",
             "content": {
@@ -720,10 +843,10 @@
         ],
         "operationId": "getFamilyHub",
         "summary": "Read the family transition checklist (privacy-gated)",
-        "description": "The veteran always sees everything. Any other role sees the checklist only while the veteran's sharing lock is ON; otherwise `tasks` and `progress` are `null`. The server withholds the data, not just the interface.",
+        "description": "The veteran always sees everything. A family account sees only the veteran it follows, and only while the veteran's sharing lock is ON; otherwise `tasks` and `progress` are `null`. The server withholds the data, not just the interface.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "responses": {
@@ -733,6 +856,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/FamilyHub"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Employers cannot view a family checklist",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No veteran is linked to this account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -748,7 +901,7 @@
         "description": "Veteran only. Send `taskId` with `done`, `shareFamilyProgress`, or both.",
         "security": [
           {
-            "DemoRole": []
+            "SessionCookie": []
           }
         ],
         "requestBody": {
@@ -797,6 +950,16 @@
               }
             }
           },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "403": {
             "description": "Only the veteran controls the family hub",
             "content": {
@@ -827,7 +990,12 @@
         ],
         "operationId": "getImpact",
         "summary": "Live outcome metrics and the SaaS sustainability model",
-        "description": "Every counter is derived from the `impact_events` table. Any role may call it.",
+        "description": "Every counter is derived from the `impact_events` table. Aggregate counts only; any signed-in account may call it.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Impact snapshot",
@@ -835,6 +1003,557 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImpactResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employer/jobs": {
+      "get": {
+        "tags": [
+          "Employer"
+        ],
+        "operationId": "listEmployerRoles",
+        "summary": "The company's roles with applicant counts",
+        "description": "Employer accounts only. Roles are the jobs whose employer name matches the account's company, open ones first. Never another company's roles.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Company and its roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "company": {
+                      "type": "string"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ManagedRole"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only employer accounts manage roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Employer"
+        ],
+        "operationId": "postEmployerRole",
+        "summary": "Post a new role for the company",
+        "description": "The role is shown to veterans labelled as employer-posted: `verified` false, `zeroFeeVerified` false. Skills must come from the platform vocabulary (3 to 8).",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoleInput"
+              },
+              "example": {
+                "title": "Depot Operations Manager",
+                "location": "Nagpur",
+                "sector": "Logistics",
+                "familyId": "SUPPLY_CHAIN",
+                "requiredSkills": [
+                  "Warehouse Operations",
+                  "Inventory Management",
+                  "Team Leadership"
+                ],
+                "salaryRangeLpa": "10-15"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "$ref": "#/components/schemas/Job"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error; the message names the field",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only employer accounts can post roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Employer"
+        ],
+        "operationId": "setEmployerRoleStatus",
+        "summary": "Close or reopen a role",
+        "description": "A closed role disappears from veterans' matches and can take no new applications or invites. Own company only.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jobId",
+                  "status"
+                ],
+                "properties": {
+                  "jobId": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "OPEN",
+                      "CLOSED"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "jobId": "job-tatalogistics-transport",
+                "status": "CLOSED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated role",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "$ref": "#/components/schemas/Job"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "jobId and status OPEN or CLOSED are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only employer accounts can change roles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Role not found for your company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/employer/applications": {
+      "get": {
+        "tags": [
+          "Employer"
+        ],
+        "operationId": "listEmployerApplications",
+        "summary": "Applications to the company's roles",
+        "description": "Each applicant includes their current profile (applying shares it with the employer) and their skill match against that role. Only applications to this company's roles.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Applicants, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "applications": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Applicant"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only employer accounts review applications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Employer"
+        ],
+        "operationId": "moveEmployerApplication",
+        "summary": "Shortlist, interview or decline an application",
+        "description": "Allowed steps: SUBMITTED to SHORTLISTED or DECLINED; SHORTLISTED to INTERVIEW or DECLINED; INTERVIEW to DECLINED. Any other move returns `409`. The veteran is notified of each decision.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "applicationId",
+                  "status"
+                ],
+                "properties": {
+                  "applicationId": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "SHORTLISTED",
+                      "INTERVIEW",
+                      "DECLINED"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "applicationId": 4,
+                "status": "SHORTLISTED"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated applicant",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "applicant": {
+                      "$ref": "#/components/schemas/Applicant"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "applicationId and a valid status are required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only employer accounts review applications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Application not found for your company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "That move is not allowed from the application's current status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "getNotifications",
+        "summary": "The signed-in veteran's alerts and unread count",
+        "description": "Veteran accounts only, and only their own alerts, newest first. An alert is created automatically when an employer sends the veteran an interview invite (once per employer, job and veteran) and whenever an employer shortlists, interviews or declines one of their applications.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alerts and unread count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans have notifications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "operationId": "markNotificationsRead",
+        "summary": "Mark one alert, or all alerts, as read",
+        "description": "Send `{ \"id\": 12 }` for one alert or `{ \"all\": true }` for every unread alert. Only the veteran's own rows are touched.",
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "all": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "examples": {
+                "one": {
+                  "summary": "One alert",
+                  "value": {
+                    "id": 12
+                  }
+                },
+                "all": {
+                  "summary": "All alerts",
+                  "value": {
+                    "all": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated alerts and unread count",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Neither id nor all was sent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or the session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only veterans have notifications",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -849,7 +1568,35 @@
         ],
         "operationId": "login",
         "summary": "Sign in with email and password",
-        "description": "Verifies credentials against SQLite `users` and sets an HttpOnly `sm_session` cookie.",
+        "description": "Verifies credentials and sets an HttpOnly `sm_session` cookie. After 5 failed attempts for an email the account is locked for 15 minutes (`429` with `Retry-After`). Wrong email and wrong password give the same `401`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "password": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                }
+              },
+              "example": {
+                "email": "rajesh.veteran@secondmission.in",
+                "password": "demo1234"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Signed in user",
@@ -880,6 +1627,16 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many failed attempts; retry after the number of seconds in Retry-After",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -891,7 +1648,80 @@
         ],
         "operationId": "register",
         "summary": "Register a new account",
-        "description": "Creates a new user with scrypt-hashed password and starts an HttpOnly session.",
+        "description": "Creates the account (scrypt-hashed password) and signs it in. A **veteran** account gets its own empty profile and family checklist (family sharing starts OFF). A **family** account must give `veteranEmail`, the email of an existing veteran account, and follows only that veteran. **Employer** accounts own no profile; they must give a `company` and then manage that company's roles and applications.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 128
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "veteran",
+                      "employer",
+                      "family"
+                    ],
+                    "default": "veteran"
+                  },
+                  "veteranEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "description": "Required when role is family."
+                  },
+                  "company": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80,
+                    "description": "Required when role is employer. The company whose roles and applications the account manages."
+                  }
+                }
+              },
+              "examples": {
+                "veteran": {
+                  "summary": "New veteran",
+                  "value": {
+                    "name": "Meera K.",
+                    "email": "meera@example.com",
+                    "password": "a-long-password",
+                    "role": "veteran"
+                  }
+                },
+                "family": {
+                  "summary": "Family member",
+                  "value": {
+                    "name": "Ravi K.",
+                    "email": "ravi@example.com",
+                    "password": "a-long-password",
+                    "role": "family",
+                    "veteranEmail": "meera@example.com"
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": "Registered user",
@@ -905,6 +1735,16 @@
           },
           "400": {
             "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Family account: no veteran uses that email",
             "content": {
               "application/json": {
                 "schema": {
@@ -955,7 +1795,7 @@
         ],
         "operationId": "getCurrentUser",
         "summary": "Read the currently signed-in user",
-        "description": "Returns `{ user }` from the `sm_session` cookie, or `{ user: null }` when signed out.",
+        "description": "Returns `{ user }` (with `profileId`) from the `sm_session` cookie, or `{ user: null }` when signed out. A family account also gets `following.displayName`.",
         "responses": {
           "200": {
             "description": "Current session user",
@@ -973,14 +1813,257 @@
   },
   "components": {
     "securitySchemes": {
-      "DemoRole": {
+      "SessionCookie": {
         "type": "apiKey",
-        "in": "header",
-        "name": "x-demo-role",
-        "description": "Demo role: `veteran`, `employer` or `family`. Missing or unknown = `family`. This is NOT authentication; it demonstrates the cross-role rules."
+        "in": "cookie",
+        "name": "sm_session",
+        "description": "HttpOnly session cookie set by `/api/auth/login` or `/api/auth/register`. Identity and account type come only from this cookie."
       }
     },
     "schemas": {
+      "RoleInput": {
+        "type": "object",
+        "required": [
+          "title",
+          "location",
+          "sector",
+          "familyId",
+          "requiredSkills",
+          "salaryRangeLpa"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "location": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "sector": {
+            "type": "string",
+            "example": "Logistics"
+          },
+          "familyId": {
+            "$ref": "#/components/schemas/CivilianRoleFamily"
+          },
+          "requiredSkills": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 8,
+            "items": {
+              "type": "string"
+            }
+          },
+          "salaryRangeLpa": {
+            "type": "string",
+            "example": "10-15",
+            "description": "Lakh rupees per year, low-high, at most 200."
+          }
+        }
+      },
+      "ManagedRole": {
+        "type": "object",
+        "required": [
+          "job",
+          "applicants",
+          "newApplicants",
+          "invitesSent"
+        ],
+        "properties": {
+          "job": {
+            "$ref": "#/components/schemas/Job"
+          },
+          "applicants": {
+            "type": "integer"
+          },
+          "newApplicants": {
+            "type": "integer",
+            "description": "Applications still in SUBMITTED."
+          },
+          "invitesSent": {
+            "type": "integer"
+          }
+        }
+      },
+      "Applicant": {
+        "type": "object",
+        "required": [
+          "applicationId",
+          "status",
+          "appliedAt",
+          "updatedAt",
+          "job",
+          "scorePercent",
+          "matchedSkills",
+          "missingSkills",
+          "profile"
+        ],
+        "properties": {
+          "applicationId": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "SHORTLISTED",
+              "INTERVIEW",
+              "DECLINED",
+              "PLACED"
+            ]
+          },
+          "appliedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "job": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          },
+          "scorePercent": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "matchedSkills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "missingSkills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "profile": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              },
+              "civilianTitle": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "branch": {
+                "type": "string",
+                "enum": [
+                  "ARMY",
+                  "NAVY",
+                  "AIR_FORCE"
+                ]
+              },
+              "cadre": {
+                "type": "string",
+                "enum": [
+                  "OFFICER",
+                  "JCO",
+                  "OR"
+                ]
+              },
+              "yearsOfService": {
+                "type": "integer"
+              },
+              "competencies": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "bullets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "body",
+          "href",
+          "createdAt",
+          "read"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 3
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "INTERVIEW_INVITE",
+              "APPLICATION_UPDATE",
+              "INVITE_RESPONSE"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "example": "Interview invite: Supply Chain Operations Lead"
+          },
+          "body": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "example": "/jobs"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "read": {
+            "type": "boolean"
+          }
+        }
+      },
+      "NotificationsResponse": {
+        "type": "object",
+        "required": [
+          "notifications",
+          "unreadCount"
+        ],
+        "properties": {
+          "notifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          },
+          "unreadCount": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
       "Error": {
         "type": "object",
         "required": [
@@ -1483,6 +2566,8 @@
           "requiredSkills",
           "salaryRangeLpa",
           "verified",
+          "closed",
+          "postedByEmployer",
           "sourceType",
           "lastVerifiedAt",
           "zeroFeeVerified",
@@ -1541,6 +2626,14 @@
           },
           "verified": {
             "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Closed roles are hidden from veterans and take no applications or invites."
+          },
+          "postedByEmployer": {
+            "type": "boolean",
+            "description": "True for a role an employer account posted itself: not verified by SecondMission, fee status unverified."
           }
         }
       },
@@ -1913,7 +3006,9 @@
           "status": {
             "type": "string",
             "enum": [
-              "PLACED"
+              "PLACED",
+              "ACCEPTED",
+              "DECLINED"
             ]
           }
         }
@@ -1922,8 +3017,7 @@
         "type": "object",
         "required": [
           "applicationId",
-          "status",
-          "alreadyPlaced"
+          "status"
         ],
         "properties": {
           "applicationId": {
@@ -2093,7 +3187,8 @@
         "required": [
           "metrics",
           "context",
-          "saas"
+          "saas",
+          "catalog"
         ],
         "properties": {
           "metrics": {
@@ -2180,6 +3275,68 @@
               },
               "totalAnnualInr": {
                 "type": "integer"
+              }
+            }
+          },
+          "catalog": {
+            "type": "object",
+            "required": [
+              "jobsCount",
+              "coursesCount",
+              "totalListings",
+              "zeroFeeCount",
+              "zeroFeePercent",
+              "latestVerifiedAt",
+              "bySource"
+            ],
+            "properties": {
+              "jobsCount": {
+                "type": "integer"
+              },
+              "coursesCount": {
+                "type": "integer"
+              },
+              "totalListings": {
+                "type": "integer"
+              },
+              "zeroFeeCount": {
+                "type": "integer"
+              },
+              "zeroFeePercent": {
+                "type": "integer"
+              },
+              "latestVerifiedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bySource": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "sourceType",
+                    "label",
+                    "count"
+                  ],
+                  "properties": {
+                    "sourceType": {
+                      "type": "string",
+                      "enum": [
+                        "partner_feed",
+                        "dgr_reference",
+                        "curated_demo"
+                      ]
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  }
+                }
               }
             }
           }

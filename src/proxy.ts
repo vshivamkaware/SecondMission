@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_PATHS = ["/login", "/safeguards", "/how-it-works", "/api-docs"];
+import { isPublicPath } from "./lib/roles";
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -9,7 +9,7 @@ export function proxy(request: NextRequest) {
     pathname.startsWith("/api/") ||
     pathname.startsWith("/_next/") ||
     pathname === "/favicon.ico" ||
-    PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+    isPublicPath(pathname)
   ) {
     return NextResponse.next();
   }

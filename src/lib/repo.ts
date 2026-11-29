@@ -1,4 +1,7 @@
+import crypto from "node:crypto";
 import type {
+  AppNotification,
+  CatalogFreshness,
   FamilyTask,
   ImpactEventType,
   ImpactMetrics,
@@ -8,10 +11,9 @@ import type {
   VeteranProfile,
 } from "../types/domain";
 import { all, count, get, run } from "./db";
-import { DEMO_VETERAN_ID } from "./seed";
+import { summarizeProvenance } from "./provenance";
+import { FAMILY_TASKS } from "./seed";
 import type { ProfileDraftInput } from "./validate";
-
-export const ACTIVE_VETERAN_ID = DEMO_VETERAN_ID;
 
 const list = (value: string): string[] => JSON.parse(value) as string[];
 
@@ -55,13 +57,13 @@ function toProfile(r: ProfileRow): VeteranProfile {
   };
 }
 
-export function getProfile(id: string = ACTIVE_VETERAN_ID): VeteranProfile | undefined {
+export function getProfile(id: string): VeteranProfile | undefined {
   const row = get<ProfileRow>("SELECT * FROM veteran_profiles WHERE id = ?", id);
   return row ? toProfile(row) : undefined;
 }
 
 /** Saving edits always returns the profile to DRAFT and clears consent. */
-export function saveProfileDraft(input: ProfileDraftInput): VeteranProfile {
+export function saveProfileDraft(veteranId: string, input: ProfileDraftInput): VeteranProfile {
   run(
     `UPDATE veteran_profiles SET display_name = ?, branch = ?, cadre = ?, role_family = ?, years_of_service = ?,
        task_ids = ?, civilian_title = ?, summary = ?, competencies = ?, bullets = ?,
@@ -77,20 +79,20 @@ export function saveProfileDraft(input: ProfileDraftInput): VeteranProfile {
     JSON.stringify(input.competencies),
     JSON.stringify(input.bullets),
     new Date().toISOString(),
-    ACTIVE_VETERAN_ID,
+    veteranId,
   );
-  return getProfile() as VeteranProfile;
+  return getProfile(veteranId) as VeteranProfile;
 }
 
-export function setPublication(published: boolean): VeteranProfile {
+export function setPublication(veteranId: string, published: boolean): VeteranProfile {
   run(
     "UPDATE veteran_profiles SET status = ?, consent_given = ?, updated_at = ? WHERE id = ?",
     published ? "PUBLISHED" : "DRAFT",
     published ? 1 : 0,
     new Date().toISOString(),
-    ACTIVE_VETERAN_ID,
+    veteranId,
   );
-  return getProfile() as VeteranProfile;
+  return getProfile(veteranId) as VeteranProfile;
 }
 
 /** Only profiles that are published AND carry recorded consent are visible to employers. */
@@ -103,8 +105,36 @@ export function listPublishedProfiles(competency?: string): VeteranProfile[] {
   return profiles.filter((p) => p.competencies.some((c) => c.toLowerCase() === needle));
 }
 
-export function setFamilySharing(enabled: boolean): void {
-  run("UPDATE veteran_profiles SET share_family_progress = ? WHERE id = ?", enabled ? 1 : 0, ACTIVE_VETERAN_ID);
+export function setFamilySharing(veteranId: string, enabled: boolean): void {
+  run("UPDATE veteran_profiles SET share_family_progress = ? WHERE id = ?", enabled ? 1 : 0, veteranId);
+}
+
+/**
+ * Creates the empty profile and family checklist for a newly registered veteran. Every account owns its own rows:
+ * ids are generated, family task ids carry the profile suffix so they never collide, and family sharing starts OFF.
+ */
+export function createVeteranProfile(displayName: string): string {
+  const suffix = crypto.randomUUID().replace(/-/g, "").slice(0, 10);
+  const id = `vet-${suffix}`;
+  run(
+    `INSERT INTO veteran_profiles (id, display_name, branch, cadre, role_family, years_of_service, share_family_progress, updated_at)
+     VALUES (?, ?, 'ARMY', 'JCO', 'LOGISTICS_CONVOY', 0, 0, ?)`,
+    id,
+    displayName.slice(0, 60),
+    new Date().toISOString(),
+  );
+  FAMILY_TASKS.forEach(([taskId, category, title, detail], order) => {
+    run(
+      "INSERT INTO family_tasks (id, veteran_id, category, title, detail, done, sort_order) VALUES (?,?,?,?,?,0,?)",
+      `${taskId}-${suffix}`,
+      id,
+      category,
+      title,
+      detail,
+      order,
+    );
+  });
+  return id;
 }
 
 // ---------- catalogue ----------
@@ -123,10 +153,12 @@ interface JobRow {
   last_verified_at: string;
   zero_fee_verified: number;
   source_url: string | null;
+  closed: number;
+  owner_user_id: string | null;
 }
 
-export function listJobs(): Job[] {
-  return all<JobRow>("SELECT * FROM jobs ORDER BY id").map((r) => ({
+export function toJob(r: JobRow): Job {
+  return {
     id: r.id,
     title: r.title,
     employer: r.employer,
@@ -140,11 +172,22 @@ export function listJobs(): Job[] {
     lastVerifiedAt: r.last_verified_at,
     zeroFeeVerified: r.zero_fee_verified === 1,
     sourceUrl: r.source_url ?? null,
-  }));
+    closed: r.closed === 1,
+    postedByEmployer: r.owner_user_id !== null,
+  };
 }
 
+export type { JobRow };
+
+/** Open roles by default; pass includeClosed for the employer's own management view. */
+export function listJobs(options: { includeClosed?: boolean } = {}): Job[] {
+  const where = options.includeClosed ? "" : " WHERE closed = 0";
+  return all<JobRow>(`SELECT * FROM jobs${where} ORDER BY id`).map(toJob);
+}
+
+/** True only for an existing job that is still open for applications and invites. */
 export function jobExists(id: string): boolean {
-  return count("SELECT COUNT(*) AS n FROM jobs WHERE id = ?", id) > 0;
+  return count("SELECT COUNT(*) AS n FROM jobs WHERE id = ? AND closed = 0", id) > 0;
 }
 
 interface CourseRow {
@@ -212,22 +255,31 @@ export function mentorExists(id: string): boolean {
 export type ApplicationKind = "APPLICATION" | "EMPLOYER_INVITE";
 
 /** Returns true when a new row was created, false when it already existed. */
-export function createApplication(jobId: string, veteranId: string, kind: ApplicationKind): boolean {
+/** actorId is the employer account for an invite and empty for a veteran's own application. */
+export function createApplication(jobId: string, veteranId: string, kind: ApplicationKind, actorId = ""): boolean {
   const result = run(
-    "INSERT OR IGNORE INTO applications (job_id, veteran_id, kind, created_at) VALUES (?,?,?,?)",
+    "INSERT OR IGNORE INTO applications (job_id, veteran_id, kind, created_at, updated_at, actor_id) VALUES (?,?,?,?,?,?)",
     jobId,
     veteranId,
     kind,
     new Date().toISOString(),
+    new Date().toISOString(),
+    actorId,
   );
   return result.changes > 0;
 }
 
-export function listApplications(veteranId: string, kind: ApplicationKind): { id: number; jobId: string; status: string }[] {
+/** Pass actorId to see only the invites one employer account sent. */
+export function listApplications(
+  veteranId: string,
+  kind: ApplicationKind,
+  actorId?: string,
+): { id: number; jobId: string; status: string }[] {
   return all<{ id: number; job_id: string; status: string }>(
-    "SELECT id, job_id, status FROM applications WHERE veteran_id = ? AND kind = ? ORDER BY id",
+    `SELECT id, job_id, status FROM applications WHERE veteran_id = ? AND kind = ?${actorId === undefined ? "" : " AND actor_id = ?"} ORDER BY id`,
     veteranId,
     kind,
+    ...(actorId === undefined ? [] : [actorId]),
   ).map((r) => ({ id: Number(r.id), jobId: r.job_id, status: r.status }));
 }
 
@@ -239,8 +291,23 @@ export function markPlaced(applicationId: number, veteranId: string): { jobId: s
     veteranId,
   );
   if (!row) return undefined;
-  if (row.status !== "PLACED") run("UPDATE applications SET status = 'PLACED' WHERE id = ?", applicationId);
+  if (row.status !== "PLACED") run("UPDATE applications SET status = 'PLACED', updated_at = ? WHERE id = ?", new Date().toISOString(), applicationId);
   return { jobId: row.job_id, alreadyPlaced: row.status === "PLACED" };
+}
+
+export type InviteResponse = { ok: true; jobId: string } | { ok: false; status: number; error: string };
+
+/** The veteran answers one of their own employer invites. Only an open (not yet answered) invite can be answered. */
+export function respondToInvite(applicationId: number, veteranId: string, to: "ACCEPTED" | "DECLINED"): InviteResponse {
+  const row = get<{ job_id: string; status: string }>(
+    "SELECT job_id, status FROM applications WHERE id = ? AND veteran_id = ? AND kind = 'EMPLOYER_INVITE'",
+    applicationId,
+    veteranId,
+  );
+  if (!row) return { ok: false, status: 404, error: "Invite not found." };
+  if (row.status !== "SUBMITTED") return { ok: false, status: 409, error: "This invite has already been answered." };
+  run("UPDATE applications SET status = ?, updated_at = ? WHERE id = ?", to, new Date().toISOString(), applicationId);
+  return { ok: true, jobId: row.job_id };
 }
 
 export function createMentorRequest(mentorId: string, veteranId: string, message: string): boolean {
@@ -307,6 +374,22 @@ export function impactContext(): { verifiedEmployers: number; publishedProfiles:
   };
 }
 
+/** Summarizes source provenance and verification freshness across all open jobs and reskilling courses. */
+export function catalogFreshness(): CatalogFreshness {
+  const jobs = listJobs();
+  const courses = listCourses();
+  const summary = summarizeProvenance([...jobs, ...courses]);
+  return {
+    jobsCount: jobs.length,
+    coursesCount: courses.length,
+    totalListings: summary.total,
+    zeroFeeCount: summary.zeroFeeCount,
+    zeroFeePercent: summary.zeroFeePercent,
+    latestVerifiedAt: summary.latestVerifiedAt,
+    bySource: summary.bySource,
+  };
+}
+
 // ---------- family hub ----------
 
 interface FamilyRow {
@@ -330,4 +413,113 @@ export function setFamilyTaskDone(taskId: string, veteranId: string, done: boole
     run("UPDATE family_tasks SET done = ? WHERE id = ? AND veteran_id = ?", done ? 1 : 0, taskId, veteranId)
       .changes > 0
   );
+}
+
+export interface SentInvite {
+  id: number;
+  veteranId: string;
+  veteranName: string;
+  jobId: string;
+  jobTitle: string;
+  employer: string;
+  status: string;
+  createdAt: string;
+}
+
+/** The interview invites one employer account has sent, newest first. Never includes another employer's invites. */
+export function listInvitesSentBy(actorId: string): SentInvite[] {
+  return all<{
+    id: number;
+    veteran_id: string;
+    display_name: string;
+    job_id: string;
+    title: string;
+    employer: string;
+    status: string;
+    created_at: string;
+  }>(
+    `SELECT a.id, a.veteran_id, p.display_name, a.job_id, j.title, j.employer, a.status, a.created_at
+     FROM applications a
+     JOIN veteran_profiles p ON p.id = a.veteran_id
+     JOIN jobs j ON j.id = a.job_id
+     WHERE a.kind = 'EMPLOYER_INVITE' AND a.actor_id = ?
+     ORDER BY a.id DESC`,
+    actorId,
+  ).map((r) => ({
+    id: Number(r.id),
+    veteranId: r.veteran_id,
+    veteranName: r.display_name,
+    jobId: r.job_id,
+    jobTitle: r.title,
+    employer: r.employer,
+    status: r.status,
+    createdAt: r.created_at,
+  }));
+}
+
+// ---------- notifications ----------
+
+export function getJob(id: string): Job | undefined {
+  const row = get<JobRow>("SELECT * FROM jobs WHERE id = ?", id);
+  return row ? toJob(row) : undefined;
+}
+
+interface NotificationRow {
+  id: number;
+  kind: AppNotification["kind"];
+  title: string;
+  body: string;
+  href: string;
+  created_at: string;
+  read_at: string | null;
+}
+
+/** Idempotent per (veteran, kind, refKey): returns true only when a new alert was created. */
+export function createNotification(
+  veteranId: string,
+  n: { kind: AppNotification["kind"]; title: string; body: string; href: string; refKey: string },
+): boolean {
+  return (
+    run(
+      "INSERT OR IGNORE INTO notifications (veteran_id, kind, title, body, href, ref_key, created_at) VALUES (?,?,?,?,?,?,?)",
+      veteranId,
+      n.kind,
+      n.title,
+      n.body,
+      n.href,
+      n.refKey,
+      new Date().toISOString(),
+    ).changes > 0
+  );
+}
+
+/** A veteran's own alerts, newest first. */
+export function listNotifications(veteranId: string, limit = 50): AppNotification[] {
+  return all<NotificationRow>(
+    "SELECT id, kind, title, body, href, created_at, read_at FROM notifications WHERE veteran_id = ? ORDER BY id DESC LIMIT ?",
+    veteranId,
+    limit,
+  ).map((r) => ({
+    id: Number(r.id),
+    kind: r.kind,
+    title: r.title,
+    body: r.body,
+    href: r.href,
+    createdAt: r.created_at,
+    read: r.read_at !== null,
+  }));
+}
+
+export function countUnreadNotifications(veteranId: string): number {
+  return count("SELECT COUNT(*) AS n FROM notifications WHERE veteran_id = ? AND read_at IS NULL", veteranId);
+}
+
+/** Marks one alert (by id) or all of a veteran's alerts as read. Never touches another veteran's rows. */
+export function markNotificationsRead(veteranId: string, id?: number): void {
+  const now = new Date().toISOString();
+  if (id === undefined) {
+    run("UPDATE notifications SET read_at = ? WHERE veteran_id = ? AND read_at IS NULL", now, veteranId);
+  } else {
+    run("UPDATE notifications SET read_at = ? WHERE id = ? AND veteran_id = ? AND read_at IS NULL", now, id, veteranId);
+  }
 }

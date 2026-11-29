@@ -131,6 +131,9 @@ const JOBS = [
   ["job-delhivery-planning", "Demand & Network Planning Analyst", "Delhivery", "Gurugram", "Logistics", "SUPPLY_CHAIN", ["Demand Forecasting", "Route Optimization", "Data Analysis", "Logistics Planning", "ERP Systems"], "9–14"],
   ["job-itc-qms", "Quality Systems Manager", "ITC", "Bengaluru", "FMCG Manufacturing", "MANUFACTURING_OPS", ["Quality Management Systems", "Root Cause Analysis", "Compliance Auditing", "Lean Process Improvement", "Team Leadership"], "12–18"],
   ["job-wipro-bcp", "Business Continuity & Security Operations Lead", "Wipro", "Pune", "IT Services", "CYBERSECURITY", ["Business Continuity Planning", "Security Operations Monitoring", "Access Control", "Risk Assessment", "Incident Response"], "13–20"],
+  ["job-tatalogistics-transport", "Regional Transport Manager", "Tata Logistics", "Nagpur", "Logistics", "SUPPLY_CHAIN", ["Fleet Management", "Logistics Planning", "Team Leadership", "Route Optimization", "Documentation & Compliance"], "11–17"],
+  ["job-tatalogistics-wh", "Warehouse & Inventory Lead", "Tata Logistics", "Bhiwandi", "Logistics", "SUPPLY_CHAIN", ["Warehouse Operations", "Inventory Management", "ERP Systems", "Team Leadership", "Safety Compliance"], "9–14"],
+  ["job-tatalogistics-safety", "Fleet Safety & Compliance Officer", "Tata Logistics", "Pune", "Logistics", "FACILITIES_EHS", ["Safety Compliance", "Fleet Management", "Risk Assessment", "Documentation & Compliance", "Training & Development"], "8–13"],
   ["job-lt-contracts", "Contracts & Vendor Manager", "Larsen & Toubro", "Mumbai", "Infrastructure", "PROGRAM_MANAGEMENT", ["Contract Management", "Stakeholder Management", "Vendor Management", "Budgeting", "Risk Assessment"], "15–22"],
 ] as const;
 
@@ -163,7 +166,7 @@ const MENTORS = [
   ["mentor-iaf-ld", "Ramesh P.", "AIR_FORCE", "Training & Admin (JCO)", "Learning & Development Manager", "Infosys", ["Training & Development", "HR Administration", "Data Analysis"], "Moved from personnel and training administration into corporate L&D."],
 ] as const;
 
-const FAMILY_TASKS = [
+export const FAMILY_TASKS = [
   ["fam-housing", "HOUSING", "Plan relocation and housing", "Shortlist the post-service city, compare rent versus purchase, and book a relocation date."],
   ["fam-school", "SCHOOLING", "Arrange children's school transfer", "Collect transfer certificates and apply to schools in the new city before the academic session."],
   ["fam-echs", "HEALTHCARE", "Enrol family in ECHS", "Apply for ECHS membership and smart cards for the veteran and dependants at the nearest polyclinic."],
@@ -258,6 +261,10 @@ export function seedDatabase(db: DatabaseSync): void {
     userStmt.run("user-vet", "Rajesh N.", "rajesh.veteran@secondmission.in", demoPassHash, "veteran", NOW);
     userStmt.run("user-emp", "Priya Menon (Employer)", "hr@tatalogistics.in", demoPassHash, "employer", NOW);
     userStmt.run("user-fam", "Sunita N. (Family)", "sunita.family@secondmission.in", demoPassHash, "family", NOW);
+    // The demo employer works for Tata Logistics, which owns three seeded roles.
+    db.prepare("UPDATE users SET company = 'Tata Logistics' WHERE id = 'user-emp' AND company IS NULL").run();
+    // Demo accounts: the veteran owns the demo profile and the family member follows that same veteran.
+    db.prepare("UPDATE users SET profile_id = ? WHERE id IN ('user-vet','user-fam') AND profile_id IS NULL").run(DEMO_VETERAN_ID);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");

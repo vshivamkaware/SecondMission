@@ -1,6 +1,10 @@
 import { FamilyHub } from "@/components/FamilyHub";
+import { requirePageUser } from "@/lib/session";
 
-export default function FamilyHubPage() {
+export const dynamic = "force-dynamic";
+
+export default async function FamilyHubPage() {
+  await requirePageUser("veteran");
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="max-w-3xl">

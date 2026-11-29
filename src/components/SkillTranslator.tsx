@@ -38,7 +38,7 @@ export function SkillTranslator({ initial, onApply }: Props) {
     setError(null);
     setNotice(null);
     try {
-      const response = await api<TranslateResponse>("veteran", "/api/translate", { method: "POST", body: form });
+      const response = await api<TranslateResponse>("/api/translate", { method: "POST", body: form });
       const next = response.opsec.safe
         ? form
         : { ...form, accomplishments: response.opsec.redactedAccomplishments };

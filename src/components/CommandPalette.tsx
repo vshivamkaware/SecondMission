@@ -3,22 +3,23 @@
 import { CornerDownLeft, Search } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ALL_NAV_ITEMS, NAV_GROUPS, filterNavItems, isHomeHashLink, type NavItem } from "@/lib/nav";
-
-const GROUP_OF = new Map(NAV_GROUPS.flatMap((g) => g.items.map((i) => [i.href, g.label] as const)));
+import { filterNavItems, isHomeHashLink, navGroupsFor, type NavItem } from "@/lib/nav";
+import type { DemoRole } from "@/types/domain";
 
 /**
  * Quick-jump palette (Ctrl/Cmd + K). Mounted only while open, so its search state resets every time.
  * Implements the combobox + listbox pattern: arrows move, Enter opens, Escape closes.
  */
-export function CommandPalette({ onClose }: { onClose: () => void }) {
+export function CommandPalette({ onClose, role }: { onClose: () => void; role: DemoRole | null }) {
   const ref = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
-  const results = useMemo(() => filterNavItems(ALL_NAV_ITEMS, query), [query]);
+  const groups = useMemo(() => navGroupsFor(role), [role]);
+  const groupOf = useMemo(() => new Map(groups.flatMap((g) => g.items.map((i) => [i.href, g.label] as const))), [groups]);
+  const results = useMemo(() => filterNavItems(groups.flatMap((g) => g.items), query), [groups, query]);
   const activeIndex = Math.min(active, Math.max(results.length - 1, 0));
   const optionId = (i: number): string => `palette-option-${i}`;
 
@@ -111,7 +112,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
                 <span className="block truncate text-sm font-semibold">{item.label}</span>
                 <span className="block truncate text-xs text-slate-ink">{item.description}</span>
               </span>
-              <span className="badge-muted shrink-0">{GROUP_OF.get(item.href)}</span>
+              <span className="badge-muted shrink-0">{groupOf.get(item.href)}</span>
             </li>
           ))}
         </ul>

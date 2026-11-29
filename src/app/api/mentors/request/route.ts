@@ -1,10 +1,11 @@
-import { fail, getDemoRole, ok, readJson } from "@/lib/http";
+import { authorizeVeteran, fail, ok, readJson } from "@/lib/http";
 import { scanForSensitiveContent } from "@/lib/opsec";
-import { ACTIVE_VETERAN_ID, createMentorRequest, logImpact, mentorExists } from "@/lib/repo";
+import { createMentorRequest, logImpact, mentorExists } from "@/lib/repo";
 import { asObject, parseId, parseMessage } from "@/lib/validate";
 
 export async function POST(request: Request): Promise<Response> {
-  if (getDemoRole(request) !== "veteran") return fail(403, "Only the veteran can request a mentor intro.");
+  const actor = authorizeVeteran(request, "Only the veteran can request a mentor intro.");
+  if (actor instanceof Response) return actor;
   const body = asObject(await readJson(request));
   const mentorId = parseId(body?.mentorId);
   if (!body || !mentorId || !mentorExists(mentorId)) return fail(400, "mentorId must reference a mentor.");
@@ -16,7 +17,7 @@ export async function POST(request: Request): Promise<Response> {
     return fail(422, "Message contains sensitive content. Redact flagged terms before sending.", { findings: scan.findings });
   }
 
-  const created = createMentorRequest(mentorId, ACTIVE_VETERAN_ID, message);
-  logImpact("MENTOR_REQUESTED", ACTIVE_VETERAN_ID, mentorId);
+  const created = createMentorRequest(mentorId, actor.veteranId, message);
+  logImpact("MENTOR_REQUESTED", actor.veteranId, mentorId);
   return ok({ created, mentorId }, created ? 201 : 200);
 }

@@ -3,6 +3,20 @@ import path from "node:path";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { seedDatabase } from "./seed";
 
+const APPLICATIONS_DDL = `
+CREATE TABLE applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
+  kind TEXT NOT NULL CHECK (kind IN ('APPLICATION','EMPLOYER_INVITE')),
+  status TEXT NOT NULL DEFAULT 'SUBMITTED',
+  created_at TEXT NOT NULL,
+  actor_id TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL DEFAULT '',
+  UNIQUE (job_id, veteran_id, kind, actor_id)
+);
+`;
+
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS veteran_profiles (
   id TEXT PRIMARY KEY,
@@ -35,7 +49,9 @@ CREATE TABLE IF NOT EXISTS jobs (
   source_type TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed')),
   last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
   zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1)),
-  source_url TEXT
+  source_url TEXT,
+  closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1)),
+  owner_user_id TEXT
 );
 
 CREATE TABLE IF NOT EXISTS reskilling_courses (
@@ -72,16 +88,7 @@ CREATE TABLE IF NOT EXISTS mentorship_requests (
   UNIQUE (mentor_id, veteran_id)
 );
 
-CREATE TABLE IF NOT EXISTS applications (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  job_id TEXT NOT NULL REFERENCES jobs(id),
-  veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
-  kind TEXT NOT NULL CHECK (kind IN ('APPLICATION','EMPLOYER_INVITE')),
-  status TEXT NOT NULL DEFAULT 'SUBMITTED',
-  created_at TEXT NOT NULL,
-  UNIQUE (job_id, veteran_id, kind)
-);
-
+${APPLICATIONS_DDL.replace("CREATE TABLE", "CREATE TABLE IF NOT EXISTS")}
 CREATE TABLE IF NOT EXISTS family_tasks (
   id TEXT PRIMARY KEY,
   veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
@@ -107,7 +114,9 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('veteran','employer','family')),
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  profile_id TEXT REFERENCES veteran_profiles(id),
+  company TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sessions (
@@ -119,10 +128,30 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 CREATE INDEX IF NOT EXISTS idx_profiles_status ON veteran_profiles(status);
 CREATE INDEX IF NOT EXISTS idx_family_vet ON family_tasks(veteran_id);
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  veteran_id TEXT NOT NULL REFERENCES veteran_profiles(id),
+  kind TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  href TEXT NOT NULL DEFAULT '/jobs',
+  ref_key TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  read_at TEXT,
+  UNIQUE (veteran_id, kind, ref_key)
+);
+
 CREATE INDEX IF NOT EXISTS idx_impact_type ON impact_events(type);
+CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, read_at);
 `;
 
-type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync };
+/**
+ * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
+ * this a handle opened by older code would never receive the new migration and queries would fail.
+ */
+const SCHEMA_VERSION = 5;
+
+type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
 function resolveDbPath(): string {
   return process.env.SECONDMISSION_DB ?? path.join(process.cwd(), "data", "secondmission.db");
@@ -151,12 +180,50 @@ export function migrateSchema(db: DatabaseSync): void {
   }
   // Optional link to the original listing, set only by the offline job-sync CLI.
   if (!hasColumn(db, "jobs", "source_url")) db.exec("ALTER TABLE jobs ADD COLUMN source_url TEXT");
+
+  // Account ownership: a veteran owns one profile; a family member is linked to the veteran they follow.
+  if (!hasColumn(db, "users", "profile_id")) db.exec("ALTER TABLE users ADD COLUMN profile_id TEXT REFERENCES veteran_profiles(id)");
+
+  // Employer invites are per employer account, so the uniqueness key gains actor_id (SQLite cannot alter a constraint).
+  if (!hasColumn(db, "applications", "actor_id")) {
+    db.exec("BEGIN");
+    try {
+      db.exec("ALTER TABLE applications RENAME TO applications_old");
+      db.exec(APPLICATIONS_DDL);
+      db.exec(
+        "INSERT INTO applications (id, job_id, veteran_id, kind, status, created_at, actor_id, updated_at) SELECT id, job_id, veteran_id, kind, status, created_at, '', created_at FROM applications_old",
+      );
+      db.exec("DROP TABLE applications_old");
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  // Employer workspace: a company on employer accounts, open/closed and ownership on jobs, and a last-change time on applications.
+  if (!hasColumn(db, "users", "company")) db.exec("ALTER TABLE users ADD COLUMN company TEXT");
+  if (!hasColumn(db, "jobs", "closed")) db.exec("ALTER TABLE jobs ADD COLUMN closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))");
+  if (!hasColumn(db, "jobs", "owner_user_id")) db.exec("ALTER TABLE jobs ADD COLUMN owner_user_id TEXT");
+  if (!hasColumn(db, "applications", "updated_at")) db.exec("ALTER TABLE applications ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''");
+  db.exec("UPDATE applications SET updated_at = created_at WHERE updated_at = ''");
 }
 
 /** Creates missing tables, then upgrades older databases in place. */
 export function initializeSchema(db: DatabaseSync): void {
   db.exec(SCHEMA);
   migrateSchema(db);
+  // Invites sent before notifications existed still reach the veteran. Idempotent (unique per veteran, kind and invite).
+  db.exec(`
+    INSERT OR IGNORE INTO notifications (veteran_id, kind, title, body, href, ref_key, created_at)
+    SELECT a.veteran_id, 'INTERVIEW_INVITE', 'Interview invite: ' || j.title,
+           COALESCE(u.name, 'A verified employer') || ' invited you to interview for ' || j.title || ' at ' || j.employer || '. Review the role and your skill match.',
+           '/jobs', a.job_id || ':' || a.actor_id, a.created_at
+    FROM applications a
+    JOIN jobs j ON j.id = a.job_id
+    LEFT JOIN users u ON u.id = a.actor_id
+    WHERE a.kind = 'EMPLOYER_INVITE'
+  `);
 }
 
 function openDatabase(): DatabaseSync {
@@ -175,7 +242,18 @@ function openDatabase(): DatabaseSync {
 /** Lazy singleton, cached on globalThis so Next.js dev HMR reuses one handle. */
 export function getDb(): DatabaseSync {
   const g = globalThis as DbGlobal;
-  g.__secondMissionDb ??= openDatabase();
+  if (g.__secondMissionDb && g.__secondMissionDbVersion !== SCHEMA_VERSION) {
+    try {
+      g.__secondMissionDb.close();
+    } catch {
+      // already closed
+    }
+    g.__secondMissionDb = undefined;
+  }
+  if (!g.__secondMissionDb) {
+    g.__secondMissionDb = openDatabase();
+    g.__secondMissionDbVersion = SCHEMA_VERSION;
+  }
   return g.__secondMissionDb;
 }
 

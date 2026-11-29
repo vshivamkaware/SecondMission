@@ -1,17 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { ALL_NAV_ITEMS, NAV_GROUPS, filterNavItems, isHomeHashLink, resolveNavHref } from "../nav";
+import { ALL_NAV_ITEMS, NAV_GROUPS, filterNavItems, isHomeHashLink, navGroupsFor, resolveNavHref } from "../nav";
 import { resolveWorkspaceHash } from "../workspace-hash";
 
 describe("navigation model", () => {
-  it("keeps the four demo roles, with their exact labels, as the first group", () => {
+  it("keeps the workspace entry points, with their exact labels, as the first group", () => {
     const roles = NAV_GROUPS[0];
-    expect(roles.ariaLabel).toBe("Demo role switcher");
+    expect(roles.ariaLabel).toBe("Your workspace");
     expect(roles.items.map((i) => [i.label, i.href])).toEqual([
-      ["Veteran Workspace", "/"],
-      ["Verified Employer Portal", "/employer"],
+      ["Veteran Workspace", "/workspace"],
+      ["Employer Dashboard", "/employer"],
       ["Family View", "/family"],
       ["Impact & SaaS Metrics", "/impact"],
     ]);
+  });
+
+  it("shows each account type only its own workspace, never another role's pages", () => {
+    const hrefs = (role: Parameters<typeof navGroupsFor>[0]) => navGroupsFor(role).flatMap((g) => g.items.map((i) => i.href));
+    expect(hrefs("veteran")).toEqual(expect.arrayContaining(["/workspace", "/translator", "/resume", "/jobs", "/family-hub"]));
+    expect(hrefs("veteran")).not.toContain("/employer");
+    expect(hrefs("veteran")).not.toContain("/family");
+    expect(hrefs("employer")).toEqual(["/employer", "/employer/candidates", "/employer/applications", "/employer/invites", "/employer/roles"]);
+    expect(hrefs("employer")).not.toContain("/translator");
+    expect(hrefs("employer")).not.toContain("/workspace");
+    expect(hrefs("family")).toEqual(["/family"]);
+    expect(hrefs("family")).not.toContain("/family-hub");
+    // The public trust pages live in the signed-out top bar, so no signed-in account sees a "Trust & developers" group.
+    for (const role of ["veteran", "employer", "family"] as const) {
+      expect(hrefs(role), role).not.toEqual(expect.arrayContaining(["/safeguards"]));
+      expect(hrefs(role), role).not.toContain("/how-it-works");
+      expect(hrefs(role), role).not.toContain("/api-docs");
+      expect(hrefs(role), role).not.toContain("/impact");
+      expect(navGroupsFor(role).map((g) => g.id), role).not.toContain("trust");
+    }
+    // Signed-out visitors see only the public pages.
+    expect(hrefs(null)).toEqual(["/impact", "/safeguards", "/how-it-works", "/api-docs"]);
   });
 
   it("has unique hrefs and labels, and names every landmark", () => {
@@ -55,7 +77,7 @@ describe("command palette search", () => {
   });
 
   it("matches labels, descriptions and keywords case-insensitively", () => {
-    expect(find("EMPLOYER")[0]).toBe("Verified Employer Portal");
+    expect(find("EMPLOYER")[0]).toBe("Employer Dashboard");
     expect(find("openapi")).toEqual(["API Documentation"]);
     expect(find("sparsh")).toContain("Family Hub");
     expect(find("courses")[0]).toBe("Reskilling Pathways");

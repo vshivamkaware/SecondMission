@@ -3,6 +3,8 @@
  * all render from NAV_GROUPS, so they can never disagree. Pure data and functions (no React).
  */
 
+import type { DemoRole } from "../types/domain";
+
 export type NavIcon =
   | "user"
   | "briefcase"
@@ -14,7 +16,9 @@ export type NavIcon =
   | "handshake"
   | "shield"
   | "workflow"
-  | "book";
+  | "book"
+  | "bell"
+  | "send";
 
 export interface NavItem {
   href: string;
@@ -24,6 +28,10 @@ export interface NavItem {
   icon: NavIcon;
   /** Extra words the palette search should match. */
   keywords: string[];
+  /** Account types that see this item; omitted means everyone, including signed-out visitors. */
+  roles?: readonly DemoRole[];
+  /** Shown to signed-out visitors only (the public top bar covers them); a signed-in account does not need them in its menu. */
+  signedOutOnly?: boolean;
 }
 
 export interface NavGroup {
@@ -37,14 +45,24 @@ export interface NavGroup {
 export const NAV_GROUPS: NavGroup[] = [
   {
     id: "roles",
-    label: "Demo roles",
-    // Kept from the original role switcher so existing docs, tests and scripts keep working.
-    ariaLabel: "Demo role switcher",
+    label: "Your workspace",
+    ariaLabel: "Your workspace",
     items: [
-      { href: "/", label: "Veteran Workspace", description: "Translate experience, build and publish your resume", icon: "user", keywords: ["home", "veteran", "dashboard"] },
-      { href: "/employer", label: "Verified Employer Portal", description: "Browse consented profiles and send interview invites", icon: "briefcase", keywords: ["employer", "recruiter", "hiring", "invite"] },
-      { href: "/family", label: "Family View", description: "Read-only transition checklist, if the veteran shares it", icon: "users", keywords: ["family", "checklist", "spouse"] },
-      { href: "/impact", label: "Impact & SaaS Metrics", description: "Live outcomes, revenue model and responsible-design audit", icon: "chart", keywords: ["impact", "metrics", "kpi", "saas", "analytics"] },
+      { href: "/workspace", label: "Veteran Workspace", description: "Translate experience, build and publish your resume", icon: "user", keywords: ["home", "veteran", "dashboard"], roles: ["veteran"] },
+      { href: "/employer", label: "Employer Dashboard", description: "Applications, invites and hiring activity at a glance", icon: "briefcase", keywords: ["employer", "recruiter", "hiring", "invite"], roles: ["employer"] },
+      { href: "/family", label: "Family View", description: "Read-only transition checklist, if the veteran shares it", icon: "users", keywords: ["family", "checklist", "spouse"], roles: ["family"] },
+      { href: "/impact", label: "Impact & SaaS Metrics", description: "Live outcomes, revenue model and responsible-design audit", icon: "chart", keywords: ["impact", "metrics", "kpi", "saas", "analytics"], signedOutOnly: true },
+    ],
+  },
+  {
+    id: "hiring",
+    label: "Hiring",
+    ariaLabel: "Hiring tools",
+    items: [
+      { href: "/employer/candidates", label: "Candidates", description: "Browse consented profiles and send invites", icon: "users", keywords: ["candidates", "veterans", "profiles", "search", "invite"], roles: ["employer"] },
+      { href: "/employer/applications", label: "Applications", description: "Review, shortlist and decline applicants", icon: "file", keywords: ["applications", "applicants", "shortlist", "pipeline"], roles: ["employer"] },
+      { href: "/employer/invites", label: "Invites", description: "Interview invites you sent and replies", icon: "send", keywords: ["invites", "interview", "replies"], roles: ["employer"] },
+      { href: "/employer/roles", label: "Job Roles", description: "Post, close and reopen your roles", icon: "briefcase", keywords: ["roles", "jobs", "post", "openings", "listings"], roles: ["employer"] },
     ],
   },
   {
@@ -52,12 +70,13 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Workspace shortcuts",
     ariaLabel: "Workspace shortcuts",
     items: [
-      { href: "/translator", label: "Skill Translator", description: "Step 1: OPSEC-guarded input", icon: "languages", keywords: ["translate", "translator", "opsec", "input"] },
-      { href: "/resume", label: "Resume Studio", description: "Step 3: consent, ATS resume, print and copy", icon: "file", keywords: ["resume", "cv", "ats", "publish", "consent", "print"] },
-      { href: "/jobs", label: "Verified Jobs", description: "Step 4: matches, skill gaps and reskilling bridge", icon: "briefcase", keywords: ["jobs", "matches", "apply", "gaps"] },
-      { href: "/reskilling", label: "Reskilling Pathways", description: "Courses that close your skill gaps", icon: "graduation", keywords: ["courses", "training", "dgr", "certification", "pathway"] },
-      { href: "/mentors", label: "Veteran Mentors", description: "Request an intro to a mentor", icon: "handshake", keywords: ["mentor", "intro", "guidance"] },
-      { href: "/family-hub", label: "Family Hub", description: "Your checklist and the family sharing lock", icon: "users", keywords: ["family", "sharing", "lock", "echs", "sparsh", "privacy"] },
+      { href: "/notifications", label: "Notifications", description: "Interview invites and alerts sent to you", icon: "bell", keywords: ["notifications", "invites", "alerts", "inbox", "interview"], roles: ["veteran"] },
+      { href: "/translator", label: "Skill Translator", description: "Step 1: OPSEC-guarded input", icon: "languages", keywords: ["translate", "translator", "opsec", "input"], roles: ["veteran"] },
+      { href: "/resume", label: "Resume Studio", description: "Step 3: consent, ATS resume, print and copy", icon: "file", keywords: ["resume", "cv", "ats", "publish", "consent", "print"], roles: ["veteran"] },
+      { href: "/jobs", label: "Verified Jobs", description: "Step 4: matches, skill gaps and reskilling bridge", icon: "briefcase", keywords: ["jobs", "matches", "apply", "gaps"], roles: ["veteran"] },
+      { href: "/reskilling", label: "Reskilling Pathways", description: "Courses that close your skill gaps", icon: "graduation", keywords: ["courses", "training", "dgr", "certification", "pathway"], roles: ["veteran"] },
+      { href: "/mentors", label: "Veteran Mentors", description: "Request an intro to a mentor", icon: "handshake", keywords: ["mentor", "intro", "guidance"], roles: ["veteran"] },
+      { href: "/family-hub", label: "Family Hub", description: "Your checklist and the family sharing lock", icon: "users", keywords: ["family", "sharing", "lock", "echs", "sparsh", "privacy"], roles: ["veteran"] },
     ],
   },
   {
@@ -65,12 +84,20 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Trust & developers",
     ariaLabel: "Trust and developer links",
     items: [
-      { href: "/safeguards", label: "Safeguards", description: "OPSEC, consent and demo-data transparency", icon: "shield", keywords: ["opsec", "privacy", "responsible", "safety", "consent", "demo data"] },
-      { href: "/how-it-works", label: "How it works", description: "The four-step flow", icon: "workflow", keywords: ["guide", "help", "steps", "overview"] },
-      { href: "/api-docs", label: "API Documentation", description: "OpenAPI 3.1 explorer with Try it out", icon: "book", keywords: ["api", "openapi", "swagger", "docs", "developer"] },
+      { href: "/safeguards", label: "Safeguards", description: "OPSEC, consent and demo-data transparency", icon: "shield", keywords: ["opsec", "privacy", "responsible", "safety", "consent", "demo data"], signedOutOnly: true },
+      { href: "/how-it-works", label: "How it works", description: "The four-step flow", icon: "workflow", keywords: ["guide", "help", "steps", "overview"], signedOutOnly: true },
+      { href: "/api-docs", label: "API Documentation", description: "OpenAPI 3.1 explorer with Try it out", icon: "book", keywords: ["api", "openapi", "swagger", "docs", "developer"], signedOutOnly: true },
     ],
   },
 ];
+
+/** Menu groups for an account type; signed-out visitors (null) see only the public trust pages; signed-in accounts never see them. Empty groups are dropped. */
+export function navGroupsFor(role: DemoRole | null): NavGroup[] {
+  return NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => (i.signedOutOnly ? role === null : i.roles ? role !== null && i.roles.includes(role) : true)),
+  })).filter((g) => g.items.length > 0);
+}
 
 export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap((g) => g.items);
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AppShell } from "@/components/AppShell";
+import { getPageUser } from "@/lib/session";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -12,7 +13,9 @@ export const metadata: Metadata = {
     "OPSEC-safe skill translation, verified employers, reskilling pathways and mentors for Indian veterans.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Known on the server, so the right frame (public or dashboard) renders on the first paint with no flash.
+  const user = await getPageUser();
   return (
     // suppressHydrationWarning: THEME_INIT_SCRIPT sets data-theme before React hydrates.
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} h-full antialiased`}>
@@ -23,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="no-print sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:p-3 focus:text-ink">
           Skip to content
         </a>
-        <AppShell>{children}</AppShell>
+        <AppShell initialUser={user ? { id: user.id, name: user.name, email: user.email, role: user.role } : null}>{children}</AppShell>
       </body>
     </html>
   );

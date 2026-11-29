@@ -107,6 +107,10 @@ export interface Job extends ListingProvenance {
   requiredSkills: string[];
   salaryRangeLpa: string;
   verified: boolean;
+  /** True when the employer closed the role: it is hidden from veterans and cannot take new applications. */
+  closed: boolean;
+  /** True for a role posted by an employer account (not curated demo data). */
+  postedByEmployer: boolean;
 }
 
 export interface JobMatch {
@@ -172,4 +176,32 @@ export interface ImpactMetrics {
   interviewsScheduled: number;
   placementsReported: number;
   mentorRequests: number;
+}
+
+export interface CatalogSourceBreakdown {
+  sourceType: SourceType;
+  label: string;
+  count: number;
+}
+
+export interface CatalogFreshness {
+  jobsCount: number;
+  coursesCount: number;
+  totalListings: number;
+  zeroFeeCount: number;
+  zeroFeePercent: number;
+  latestVerifiedAt: string | null;
+  bySource: CatalogSourceBreakdown[];
+}
+
+/** An alert shown to a veteran, for example an interview invite from an employer. */
+export interface AppNotification {
+  id: number;
+  kind: "INTERVIEW_INVITE" | "APPLICATION_UPDATE" | "INVITE_RESPONSE";
+  title: string;
+  body: string;
+  /** Where to go to act on it. */
+  href: string;
+  createdAt: string;
+  read: boolean;
 }

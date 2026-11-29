@@ -8,10 +8,10 @@ SecondMission is a single **Next.js (App Router) + TypeScript + Tailwind** appli
  Browser (React client components)
  ┌──────────────────────────────────────────────────────────────────────┐
  │ AppShell (sidebar · top bar · ⌘K) · SkillTranslator · ResumeStudio · Jobs │
- │ /Mentors · FamilyHub · EmployerPortal                                │
+ │ /Mentors · FamilyHub · CandidatesBoard · ApplicationsBoard · RolesManager                                │
  │ live OPSEC scan  ← src/lib/opsec.ts (pure, shared with the server)   │
  └───────────────┬──────────────────────────────────────────────────────┘
-                 │ fetch + x-demo-role header
+                 │ fetch + session cookie
                  ▼
  Next.js App Router (server)
  ┌──────────────────────────────────────────────────────────────────────┐
@@ -148,15 +148,21 @@ SQLite file `data/secondmission.db` (WAL mode, foreign keys ON). JSON arrays are
 | Table | Purpose | Key columns |
 | --- | --- | --- |
 | `veteran_profiles` | One row per veteran profile | `id`, `display_name`, `branch`, `cadre`, `role_family`, `years_of_service`, `task_ids`, `civilian_title`, `summary`, `competencies`, `bullets`, `status` (`DRAFT`/`PUBLISHED`), `consent_given`, `share_family_progress`, `updated_at` |
-| `jobs` | Verified employer roles | `id`, `title`, `employer`, `location`, `sector`, `family_id`, `required_skills`, `salary_range_lpa`, `verified`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified`, and optional `source_url` |
+| `jobs` | Verified employer roles | `id`, `title`, `employer`, `location`, `sector`, `family_id`, `required_skills`, `salary_range_lpa`, `verified`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified`, and optional `source_url`, `closed` (hidden from veterans when 1), `owner_user_id` (set for roles an employer posted) |
 | `reskilling_courses` | Pathways | `id`, `title`, `provider`, `duration_weeks`, `teaches_skills`, `eligibility_note`, `cadres`, plus provenance: `source_type`, `last_verified_at`, `zero_fee_verified` |
 | `mentors` | Veteran mentors | `id`, `name`, `from_branch`, `from_role`, `to_role`, `employer`, `skills`, `bio` |
 | `mentorship_requests` | Intro requests | `mentor_id`, `veteran_id`, `message`, `status`; **unique** per mentor + veteran |
-| `applications` | Applications and employer invites | `job_id`, `veteran_id`, `kind` (`APPLICATION`/`EMPLOYER_INVITE`), `status` (`SUBMITTED`/`PLACED`); **unique** per job + veteran + kind |
+| `applications` | Applications and employer invites | `job_id`, `veteran_id`, `kind` (`APPLICATION`/`EMPLOYER_INVITE`), `status` (`SUBMITTED`, `SHORTLISTED`, `INTERVIEW`, `DECLINED`, `ACCEPTED`, `PLACED`; the allowed moves live in `src/lib/pipeline.ts`), `actor_id` (the employer account for an invite), `updated_at`; **unique** per job + veteran + kind + actor |
+| `users` | Accounts | `id`, `email`, `password_hash`, `role`, `profile_id` (a veteran's own profile, or the veteran a family account follows), `company` (employer accounts) |
+| `notifications` | A veteran's alerts (invites, application updates) | `veteran_id`, `kind`, `title`, `body`, `href`, `read_at`; **unique** per veteran + kind + `ref_key` |
 | `family_tasks` | Family checklist | `id`, `veteran_id`, `category`, `title`, `detail`, `done`, `sort_order` |
 | `impact_events` | Source of every dashboard metric | `type`, `veteran_id`, `ref_id`; **unique** per type + veteran + ref |
 
 Database-level `CHECK` constraints and foreign keys protect integrity independently of the API (status values, branch/cadre values, years 0–45, boolean flags, valid job/mentor references).
+
+### Employer workspace
+
+An employer account has a `company`. `src/lib/employer.ts` scopes everything to it: the company's **roles** are the jobs whose `employer` name matches (case-insensitively), **applications** are those to those roles, and **invites** are the rows whose `actor_id` is the account. Every employer route resolves the company from the session (`authorizeEmployer`), never from the request, so one company can never read or change another's data. Pipeline moves are validated by `canEmployerMove`, and each decision writes a notification for the veteran in the same request. Roles an employer posts are stored with `verified = 0`, `zero_fee_verified = 0` and an `owner_user_id`, and the UI labels them as unverified.
 
 ### Why metrics are idempotent
 
@@ -172,11 +178,11 @@ Jobs and courses carry `source_type` (`curated_demo` | `dgr_reference` | `partne
 
 ## Pages versus API
 
-- `/`, `/employer` and `/impact` are **server components** that read through `repo.ts` and are `force-dynamic`.
+- `/` (front page), `/workspace`, `/employer`, `/family` and `/impact` are **server components** that read through `repo.ts` and are `force-dynamic`.
 - `/family` and the interactive tabs use client components that call the API, which exercises the same server-side rules a real client would hit.
 
 ## Known limitations
 
-- No real authentication: the role switcher is a demo (see [OPSEC & Privacy](opsec-and-privacy.md#what-this-demo-does-not-do)).
+- Accounts and sessions are simple and local (scrypt passwords, SQLite sessions, no email verification or password reset). Every route resolves the account from the session cookie and reads or writes only that account's rows (see [OPSEC & Privacy](opsec-and-privacy.md#what-this-demo-does-not-do)).
 - One veteran profile (`vet-demo`) is editable; peers are read-only seed data.
 - SQLite on local disk suits a demo or single-node deployment; see [Deploying](development.md#deploying).

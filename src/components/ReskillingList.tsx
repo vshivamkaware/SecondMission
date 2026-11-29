@@ -34,7 +34,7 @@ export function ReskillingList({ data, cadre, onChanged, focusCourseId = null }:
     setBusyId(courseId);
     setError(null);
     try {
-      await api("veteran", "/api/pathways", { method: "POST", body: { courseId } });
+      await api("/api/pathways", { method: "POST", body: { courseId } });
       onChanged();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not start pathway.");

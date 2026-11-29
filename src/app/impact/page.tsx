@@ -1,8 +1,10 @@
-import { BadgeCheck, Building2, CalendarCheck, CheckCircle2, GraduationCap, Handshake, ShieldCheck, Trophy, type LucideIcon } from "lucide-react";
-import { impactContext, impactMetrics } from "@/lib/repo";
+import { BadgeCheck, Building2, CalendarCheck, CheckCircle2, Database, GraduationCap, Handshake, ShieldCheck, Trophy, type LucideIcon } from "lucide-react";
+import { formatVerifiedDate } from "@/lib/provenance";
+import { catalogFreshness, impactContext, impactMetrics } from "@/lib/repo";
 import { buildSaasModel } from "@/lib/saas";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Impact — SecondMission" };
 
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const num = new Intl.NumberFormat("en-IN");
@@ -18,10 +20,11 @@ const SAFEGUARDS = [
   "Listings are labelled with their source, last-verified date and zero-fee status, so demo data is never mistaken for a live feed.",
 ];
 
-export default function ImpactPage() {
+export default async function ImpactPage() {
   const metrics = impactMetrics();
   const { verifiedEmployers, publishedProfiles } = impactContext();
   const saas = buildSaasModel(metrics, verifiedEmployers);
+  const catalog = catalogFreshness();
 
   const headline: { label: string; value: number; icon: LucideIcon }[] = [
     { label: "Verified Employer Connections", value: metrics.employerConnections, icon: Building2 },
@@ -63,9 +66,9 @@ export default function ImpactPage() {
         <h2 id="outcomes-heading" className="text-xl font-bold tracking-tight">Outcomes</h2>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {headline.map(({ label, value, icon: Icon }) => (
-            <li key={label} className="card border-t-4 border-t-navy">
-              <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-surface-muted ring-1 ring-line">
-                <Icon className="size-5 text-ink" />
+            <li key={label} className="card">
+              <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-ok-bg text-ok">
+                <Icon className="size-5" />
               </span>
               <p className="mt-4 text-4xl font-bold tracking-tight tabular-nums">{num.format(value)}</p>
               <p className="mt-1 text-sm font-semibold text-slate-ink">{label}</p>
@@ -124,6 +127,59 @@ export default function ImpactPage() {
           ))}
         </ul>
         <p className="card-inset text-lg font-bold tabular-nums">Projected annual revenue: {inr.format(saas.totalAnnualInr)}</p>
+      </section>
+
+      <section aria-labelledby="provenance-heading" className="card space-y-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="provenance-heading" className="flex items-center gap-2 text-xl font-bold tracking-tight">
+              <Database aria-hidden className="size-5 text-ok" /> Catalog freshness &amp; source provenance
+            </h2>
+            <p className="mt-1 max-w-prose text-sm text-slate-ink">
+              Every job and reskilling pathway is tagged with its origin, zero-fee status, and verification date. Seeded data stays offline-safe; live partner feeds sync via <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs">npm run jobs:sync</code>.
+            </p>
+          </div>
+          <span className="badge-ok tabular-nums">
+            {catalog.zeroFeePercent}% Zero-Fee Verified
+          </span>
+        </div>
+
+        <ul className="grid gap-3 sm:grid-cols-3">
+          <li className="card-inset">
+            <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-ink">Active catalog</span>
+            <span className="mt-1 block text-2xl font-bold tabular-nums">{num.format(catalog.totalListings)}</span>
+            <span className="mt-0.5 block text-xs text-slate-ink">{catalog.jobsCount} open jobs · {catalog.coursesCount} courses</span>
+          </li>
+          <li className="card-inset">
+            <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-ink">Zero-fee verified</span>
+            <span className="mt-1 block text-2xl font-bold tabular-nums">{num.format(catalog.zeroFeeCount)} / {num.format(catalog.totalListings)}</span>
+            <span className="mt-0.5 block text-xs text-slate-ink">Anti-scam guarantee for veterans</span>
+          </li>
+          <li className="card-inset">
+            <span className="block text-xs font-semibold uppercase tracking-[0.12em] text-slate-ink">Latest verification</span>
+            <span className="mt-1 block text-2xl font-bold tabular-nums">
+              {catalog.latestVerifiedAt ? formatVerifiedDate(catalog.latestVerifiedAt) : "—"}
+            </span>
+            <span className="mt-0.5 block text-xs text-slate-ink">Most recent catalog check</span>
+          </li>
+        </ul>
+
+        <ul className="space-y-3">
+          {catalog.bySource.map((src) => {
+            const pct = catalog.totalListings > 0 ? Math.round((src.count / catalog.totalListings) * 100) : 0;
+            return (
+              <li key={src.sourceType}>
+                <div className="flex items-baseline justify-between text-sm font-semibold">
+                  <span>{src.label}</span>
+                  <span className="tabular-nums text-slate-ink">{num.format(src.count)} ({pct}%)</span>
+                </div>
+                <div role="progressbar" aria-label={src.label} aria-valuenow={src.count} aria-valuemin={0} aria-valuemax={Math.max(catalog.totalListings, 1)} className="mt-1.5 h-2.5 rounded-full bg-surface-muted ring-1 ring-line">
+                  <div className={`h-full rounded-full ${src.sourceType === "partner_feed" ? "bg-ok" : "bg-bar"}`} style={{ width: `${pct}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section aria-labelledby="audit-heading" className="card space-y-4">

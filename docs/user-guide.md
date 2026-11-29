@@ -2,40 +2,37 @@
 
 SecondMission is laid out like a dashboard. On a large screen a dark **sidebar** is always on the left; on a phone it opens from the **menu button** in the top bar. The sidebar has three groups:
 
-- **Demo roles** (the **demo role switcher**): move between the four views below.
+- **Your workspace**: the pages for your account type (a veteran, employer or family account each see their own).
 - **Workspace shortcuts**: jump straight to the Skill Translator, Resume Studio, Verified Jobs, Reskilling Pathways, Veteran Mentors or Family Hub (from any page; the right tab opens for you).
 - **Trust & developers**: Safeguards, How it works, and the API documentation.
 
 The **top bar** stays visible as you scroll. It has a **search box** (also **Ctrl+K**, or **⌘K** on a Mac) that opens a quick-jump palette: type a few letters such as "resume" or "family", use the up and down arrows, and press Enter to open the page or workspace tab. Escape closes it. The top bar also holds the **OPSEC Shield Active** badge (it links to the safeguards) and a **Start translating** shortcut. The **sun/moon button** switches between a light and a dark theme: the first visit follows your device's setting, and your choice is remembered. Your printed or PDF resume is always black on white, whichever theme you are using, and the on-screen resume sheet stays white like a sheet of paper.
 
-SecondMission has four views:
+Sign in or create an account at `/login`. There are three account types, and each has its own private workspace:
 
-| View | Who it is for | Address |
+Before signing in you see the **front page** (`/`) and three public pages: **How it works** (`/how-it-works`), **Safeguards** (`/safeguards`) and **API** (`/api-docs`). After signing in you land on your own home and see only what your account type needs:
+
+| Account | Home | Who it is for |
 | --- | --- | --- |
-| Veteran Workspace | The veteran | `/` |
-| Verified Employer Portal | Hiring employers | `/employer` |
-| Family View | Spouse, parents, family | `/family` |
-| Impact & SaaS Metrics | Programme owners, judges, sponsors | `/impact` |
+| Veteran | `/workspace` | The veteran: translator, resume, jobs, reskilling, mentors, family hub |
+| Employer | `/employer` | Hiring employers: dashboard, candidates, applications, invites and roles for their company |
+| Family | `/family` | Spouse, parents, family: one veteran's checklist, read-only |
+
+Every account can also open **Impact & SaaS Metrics** (`/impact`, anonymous totals), **How it works**, **Safeguards** and the **API** pages from the menu. The front page is for signed-out visitors only; signed in, it sends you to your home.
 
 The green **OPSEC Shield Active** badge in the top bar is always visible: the app never asks for classified, unit, location, mission or service-number details.
 
-> **Demo note:** the role switcher is a convenience for demonstrations, not a login. There are no accounts in this version.
+> **Separate accounts:** a veteran's profile, resume, applications, mentor requests and checklist belong to that veteran alone. Employers see only profiles that were published with consent, and a family member sees one veteran's checklist only while that veteran shares it. Opening another account type's page sends you back to your own home. To try the app quickly, use the demo accounts listed on the login page (password `demo1234`).
 
 ---
 
-## 0. The home page: overview and workspace
+## 0. The front page and signing in
 
-The home page (`/`) is both an introduction and the working tool, so nothing needs an extra click:
-
-- **Top band:** what SecondMission is, plus **Start with the Skill Translator** and **See how it works** buttons, and an *On this page* menu.
-- **Veteran Workspace:** the interactive translator, resume studio, matches and family hub (section 1 below).
-- **Guide below the workspace:** *Why SecondMission is needed* (the jargon gap, static listings that hide skill gaps, transition as a family project, unsafe portals), *Why use it* (for veterans, employers and families), *How it works* (four steps), *How to use it* (a step-by-step list with quick links) and *Responsible design & data transparency*.
-
-In-page links open the right part of the workspace automatically. You can also share or bookmark a direct link: `/#skill-translator`, `/#resume-studio`, `/#verified-jobs`, `/#reskilling`, `/#mentors` or `/#family-hub`.
+The front page (`/`) explains what SecondMission is, who it is for (veterans, employers, families), the four-step flow and the safeguards. **Get started free** opens the registration form; **Sign in** opens the login form. A family account must give the email of the veteran it follows. Demo accounts are listed on the login page (password `demo1234`).
 
 ---
 
-## 1. Veteran Workspace
+## 1. Veteran Workspace (`/workspace`)
 
 At the very top of the workspace, four **headline numbers** summarise where you are: your **Profile** status (Draft, private to you, or Published, visible to verified employers), how many **Skills evidenced** you can claim (and how many gap skills remain), your **Best job match** (its percentage, title and employer), and the **Actions taken** so far (applications, pathways started and mentor intros). They come from the same data as the tabs below and update as you act. While your matches are loading they show a dash rather than a made-up number.
 
@@ -130,13 +127,39 @@ Mentors are veterans who made similar transitions (demo data uses composite prof
 
 ---
 
-## 2. Verified Employer Portal
+### Notifications and interview invites
 
-Employers see **only profiles that are published with consent**. Drafts never appear.
+When a verified employer invites you to interview, you are told straight away: the **bell** in the top bar shows a red unread count, the workspace shows a **"You have N new notifications"** banner, and the **Notifications** page (sidebar, `/notifications`) lists each invite with the role, the employer and the time, plus **View role** and **Mark read** buttons. The role itself also carries an **Invited** badge in **Verified Jobs**. Only you can see your notifications.
 
-1. Use **Filter by civilian competency** to narrow the list. The counter shows *Showing N of M consented profiles*.
-2. Each card shows the display name, civilian title, branch, cadre, years of service, summary, competencies and highlights.
-3. Choose the role to interview for, then click **Send interview invite**. A veteran can be invited once per role. The invite appears in the veteran's *Verified Jobs* tab.
+### Finding the right job
+
+**Verified Jobs** has a filter bar that stays in view as you scroll: search by role, employer or city, filter by sector and minimum match, sort by best match, highest salary or role name, and narrow to *Not applied*, *Applied* or *Invited to interview*. **Reset** clears it.
+
+### Hiding the sidebar
+
+The **panel button** at the left of the top bar hides or shows the sidebar on a large screen, giving pages the full width. The choice is remembered. On a phone, the menu button opens the same navigation as a drawer.
+
+---
+
+## 2. Employer workspace (`/employer`)
+
+An employer account belongs to a **company**, entered when you register (use the same name as your listings, for example *Tata Logistics*). You manage that company's roles and see applications to them, and nothing else. The tabs along the top (and the sidebar) are:
+
+| Tab | What it is for |
+| --- | --- |
+| **Dashboard** | Five headline numbers (open roles, new applications, in progress, invites awaiting reply, placements), a *Needs your attention* list, a hiring funnel, the best new applicants, and recent activity. |
+| **Candidates** | Veterans who published their profile **with consent**. Search by name, title or skill, filter by competency or branch, sort by experience, then invite one to an open role of your company. |
+| **Applications** | Veterans who applied to your roles, with their profile and a skill match against the role. Filter by status or role. **Shortlist**, **Move to interview** or **Decline**: each step is checked by the server and the veteran is notified. |
+| **Invites** | Every interview invite you sent, with the reply (*Awaiting reply*, *Accepted*, *Declined*). |
+| **Roles** | Your roles with application counts. **Close** a role to hide it from veterans at once, **Reopen** it later, or **Post a role** (title, city, sector, role family, salary range and 3 to 8 required skills). |
+
+**How the pipeline works.** A new application is *New*. You can *Shortlist* or *Decline* it; a shortlisted one can go to *Interview* or be declined; an application at interview can only be declined. *Declined* is final, and *Placed* is reported by the veteran. You cannot skip a step.
+
+**Posted roles are labelled.** A role you post appears to veterans as *Posted directly by your company, not yet verified by SecondMission*, with fee status unverified, so it is never mistaken for curated, verified data. Never ask veterans for a fee.
+
+**What you can and cannot see.** You see published, consented profiles (Candidates) and the profile of a veteran who **applied to your role** (Applications). You never see drafts, other companies' applications, or invites sent by other employer accounts.
+
+Veterans are told about everything you do: an invite, a shortlist, an interview and a decline each create a notification. A veteran answers an invite with **Accept interview** or **Decline** on the role card in *Verified Jobs*, and you see the answer in *Invites* and *Dashboard*.
 
 ---
 

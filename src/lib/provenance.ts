@@ -1,10 +1,12 @@
-import type { ListingProvenance, SourceType } from "../types/domain";
+import type { CatalogSourceBreakdown, ListingProvenance, SourceType } from "../types/domain";
 
-const SOURCE_LABEL: Record<SourceType, string> = {
+export const SOURCE_LABEL: Record<SourceType, string> = {
   curated_demo: "Curated Demo Data",
   dgr_reference: "DGR Reference Data",
   partner_feed: "Partner Feed",
 };
+
+const SOURCE_ORDER: readonly SourceType[] = ["partner_feed", "dgr_reference", "curated_demo"];
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -27,4 +29,41 @@ export function provenanceLabel(p: ListingProvenance): string {
 /** True when the listing is not a live partner feed, so the UI can say so plainly. */
 export function isDemoSource(p: ListingProvenance): boolean {
   return p.sourceType !== "partner_feed";
+}
+
+/** Summarizes source provenance, zero-fee coverage, and latest verification date across listings. */
+export function summarizeProvenance(items: readonly ListingProvenance[]): {
+  total: number;
+  zeroFeeCount: number;
+  zeroFeePercent: number;
+  latestVerifiedAt: string | null;
+  bySource: CatalogSourceBreakdown[];
+} {
+  const counts = new Map<SourceType, number>(SOURCE_ORDER.map((s) => [s, 0]));
+  let zeroFeeCount = 0;
+  let latestVerifiedAt: string | null = null;
+
+  for (const item of items) {
+    const key: SourceType = item.sourceType in SOURCE_LABEL ? item.sourceType : "curated_demo";
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+    if (item.zeroFeeVerified) zeroFeeCount += 1;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(item.lastVerifiedAt)) {
+      if (!latestVerifiedAt || item.lastVerifiedAt > latestVerifiedAt) {
+        latestVerifiedAt = item.lastVerifiedAt;
+      }
+    }
+  }
+
+  const total = items.length;
+  return {
+    total,
+    zeroFeeCount,
+    zeroFeePercent: total === 0 ? 0 : Math.round((zeroFeeCount / total) * 100),
+    latestVerifiedAt,
+    bySource: SOURCE_ORDER.map((sourceType) => ({
+      sourceType,
+      label: SOURCE_LABEL[sourceType],
+      count: counts.get(sourceType) ?? 0,
+    })),
+  };
 }

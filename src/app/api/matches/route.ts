@@ -1,7 +1,6 @@
-import { fail, getDemoRole, ok } from "@/lib/http";
+import { authorizeVeteran, fail, ok } from "@/lib/http";
 import { matchJobs, matchMentors, recommendBridge, recommendCourses, topGapSkills } from "@/lib/matcher";
 import {
-  ACTIVE_VETERAN_ID,
   getProfile,
   listApplications,
   listCourses,
@@ -15,8 +14,10 @@ import { heldSkills } from "@/lib/translator";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request): Promise<Response> {
-  if (getDemoRole(request) !== "veteran") return fail(403, "Matches are visible to the veteran only.");
-  const profile = getProfile();
+  const actor = authorizeVeteran(request, "Matches are visible to the veteran only.");
+  if (actor instanceof Response) return actor;
+  const veteranId = actor.veteranId;
+  const profile = getProfile(veteranId);
   if (!profile) return fail(404, "Profile not found.");
 
   // The veteran's own approved wording counts as evidence too, not just the ticked tasks.
@@ -35,9 +36,9 @@ export async function GET(request: Request): Promise<Response> {
     catalogue,
     courses: recommendCourses(gapSkills, catalogue, profile.cadre),
     mentors: matchMentors(listMentors(), held, gapSkills, profile.branch),
-    applications: listApplications(ACTIVE_VETERAN_ID, "APPLICATION"),
-    invites: listApplications(ACTIVE_VETERAN_ID, "EMPLOYER_INVITE"),
-    startedCourseIds: listImpactRefs("PATHWAY_STARTED", ACTIVE_VETERAN_ID),
-    requestedMentorIds: listMentorRequestIds(ACTIVE_VETERAN_ID),
+    applications: listApplications(veteranId, "APPLICATION"),
+    invites: listApplications(veteranId, "EMPLOYER_INVITE"),
+    startedCourseIds: listImpactRefs("PATHWAY_STARTED", veteranId),
+    requestedMentorIds: listMentorRequestIds(veteranId),
   });
 }

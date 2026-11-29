@@ -83,7 +83,7 @@ function IntroDialog({ mentor, onClose, onSent }: DialogProps) {
     setBusy(true);
     setError(null);
     try {
-      await api("veteran", "/api/mentors/request", { method: "POST", body: { mentorId: mentor.id, message } });
+      await api("/api/mentors/request", { method: "POST", body: { mentorId: mentor.id, message } });
       onSent();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send request.");

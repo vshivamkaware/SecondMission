@@ -17,7 +17,7 @@ export function useMatches(refreshKey: string): MatchesState & { reload: () => v
 
   useEffect(() => {
     let cancelled = false;
-    api<MatchesResponse>("veteran", "/api/matches")
+    api<MatchesResponse>("/api/matches")
       .then((data) => {
         if (!cancelled) setState({ data, error: null, loading: false });
       })

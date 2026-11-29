@@ -38,8 +38,6 @@ const CIVILIAN_FAMILIES = [
   "HEALTHCARE_OPS",
 ];
 
-const roleParam = "x-demo-role";
-
 export const openApiSpec = {
   openapi: "3.1.0",
   info: {
@@ -49,7 +47,7 @@ export const openApiSpec = {
     description: [
       "REST API behind SecondMission. All translation, redaction and matching is deterministic and needs no API key.",
       "",
-      "**Authentication & Roles.** Sign in via `/api/auth/login` or `/api/auth/register` to receive an HttpOnly `sm_session` cookie. For automated tests or Swagger UI exploration without signing in, you may also send the `x-demo-role` header (`veteran`, `employer` or `family`).",
+      "**Authentication & separate accounts.** Sign in via `/api/auth/login` or `/api/auth/register` to receive an HttpOnly `sm_session` cookie; every other endpoint needs it (`401` when missing or expired). There are three account types and each works only on its own data: a **veteran** owns one private profile, resume, applications, pathways, mentor requests and family checklist; an **employer** can browse only profiles that veterans published with consent and sends invites under its own account; a **family** account follows exactly one veteran and sees their checklist only while that veteran's sharing lock is ON. Wrong account type returns `403`. In Swagger UI, sign in first (use `POST /api/auth/login`); the browser then sends the cookie automatically.",
       "",
       "**OPSEC.** Free text is scanned for service numbers, units/formations, operational terms and sensitive locations. Writes containing them are rejected with `422` before reaching the database.",
       "",
@@ -65,15 +63,18 @@ export const openApiSpec = {
     { name: "Applications", description: "Applications, employer invites and placements" },
     { name: "Family", description: "Veteran-controlled family transition hub" },
     { name: "Impact", description: "Live outcome metrics and the SaaS model" },
+    { name: "Employer", description: "An employer account's roles, applications and hiring pipeline (company-scoped)" },
+    { name: "Notifications", description: "A veteran's own alerts, such as employer interview invites" },
   ],
   paths: {
     "/api/translate": {
       post: {
         tags: ["Translation"],
         operationId: "translate",
+        security: [{ SessionCookie: [] }],
         summary: "Translate non-sensitive experience into civilian roles, competencies and bullets",
         description:
-          "Scans `accomplishments` with the OPSEC guard and builds the translation from the **redacted** text. Never fails because of sensitive content; instead the findings are returned. Writes nothing to the database. Any role may call it.",
+          "Scans `accomplishments` with the OPSEC guard and builds the translation from the **redacted** text. Never fails because of sensitive content; instead the findings are returned. Writes nothing to the database. Veteran accounts only.",
         requestBody: {
           required: true,
           content: json(ref("TranslateRequest"), {
@@ -88,6 +89,8 @@ export const openApiSpec = {
         responses: {
           "200": { description: "Translation result", content: json(ref("TranslateResponse")) },
           "400": errorResponse("Invalid input; the message names the field"),
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only veteran accounts can translate"),
         },
       },
     },
@@ -97,8 +100,8 @@ export const openApiSpec = {
         operationId: "getProfile",
         summary: "Read the veteran's own profile, or list published profiles",
         description:
-          "Without `scope`, returns the veteran's own profile (draft or published) and requires the `veteran` role. With `scope=published`, returns only profiles that are `PUBLISHED` **and** have recorded consent; any role may call this form.",
-        security: [{ DemoRole: [] }],
+          "Without `scope`, returns the veteran's own profile (draft or published) and requires the `veteran` role. With `scope=published`, returns only profiles that are `PUBLISHED` **and** have recorded consent; this form needs an employer account.",
+        security: [{ SessionCookie: [] }],
         parameters: [
           {
             name: "scope",
@@ -130,6 +133,7 @@ export const openApiSpec = {
               },
             },
           },
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can read their own draft"),
           "404": errorResponse("Profile not found"),
         },
@@ -140,11 +144,12 @@ export const openApiSpec = {
         summary: "Save the profile as a draft",
         description:
           "Rejects any OPSEC finding **before** the database write. Saving always sets `status` to `DRAFT` and clears consent, so an edited profile is never published without fresh approval.",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         requestBody: { required: true, content: json(ref("ProfileDraftRequest")) },
         responses: {
           "200": { description: "Draft saved", content: json({ type: "object", required: ["profile"], properties: { profile: ref("VeteranProfile") } }) },
           "400": errorResponse("Invalid input"),
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can edit their profile"),
           "422": errorResponse("Sensitive content found; nothing was saved", ref("FlaggedError")),
         },
@@ -155,7 +160,7 @@ export const openApiSpec = {
         summary: "Publish with consent, or return to draft",
         description:
           "Publishing requires `consent: true`, a civilian title, a summary and at least one bullet, and re-scans the stored fields. `{status: DRAFT}` unpublishes and clears consent.",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         requestBody: {
           required: true,
           content: {
@@ -171,6 +176,7 @@ export const openApiSpec = {
         responses: {
           "200": { description: "Updated profile", content: json({ type: "object", required: ["profile"], properties: { profile: ref("VeteranProfile") } }) },
           "400": errorResponse("Invalid status, missing consent, or incomplete profile"),
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can publish"),
           "404": errorResponse("Profile not found"),
           "422": errorResponse("Stored profile contains sensitive content", ref("FlaggedError")),
@@ -184,9 +190,10 @@ export const openApiSpec = {
         summary: "Scored jobs, gap-closing courses, ranked mentors and tracked actions",
         description:
           "Computed from the saved profile. `scorePercent` is the share of a job's required skills the veteran holds. Veteran role only.",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         responses: {
           "200": { description: "Matches", content: json(ref("MatchesResponse")) },
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Matches are visible to the veteran only"),
           "404": errorResponse("Profile not found"),
         },
@@ -199,7 +206,7 @@ export const openApiSpec = {
         summary: "Apply to a job (veteran) or invite a veteran to interview (employer)",
         description:
           "**Veteran:** records an application and logs an `EMPLOYER_CONNECTION` impact event. **Employer:** records an interview invite for a veteran who is published with consent and logs `INTERVIEW_SCHEDULED`. Idempotent per job (and veteran).",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         requestBody: {
           required: true,
           content: {
@@ -216,21 +223,25 @@ export const openApiSpec = {
           "201": { description: "Created", content: json(ref("ApplicationResponse")) },
           "200": { description: "Already existed (nothing new recorded)", content: json(ref("ApplicationResponse")) },
           "400": errorResponse("Unknown job or veteran, or missing fields"),
-          "403": errorResponse("Wrong role, or the veteran has not published with consent"),
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Wrong role, the role is not your company's, or the veteran has not published with consent"),
         },
       },
       patch: {
         tags: ["Applications"],
         operationId: "reportPlacement",
-        summary: "Voluntarily report a placement",
-        description: "The veteran marks one of their applications or invites as placed. Logs `PLACEMENT_REPORTED` once.",
-        security: [{ DemoRole: [] }],
+        summary: "Report a placement, or answer an employer invite",
+        description:
+          "Veteran only, and only on their own rows. `PLACED` voluntarily marks an application or invite as placed (logs `PLACEMENT_REPORTED` once). `ACCEPTED` or `DECLINED` answers an **employer invite** that has not been answered yet (`409` if it was).",
+        security: [{ SessionCookie: [] }],
         requestBody: { required: true, content: json(ref("PlacementRequest"), { applicationId: 1, status: "PLACED" }) },
         responses: {
           "200": { description: "Placement recorded", content: json(ref("PlacementResponse")) },
-          "400": errorResponse("applicationId must be an integer and status PLACED"),
+          "400": errorResponse("applicationId must be an integer and status PLACED, ACCEPTED or DECLINED"),
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can report a placement"),
-          "404": errorResponse("Application not found"),
+          "404": errorResponse("Application or invite not found"),
+          "409": errorResponse("The invite was already answered"),
         },
       },
     },
@@ -240,12 +251,13 @@ export const openApiSpec = {
         operationId: "requestMentorIntro",
         summary: "Request an intro to a mentor",
         description: "The optional message is OPSEC-scanned. One request per mentor; logs `MENTOR_REQUESTED` once.",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         requestBody: { required: true, content: json(ref("MentorRequest"), { mentorId: "mentor-army-scm", message: "Would love an intro" }) },
         responses: {
           "201": { description: "Request created", content: json(ref("MentorRequestResponse")) },
           "200": { description: "Already requested", content: json(ref("MentorRequestResponse")) },
           "400": errorResponse("Unknown mentor or message longer than 500 characters"),
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can request an intro"),
           "422": errorResponse("Message contains sensitive content", ref("FindingsError")),
         },
@@ -257,12 +269,13 @@ export const openApiSpec = {
         operationId: "startPathway",
         summary: "Start a reskilling pathway",
         description: "Idempotent per course; logs `PATHWAY_STARTED` once.",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         requestBody: { required: true, content: json(ref("PathwayRequest"), { courseId: "course-dgr-scm" }) },
         responses: {
           "201": { description: "Pathway started", content: json(ref("PathwayResponse")) },
           "200": { description: "Already started", content: json(ref("PathwayResponse")) },
           "400": errorResponse("Unknown course"),
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran can start a pathway"),
         },
       },
@@ -273,16 +286,21 @@ export const openApiSpec = {
         operationId: "getFamilyHub",
         summary: "Read the family transition checklist (privacy-gated)",
         description:
-          "The veteran always sees everything. Any other role sees the checklist only while the veteran's sharing lock is ON; otherwise `tasks` and `progress` are `null`. The server withholds the data, not just the interface.",
-        security: [{ DemoRole: [] }],
-        responses: { "200": { description: "Hub snapshot", content: json(ref("FamilyHub")) } },
+          "The veteran always sees everything. A family account sees only the veteran it follows, and only while the veteran's sharing lock is ON; otherwise `tasks` and `progress` are `null`. The server withholds the data, not just the interface.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "Hub snapshot", content: json(ref("FamilyHub")) },
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Employers cannot view a family checklist"),
+          "404": errorResponse("No veteran is linked to this account"),
+        },
       },
       patch: {
         tags: ["Family"],
         operationId: "updateFamilyHub",
         summary: "Tick a checklist item and/or change the sharing lock",
         description: "Veteran only. Send `taskId` with `done`, `shareFamilyProgress`, or both.",
-        security: [{ DemoRole: [] }],
+        security: [{ SessionCookie: [] }],
         requestBody: {
           required: true,
           content: {
@@ -298,6 +316,7 @@ export const openApiSpec = {
         responses: {
           "200": { description: "Updated hub snapshot", content: json(ref("FamilyHub")) },
           "400": errorResponse("Nothing to update, or wrong types"),
+          "401": errorResponse("Not signed in, or the session expired"),
           "403": errorResponse("Only the veteran controls the family hub"),
           "404": errorResponse("Task not found"),
         },
@@ -308,8 +327,139 @@ export const openApiSpec = {
         tags: ["Impact"],
         operationId: "getImpact",
         summary: "Live outcome metrics and the SaaS sustainability model",
-        description: "Every counter is derived from the `impact_events` table. Any role may call it.",
-        responses: { "200": { description: "Impact snapshot", content: json(ref("ImpactResponse")) } },
+        description: "Every counter is derived from the `impact_events` table. Aggregate counts only; any signed-in account may call it.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "Impact snapshot", content: json(ref("ImpactResponse")) },
+          "401": errorResponse("Not signed in, or the session expired"),
+        },
+      },
+    },
+    "/api/employer/jobs": {
+      get: {
+        tags: ["Employer"],
+        operationId: "listEmployerRoles",
+        summary: "The company's roles with applicant counts",
+        description: "Employer accounts only. Roles are the jobs whose employer name matches the account's company, open ones first. Never another company's roles.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "Company and its roles", content: json({ type: "object", properties: { company: { type: "string" }, roles: { type: "array", items: ref("ManagedRole") } } }) },
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only employer accounts manage roles"),
+        },
+      },
+      post: {
+        tags: ["Employer"],
+        operationId: "postEmployerRole",
+        summary: "Post a new role for the company",
+        description: "The role is shown to veterans labelled as employer-posted: `verified` false, `zeroFeeVerified` false. Skills must come from the platform vocabulary (3 to 8).",
+        security: [{ SessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json(ref("RoleInput"), {
+            title: "Depot Operations Manager",
+            location: "Nagpur",
+            sector: "Logistics",
+            familyId: "SUPPLY_CHAIN",
+            requiredSkills: ["Warehouse Operations", "Inventory Management", "Team Leadership"],
+            salaryRangeLpa: "10-15",
+          }),
+        },
+        responses: {
+          "201": { description: "The new role", content: json({ type: "object", properties: { job: ref("Job") } }) },
+          "400": errorResponse("Validation error; the message names the field"),
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only employer accounts can post roles"),
+        },
+      },
+      patch: {
+        tags: ["Employer"],
+        operationId: "setEmployerRoleStatus",
+        summary: "Close or reopen a role",
+        description: "A closed role disappears from veterans' matches and can take no new applications or invites. Own company only.",
+        security: [{ SessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json({ type: "object", required: ["jobId", "status"], properties: { jobId: { type: "string" }, status: { type: "string", enum: ["OPEN", "CLOSED"] } } }, { jobId: "job-tatalogistics-transport", status: "CLOSED" }),
+        },
+        responses: {
+          "200": { description: "The updated role", content: json({ type: "object", properties: { job: ref("Job") } }) },
+          "400": errorResponse("jobId and status OPEN or CLOSED are required"),
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only employer accounts can change roles"),
+          "404": errorResponse("Role not found for your company"),
+        },
+      },
+    },
+    "/api/employer/applications": {
+      get: {
+        tags: ["Employer"],
+        operationId: "listEmployerApplications",
+        summary: "Applications to the company's roles",
+        description: "Each applicant includes their current profile (applying shares it with the employer) and their skill match against that role. Only applications to this company's roles.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "Applicants, newest first", content: json({ type: "object", properties: { applications: { type: "array", items: ref("Applicant") } } }) },
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only employer accounts review applications"),
+        },
+      },
+      patch: {
+        tags: ["Employer"],
+        operationId: "moveEmployerApplication",
+        summary: "Shortlist, interview or decline an application",
+        description:
+          "Allowed steps: SUBMITTED to SHORTLISTED or DECLINED; SHORTLISTED to INTERVIEW or DECLINED; INTERVIEW to DECLINED. Any other move returns `409`. The veteran is notified of each decision.",
+        security: [{ SessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json({ type: "object", required: ["applicationId", "status"], properties: { applicationId: { type: "integer" }, status: { type: "string", enum: ["SHORTLISTED", "INTERVIEW", "DECLINED"] } } }, { applicationId: 4, status: "SHORTLISTED" }),
+        },
+        responses: {
+          "200": { description: "The updated applicant", content: json({ type: "object", properties: { applicant: ref("Applicant") } }) },
+          "400": errorResponse("applicationId and a valid status are required"),
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only employer accounts review applications"),
+          "404": errorResponse("Application not found for your company"),
+          "409": errorResponse("That move is not allowed from the application's current status"),
+        },
+      },
+    },
+    "/api/notifications": {
+      get: {
+        tags: ["Notifications"],
+        operationId: "getNotifications",
+        summary: "The signed-in veteran's alerts and unread count",
+        description:
+          "Veteran accounts only, and only their own alerts, newest first. An alert is created automatically when an employer sends the veteran an interview invite (once per employer, job and veteran) and whenever an employer shortlists, interviews or declines one of their applications.",
+        security: [{ SessionCookie: [] }],
+        responses: {
+          "200": { description: "Alerts and unread count", content: json(ref("NotificationsResponse")) },
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only veterans have notifications"),
+        },
+      },
+      post: {
+        tags: ["Notifications"],
+        operationId: "markNotificationsRead",
+        summary: "Mark one alert, or all alerts, as read",
+        description: "Send `{ \"id\": 12 }` for one alert or `{ \"all\": true }` for every unread alert. Only the veteran's own rows are touched.",
+        security: [{ SessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: { type: "object", properties: { id: { type: "integer", minimum: 1 }, all: { type: "boolean" } } },
+              examples: { one: { summary: "One alert", value: { id: 12 } }, all: { summary: "All alerts", value: { all: true } } },
+            },
+          },
+        },
+        responses: {
+          "200": { description: "Updated alerts and unread count", content: json(ref("NotificationsResponse")) },
+          "400": errorResponse("Neither id nor all was sent"),
+          "401": errorResponse("Not signed in, or the session expired"),
+          "403": errorResponse("Only veterans have notifications"),
+        },
       },
     },
     "/api/auth/login": {
@@ -317,11 +467,24 @@ export const openApiSpec = {
         tags: ["Auth"],
         operationId: "login",
         summary: "Sign in with email and password",
-        description: "Verifies credentials against SQLite `users` and sets an HttpOnly `sm_session` cookie.",
+        description:
+          "Verifies credentials and sets an HttpOnly `sm_session` cookie. After 5 failed attempts for an email the account is locked for 15 minutes (`429` with `Retry-After`). Wrong email and wrong password give the same `401`.",
+        requestBody: {
+          required: true,
+          content: json(
+            {
+              type: "object",
+              required: ["email", "password"],
+              properties: { email: { type: "string", format: "email" }, password: { type: "string", maxLength: 128 } },
+            },
+            { email: "rajesh.veteran@secondmission.in", password: "demo1234" },
+          ),
+        },
         responses: {
           "200": { description: "Signed in user", content: json({ type: "object" }) },
           "400": errorResponse("Missing email or password"),
           "401": errorResponse("Invalid credentials"),
+          "429": errorResponse("Too many failed attempts; retry after the number of seconds in Retry-After"),
         },
       },
     },
@@ -330,10 +493,35 @@ export const openApiSpec = {
         tags: ["Auth"],
         operationId: "register",
         summary: "Register a new account",
-        description: "Creates a new user with scrypt-hashed password and starts an HttpOnly session.",
+        description:
+          "Creates the account (scrypt-hashed password) and signs it in. A **veteran** account gets its own empty profile and family checklist (family sharing starts OFF). A **family** account must give `veteranEmail`, the email of an existing veteran account, and follows only that veteran. **Employer** accounts own no profile; they must give a `company` and then manage that company's roles and applications.",
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "email", "password"],
+                properties: {
+                  name: { type: "string", minLength: 2, maxLength: 60 },
+                  email: { type: "string", format: "email", maxLength: 254 },
+                  password: { type: "string", minLength: 8, maxLength: 128 },
+                  role: { type: "string", enum: ["veteran", "employer", "family"], default: "veteran" },
+                  veteranEmail: { type: "string", format: "email", description: "Required when role is family." },
+                  company: { type: "string", minLength: 2, maxLength: 80, description: "Required when role is employer. The company whose roles and applications the account manages." },
+                },
+              },
+              examples: {
+                veteran: { summary: "New veteran", value: { name: "Meera K.", email: "meera@example.com", password: "a-long-password", role: "veteran" } },
+                family: { summary: "Family member", value: { name: "Ravi K.", email: "ravi@example.com", password: "a-long-password", role: "family", veteranEmail: "meera@example.com" } },
+              },
+            },
+          },
+        },
         responses: {
           "201": { description: "Registered user", content: json({ type: "object" }) },
           "400": errorResponse("Validation error"),
+          "404": errorResponse("Family account: no veteran uses that email"),
           "409": errorResponse("Email already exists"),
         },
       },
@@ -352,22 +540,93 @@ export const openApiSpec = {
         tags: ["Auth"],
         operationId: "getCurrentUser",
         summary: "Read the currently signed-in user",
-        description: "Returns `{ user }` from the `sm_session` cookie, or `{ user: null }` when signed out.",
+        description: "Returns `{ user }` (with `profileId`) from the `sm_session` cookie, or `{ user: null }` when signed out. A family account also gets `following.displayName`.",
         responses: { "200": { description: "Current session user", content: json({ type: "object" }) } },
       },
     },
   },
   components: {
     securitySchemes: {
-      DemoRole: {
+      SessionCookie: {
         type: "apiKey",
-        in: "header",
-        name: roleParam,
+        in: "cookie",
+        name: "sm_session",
         description:
-          "Demo role: `veteran`, `employer` or `family`. Missing or unknown = `family`. This is NOT authentication; it demonstrates the cross-role rules.",
+          "HttpOnly session cookie set by `/api/auth/login` or `/api/auth/register`. Identity and account type come only from this cookie.",
       },
     },
     schemas: {
+      RoleInput: {
+        type: "object",
+        required: ["title", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa"],
+        properties: {
+          title: { type: "string", minLength: 3, maxLength: 80 },
+          location: { type: "string", minLength: 2, maxLength: 60 },
+          sector: { type: "string", example: "Logistics" },
+          familyId: ref("CivilianRoleFamily"),
+          requiredSkills: { type: "array", minItems: 3, maxItems: 8, items: { type: "string" } },
+          salaryRangeLpa: { type: "string", example: "10-15", description: "Lakh rupees per year, low-high, at most 200." },
+        },
+      },
+      ManagedRole: {
+        type: "object",
+        required: ["job", "applicants", "newApplicants", "invitesSent"],
+        properties: {
+          job: ref("Job"),
+          applicants: { type: "integer" },
+          newApplicants: { type: "integer", description: "Applications still in SUBMITTED." },
+          invitesSent: { type: "integer" },
+        },
+      },
+      Applicant: {
+        type: "object",
+        required: ["applicationId", "status", "appliedAt", "updatedAt", "job", "scorePercent", "matchedSkills", "missingSkills", "profile"],
+        properties: {
+          applicationId: { type: "integer" },
+          status: { type: "string", enum: ["SUBMITTED", "SHORTLISTED", "INTERVIEW", "DECLINED", "PLACED"] },
+          appliedAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+          job: { type: "object", properties: { id: { type: "string" }, title: { type: "string" } } },
+          scorePercent: { type: "integer", minimum: 0, maximum: 100 },
+          matchedSkills: { type: "array", items: { type: "string" } },
+          missingSkills: { type: "array", items: { type: "string" } },
+          profile: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              displayName: { type: "string" },
+              civilianTitle: { type: "string" },
+              summary: { type: "string" },
+              branch: { type: "string", enum: BRANCHES },
+              cadre: { type: "string", enum: CADRES },
+              yearsOfService: { type: "integer" },
+              competencies: { type: "array", items: { type: "string" } },
+              bullets: { type: "array", items: { type: "string" } },
+            },
+          },
+        },
+      },
+      Notification: {
+        type: "object",
+        required: ["id", "kind", "title", "body", "href", "createdAt", "read"],
+        properties: {
+          id: { type: "integer", example: 3 },
+          kind: { type: "string", enum: ["INTERVIEW_INVITE", "APPLICATION_UPDATE", "INVITE_RESPONSE"] },
+          title: { type: "string", example: "Interview invite: Supply Chain Operations Lead" },
+          body: { type: "string" },
+          href: { type: "string", example: "/jobs" },
+          createdAt: { type: "string", format: "date-time" },
+          read: { type: "boolean" },
+        },
+      },
+      NotificationsResponse: {
+        type: "object",
+        required: ["notifications", "unreadCount"],
+        properties: {
+          notifications: { type: "array", items: ref("Notification") },
+          unreadCount: { type: "integer", example: 1 },
+        },
+      },
       Error: {
         type: "object",
         required: ["error"],
@@ -518,7 +777,7 @@ export const openApiSpec = {
       },
       Job: {
         type: "object",
-        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "sourceType", "lastVerifiedAt", "zeroFeeVerified", "sourceUrl"],
+        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "closed", "postedByEmployer", "sourceType", "lastVerifiedAt", "zeroFeeVerified", "sourceUrl"],
         properties: {
           sourceType: ref("SourceType"),
           lastVerifiedAt: { type: "string", format: "date", example: "2026-11-20" },
@@ -537,6 +796,8 @@ export const openApiSpec = {
           requiredSkills: { type: "array", items: { type: "string" } },
           salaryRangeLpa: { type: "string", example: "14–20", description: "Lakh rupees per annum" },
           verified: { type: "boolean" },
+          closed: { type: "boolean", description: "Closed roles are hidden from veterans and take no applications or invites." },
+          postedByEmployer: { type: "boolean", description: "True for a role an employer account posted itself: not verified by SecondMission, fee status unverified." },
         },
       },
       JobMatch: {
@@ -654,12 +915,12 @@ export const openApiSpec = {
         required: ["applicationId", "status"],
         properties: {
           applicationId: { type: "integer", description: "`id` from `/api/matches` applications or invites" },
-          status: { type: "string", enum: ["PLACED"] },
+          status: { type: "string", enum: ["PLACED", "ACCEPTED", "DECLINED"] },
         },
       },
       PlacementResponse: {
         type: "object",
-        required: ["applicationId", "status", "alreadyPlaced"],
+        required: ["applicationId", "status"],
         properties: {
           applicationId: { type: "integer" },
           status: { type: "string", enum: ["PLACED"] },
@@ -724,7 +985,7 @@ export const openApiSpec = {
       },
       ImpactResponse: {
         type: "object",
-        required: ["metrics", "context", "saas"],
+        required: ["metrics", "context", "saas", "catalog"],
         properties: {
           metrics: {
             type: "object",
@@ -756,6 +1017,30 @@ export const openApiSpec = {
                 properties: { pathways: { type: "integer" }, feePerPathwayInr: { type: "integer" }, totalInr: { type: "integer" } },
               },
               totalAnnualInr: { type: "integer" },
+            },
+          },
+          catalog: {
+            type: "object",
+            required: ["jobsCount", "coursesCount", "totalListings", "zeroFeeCount", "zeroFeePercent", "latestVerifiedAt", "bySource"],
+            properties: {
+              jobsCount: { type: "integer" },
+              coursesCount: { type: "integer" },
+              totalListings: { type: "integer" },
+              zeroFeeCount: { type: "integer" },
+              zeroFeePercent: { type: "integer" },
+              latestVerifiedAt: { type: ["string", "null"] },
+              bySource: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["sourceType", "label", "count"],
+                  properties: {
+                    sourceType: { type: "string", enum: ["partner_feed", "dgr_reference", "curated_demo"] },
+                    label: { type: "string" },
+                    count: { type: "integer" },
+                  },
+                },
+              },
             },
           },
         },

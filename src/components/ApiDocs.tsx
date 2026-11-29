@@ -5,7 +5,7 @@ import "swagger-ui-dist/swagger-ui.css";
 
 /**
  * Interactive OpenAPI explorer using the prebuilt Swagger UI bundle.
- * Use "Authorize" to set the demo role header, then "Try it out".
+ * Sign in first: the explorer sends your session cookie, so "Try it out" acts as your account.
  */
 export function ApiDocs() {
   const [error, setError] = useState<string | null>(null);

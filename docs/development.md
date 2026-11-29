@@ -97,7 +97,7 @@ Edit the `RULES` array in `src/lib/opsec.ts` and add a test case in `core.test.t
 
 1. Create `src/app/api/<name>/route.ts` exporting `GET`/`POST`/… functions that take a `Request` and return a `Response`.
 2. Validate input in `src/lib/validate.ts`; put SQL in `src/lib/repo.ts`.
-3. Check the role with `getDemoRole(request)` and run `scanFields` / `scanForSensitiveContent` on any free text before writing.
+3. Resolve the signed-in account with `authorize(request, roles)` (or `authorizeVeteran`) from `src/lib/http.ts`, use `actor.veteranId` for every read and write of veteran data (never a constant id), and run `scanFields` / `scanForSensitiveContent` on any free text before writing.
 4. For `GET` handlers export `const dynamic = "force-dynamic";`.
 5. Convert any database count or row id with `Number(...)` (the helpers in `db.ts` already do).
 6. Add tests to `api.test.ts`.
