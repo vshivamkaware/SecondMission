@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 
 export const DEMO_VETERAN_ID = "vet-demo";
@@ -249,6 +250,14 @@ export function seedDatabase(db: DatabaseSync): void {
         event.run(type, "cohort", `baseline-${i}`, NOW);
       }
     }
+
+    const demoPassHash = `secondmission_demo_salt:${crypto.scryptSync("demo1234", "secondmission_demo_salt", 64).toString("hex")}`;
+    const userStmt = db.prepare(
+      `INSERT OR IGNORE INTO users (id, name, email, password_hash, role, created_at) VALUES (?,?,?,?,?,?)`,
+    );
+    userStmt.run("user-vet", "Rajesh N.", "rajesh.veteran@secondmission.in", demoPassHash, "veteran", NOW);
+    userStmt.run("user-emp", "Priya Menon (Employer)", "hr@tatalogistics.in", demoPassHash, "employer", NOW);
+    userStmt.run("user-fam", "Sunita N. (Family)", "sunita.family@secondmission.in", demoPassHash, "family", NOW);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");

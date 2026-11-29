@@ -14,12 +14,12 @@
 .paper {
   --ink: #0f172a;
   --slate: #475569;
-  --surface: #f8fafc;
-  --surface-muted: #f1f5f9;
+  --surface: #f9fafb;
+  --surface-muted: #f3f4f6;
   --card: #ffffff;
-  --line: #e2e8f0;
+  --line: #e5e7eb;
   /* Form-control borders must reach 3:1 against the card (WCAG 1.4.11). */
-  --line-strong: #64748b;
+  --line-strong: #6b7280;
 
   --amber-dark: #b45309;
 
@@ -32,24 +32,24 @@
   --danger-bg: #fff1f2;
   --danger-ink: #9f1239;
 
-  --bar: #0f172a;
-  --chip: #0f172a;
+  --bar: #059669;
+  --chip: #065f46;
 }
 
 :root[data-theme="dark"] {
-  --ink: #e8eef8;
-  --slate: #a9b8cf;
-  --surface: #0a1120;
-  --surface-muted: #16213a;
-  --card: #101a2f;
-  --line: #26334d;
-  --line-strong: #8193b0;
+  --ink: #f4f4f5;
+  --slate: #a1a1aa;
+  --surface: #09090b;
+  --surface-muted: #18181b;
+  --card: #111216;
+  --line: #27272a;
+  --line-strong: #71717a;
 
   /* In the dark theme amber text and icons need the lighter shade. */
   --amber-dark: #fbbf24;
 
-  --ok: #34d399;
-  --ok-bg: #0d2a22;
+  --ok: #10b981;
+  --ok-bg: #052e22;
   --ok-ink: #6ee7b7;
   --warn-bg: #2b2208;
   --warn-ink: #fcd34d;
@@ -57,8 +57,8 @@
   --danger-bg: #2c1219;
   --danger-ink: #fda4af;
 
-  --bar: #9fb0cf;
-  --chip: #2a3b5f;
+  --bar: #10b981;
+  --chip: #065f46;
 }
 
 /* Constant across themes. */
@@ -97,13 +97,13 @@
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-danger-ink: var(--danger-ink);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-inter);
 }
 
 body {
   background: var(--surface);
   color: var(--ink);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
 }
 
 /* A document that stays white in every theme (resume sheet, API explorer). */
@@ -115,6 +115,21 @@ body {
 
 html {
   scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+.no-scrollbar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -199,8 +214,7 @@ html {
   @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  /* Text is the constant navy: amber is the same in both themes. */
-  @apply btn bg-amber-brand text-navy shadow-xs hover:bg-amber-500;
+  @apply btn bg-[#059669] text-white shadow-xs hover:bg-[#047857] disabled:bg-surface-muted disabled:text-slate-ink disabled:ring-1 disabled:ring-line disabled:opacity-100;
 }
 @utility btn-secondary {
   @apply btn border border-ink/30 bg-card text-ink hover:bg-surface-muted;

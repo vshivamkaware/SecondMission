@@ -1,4 +1,6 @@
-import { DEMO_ROLE_HEADER, type DemoRole } from "./http";
+import type { DemoRole } from "@/types/domain";
+
+const DEMO_ROLE_HEADER = "x-demo-role";
 
 export class ApiError extends Error {
   constructor(

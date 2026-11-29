@@ -101,6 +101,22 @@ CREATE TABLE IF NOT EXISTS impact_events (
   UNIQUE (type, veteran_id, ref_id)
 );
 
+CREATE TABLE IF NOT EXISTS users (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('veteran','employer','family')),
+  created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_profiles_status ON veteran_profiles(status);
 CREATE INDEX IF NOT EXISTS idx_family_vet ON family_tasks(veteran_id);
 CREATE INDEX IF NOT EXISTS idx_impact_type ON impact_events(type);

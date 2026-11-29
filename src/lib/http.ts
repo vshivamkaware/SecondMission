@@ -1,4 +1,7 @@
-export type DemoRole = "veteran" | "employer" | "family";
+import type { DemoRole } from "@/types/domain";
+import { getSessionUser } from "./auth";
+
+export type { DemoRole };
 
 const ROLE_HEADER = "x-demo-role";
 
@@ -26,6 +29,8 @@ export async function readJson(request: Request): Promise<unknown> {
  * A missing or unknown header resolves to the least-privileged role.
  */
 export function getDemoRole(request: Request): DemoRole {
+  const sessionUser = getSessionUser(request);
+  if (sessionUser) return sessionUser.role;
   const value = request.headers.get(ROLE_HEADER);
   return value === "veteran" || value === "employer" ? value : "family";
 }

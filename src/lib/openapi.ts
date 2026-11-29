@@ -49,7 +49,7 @@ export const openApiSpec = {
     description: [
       "REST API behind SecondMission. All translation, redaction and matching is deterministic and needs no API key.",
       "",
-      "**Roles (demo gate).** There are no accounts. Send the `x-demo-role` header (`veteran`, `employer` or `family`) to act as that role. A missing or unknown value is treated as `family`, the least-privileged role. This is a demonstration device, not authentication. In Swagger UI use **Authorize** to set it.",
+      "**Authentication & Roles.** Sign in via `/api/auth/login` or `/api/auth/register` to receive an HttpOnly `sm_session` cookie. For automated tests or Swagger UI exploration without signing in, you may also send the `x-demo-role` header (`veteran`, `employer` or `family`).",
       "",
       "**OPSEC.** Free text is scanned for service numbers, units/formations, operational terms and sensitive locations. Writes containing them are rejected with `422` before reaching the database.",
       "",
@@ -58,6 +58,7 @@ export const openApiSpec = {
   },
   servers: [{ url: "/", description: "Same origin as this page" }],
   tags: [
+    { name: "Auth", description: "Session authentication (login, register, logout, current user)" },
     { name: "Translation", description: "OPSEC-checked military-to-civilian skill translation" },
     { name: "Profile", description: "The veteran's resume profile, consent and publishing" },
     { name: "Matching", description: "Jobs, reskilling pathways and mentors" },
@@ -309,6 +310,50 @@ export const openApiSpec = {
         summary: "Live outcome metrics and the SaaS sustainability model",
         description: "Every counter is derived from the `impact_events` table. Any role may call it.",
         responses: { "200": { description: "Impact snapshot", content: json(ref("ImpactResponse")) } },
+      },
+    },
+    "/api/auth/login": {
+      post: {
+        tags: ["Auth"],
+        operationId: "login",
+        summary: "Sign in with email and password",
+        description: "Verifies credentials against SQLite `users` and sets an HttpOnly `sm_session` cookie.",
+        responses: {
+          "200": { description: "Signed in user", content: json({ type: "object" }) },
+          "400": errorResponse("Missing email or password"),
+          "401": errorResponse("Invalid credentials"),
+        },
+      },
+    },
+    "/api/auth/register": {
+      post: {
+        tags: ["Auth"],
+        operationId: "register",
+        summary: "Register a new account",
+        description: "Creates a new user with scrypt-hashed password and starts an HttpOnly session.",
+        responses: {
+          "201": { description: "Registered user", content: json({ type: "object" }) },
+          "400": errorResponse("Validation error"),
+          "409": errorResponse("Email already exists"),
+        },
+      },
+    },
+    "/api/auth/logout": {
+      post: {
+        tags: ["Auth"],
+        operationId: "logout",
+        summary: "Sign out and clear session",
+        description: "Deletes the active session token from SQLite and clears the `sm_session` cookie.",
+        responses: { "200": { description: "Logged out", content: json({ type: "object" }) } },
+      },
+    },
+    "/api/auth/me": {
+      get: {
+        tags: ["Auth"],
+        operationId: "getCurrentUser",
+        summary: "Read the currently signed-in user",
+        description: "Returns `{ user }` from the `sm_session` cookie, or `{ user: null }` when signed out.",
+        responses: { "200": { description: "Current session user", content: json({ type: "object" }) } },
       },
     },
   },

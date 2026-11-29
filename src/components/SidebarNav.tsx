@@ -8,6 +8,8 @@ import {
   GraduationCap,
   Handshake,
   Languages,
+  LogIn,
+  LogOut,
   ShieldCheck,
   UserRound,
   Users,
@@ -15,8 +17,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { NAV_GROUPS, resolveNavHref, type NavIcon } from "@/lib/nav";
+
+interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
 
 const ICONS: Record<NavIcon, LucideIcon> = {
   user: UserRound,
@@ -40,32 +50,74 @@ interface Props {
 /** Grouped dashboard navigation. The first group is the 1-click demo role switcher. */
 export function SidebarNav({ onNavigate }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = (): void => {
+      fetch("/api/auth/me")
+        .then((r) => r.json())
+        .then((d: { user?: AuthUser | null }) => {
+          if (!cancelled) setUser(d.user ?? null);
+        })
+        .catch(() => undefined);
+    };
+    load();
+    window.addEventListener("sm-auth-change", load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("sm-auth-change", load);
+    };
+  }, [pathname]);
+
+  async function logout(): Promise<void> {
+    await fetch("/api/auth/logout", { method: "POST" });
+    setUser(null);
+    window.dispatchEvent(new Event("sm-auth-change"));
+    router.push("/login");
+    router.refresh();
+  }
+
+  const initials = user
+    ? user.name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((w) => w[0]?.toUpperCase() ?? "")
+        .join("")
+    : "GS";
+
   return (
-    <div className="flex h-full flex-col text-white" onClick={(e) => ((e.target as Element).closest("a") ? onNavigate?.() : undefined)}>
-      <Link href="/" className="flex h-16 shrink-0 items-center gap-2.5 border-b border-white/10 px-5 text-lg font-bold tracking-tight">
-        <span aria-hidden className="grid size-9 place-items-center rounded-lg bg-amber-brand text-navy">
+    <div className="flex h-full flex-col text-ink" onClick={(e) => ((e.target as Element).closest("a") ? onNavigate?.() : undefined)}>
+      <Link href="/" className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-5 text-ink">
+        <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#059669] text-white shadow-xs">
           <UserRound className="size-5" />
         </span>
-        SecondMission
+        <span className="leading-tight">
+          <span className="block text-base font-bold tracking-tight">SecondMission</span>
+          <span className="block text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-slate-ink">Transition OS</span>
+        </span>
       </Link>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+      <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto px-3 py-3">
         {NAV_GROUPS.map((group) => (
           <nav key={group.id} aria-label={group.ariaLabel}>
-            <p aria-hidden className="px-3 text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-slate-400">
+            <p aria-hidden className="px-3 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-slate-ink">
               {group.label}
             </p>
-            <ul className="mt-2 space-y-0.5">
+            <ul className="mt-1 space-y-0.5">
               {group.items.map((item) => {
                 const Icon = ICONS[item.icon];
                 const { href, inPage } = resolveNavHref(pathname, item.href);
-                const active = group.id === "roles" && pathname === item.href;
-                const className = `flex min-h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
-                  active ? "bg-white/10 text-amber-on-dark" : "text-slate-200 hover:bg-white/5 hover:text-white"
+                const active = pathname === item.href;
+                const className = `flex min-h-8 items-center gap-2.5 rounded-xl px-3 py-1.5 text-[0.84rem] font-medium transition-colors ${
+                  active
+                    ? "bg-ok-bg font-semibold text-ok-ink"
+                    : "text-slate-ink hover:bg-surface-muted hover:text-ink"
                 }`;
                 const content = (
                   <>
-                    <Icon aria-hidden className="size-[1.1rem] shrink-0" />
+                    <Icon aria-hidden className={`size-[1.05rem] shrink-0 ${active ? "text-ok" : ""}`} />
                     <span className="truncate">{item.label}</span>
                   </>
                 );
@@ -84,14 +136,41 @@ export function SidebarNav({ onNavigate }: Props) {
         ))}
       </div>
 
-      <div className="shrink-0 border-t border-white/10 p-4">
-        <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-brand text-xs font-bold text-navy">DV</span>
-          <p className="min-w-0 text-sm leading-tight">
-            <span className="block truncate font-semibold">Demo veteran</span>
-            <span className="block truncate text-xs text-slate-300">No sign-in · demo data</span>
-          </p>
-        </div>
+      <div className="shrink-0 border-t border-line p-3">
+        {user ? (
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted p-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white">{initials}</span>
+              <p className="min-w-0 text-sm leading-tight">
+                <span className="block truncate font-semibold text-ink">{user.name}</span>
+                <span className="block truncate text-xs capitalize text-slate-ink">{user.role} · signed in</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Log out"
+              title="Log out"
+              className="grid size-8 shrink-0 place-items-center rounded-lg text-slate-ink transition-colors hover:bg-card hover:text-ink"
+            >
+              <LogOut aria-hidden className="size-4" />
+            </button>
+          </div>
+        ) : (
+          <Link
+            href="/login"
+            className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface-muted p-2.5 transition-colors hover:border-ink/40"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-[#059669] text-xs font-bold text-white">GS</span>
+              <p className="min-w-0 text-sm leading-tight">
+                <span className="block truncate font-semibold text-ink">Sign in / Register</span>
+                <span className="block truncate text-xs text-slate-ink">Simulated demo ready</span>
+              </p>
+            </div>
+            <LogIn aria-hidden className="size-4 shrink-0 text-amber-dark" />
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -13,7 +13,12 @@ export function ProvenanceBadge({ provenance }: { provenance: ListingProvenance 
     >
       <Icon aria-hidden className="size-4 shrink-0" />
       <span>{provenanceLabel(provenance)}</span>
-      {isDemoSource(provenance) ? <span className="font-normal text-slate-ink">(not a live feed)</span> : null}
+      {isDemoSource(provenance) ? (
+        <>
+          {" "}
+          <span className="font-normal text-slate-ink">(not a live feed)</span>
+        </>
+      ) : null}
     </p>
   );
 }

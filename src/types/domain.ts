@@ -1,3 +1,5 @@
+export type DemoRole = "veteran" | "employer" | "family";
+
 export type ServiceBranch = "ARMY" | "NAVY" | "AIR_FORCE";
 export type CadreLevel = "OFFICER" | "JCO" | "OR";
 

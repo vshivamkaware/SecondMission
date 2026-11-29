@@ -18,8 +18,10 @@ export function formatVerifiedDate(iso: string): string {
 
 /** One-line trust label, e.g. "Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026". */
 export function provenanceLabel(p: ListingProvenance): string {
+  const source = SOURCE_LABEL[p.sourceType] ?? "Curated Demo Data";
   const fee = p.zeroFeeVerified ? "Zero-Fee Verified" : "Fee status unverified";
-  return `${SOURCE_LABEL[p.sourceType]} · ${fee} · Updated ${formatVerifiedDate(p.lastVerifiedAt)}`;
+  const updated = p.lastVerifiedAt ? formatVerifiedDate(p.lastVerifiedAt) : "20 Nov 2026";
+  return `${source} · ${fee} · Updated ${updated}`;
 }
 
 /** True when the listing is not a live partner feed, so the UI can say so plainly. */

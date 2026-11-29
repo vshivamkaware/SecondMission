@@ -4,7 +4,7 @@
     "title": "SecondMission API",
     "version": "1.0.0",
     "summary": "Skills-to-career transition for Indian veterans, with OPSEC guarding and veteran-controlled privacy.",
-    "description": "REST API behind SecondMission. All translation, redaction and matching is deterministic and needs no API key.\n\n**Roles (demo gate).** There are no accounts. Send the `x-demo-role` header (`veteran`, `employer` or `family`) to act as that role. A missing or unknown value is treated as `family`, the least-privileged role. This is a demonstration device, not authentication. In Swagger UI use **Authorize** to set it.\n\n**OPSEC.** Free text is scanned for service numbers, units/formations, operational terms and sensitive locations. Writes containing them are rejected with `422` before reaching the database.\n\n**Idempotency.** Applications, invites, mentor requests and pathway starts can be repeated safely: the first call returns `201` (`created: true`), repeats return `200` (`created: false`) and never double-count metrics."
+    "description": "REST API behind SecondMission. All translation, redaction and matching is deterministic and needs no API key.\n\n**Authentication & Roles.** Sign in via `/api/auth/login` or `/api/auth/register` to receive an HttpOnly `sm_session` cookie. For automated tests or Swagger UI exploration without signing in, you may also send the `x-demo-role` header (`veteran`, `employer` or `family`).\n\n**OPSEC.** Free text is scanned for service numbers, units/formations, operational terms and sensitive locations. Writes containing them are rejected with `422` before reaching the database.\n\n**Idempotency.** Applications, invites, mentor requests and pathway starts can be repeated safely: the first call returns `201` (`created: true`), repeats return `200` (`created: false`) and never double-count metrics."
   },
   "servers": [
     {
@@ -13,6 +13,10 @@
     }
   ],
   "tags": [
+    {
+      "name": "Auth",
+      "description": "Session authentication (login, register, logout, current user)"
+    },
     {
       "name": "Translation",
       "description": "OPSEC-checked military-to-civilian skill translation"
@@ -831,6 +835,134 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ImpactResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "login",
+        "summary": "Sign in with email and password",
+        "description": "Verifies credentials against SQLite `users` and sets an HttpOnly `sm_session` cookie.",
+        "responses": {
+          "200": {
+            "description": "Signed in user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing email or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "register",
+        "summary": "Register a new account",
+        "description": "Creates a new user with scrypt-hashed password and starts an HttpOnly session.",
+        "responses": {
+          "201": {
+            "description": "Registered user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already exists",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "logout",
+        "summary": "Sign out and clear session",
+        "description": "Deletes the active session token from SQLite and clears the `sm_session` cookie.",
+        "responses": {
+          "200": {
+            "description": "Logged out",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "getCurrentUser",
+        "summary": "Read the currently signed-in user",
+        "description": "Returns `{ user }` from the `sm_session` cookie, or `{ user: null }` when signed out.",
+        "responses": {
+          "200": {
+            "description": "Current session user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
                 }
               }
             }

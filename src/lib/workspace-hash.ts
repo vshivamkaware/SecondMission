@@ -1,19 +1,18 @@
-export type WorkspaceTabId = "studio" | "jobs" | "courses" | "mentors" | "family";
+export type WorkspaceTabId = "translator" | "resume" | "jobs" | "courses" | "mentors" | "family";
 
 export interface HashTarget {
   tab: WorkspaceTabId;
-  /** Element id to scroll to once the tab is visible. */
+  /** Element id to scroll to once the section is visible. */
   scrollTo: string;
 }
 
 /**
- * In-page anchors that open a Veteran Workspace tab, so landing-page links can
- * point straight at a feature (for example "/#verified-jobs").
+ * In-page anchors that open a Veteran Workspace section from the sidebar or landing page.
  */
 const TARGETS: Record<string, HashTarget> = {
-  workspace: { tab: "studio", scrollTo: "workspace" },
-  "skill-translator": { tab: "studio", scrollTo: "skill-translator" },
-  "resume-studio": { tab: "studio", scrollTo: "resume-studio" },
+  workspace: { tab: "translator", scrollTo: "workspace" },
+  "skill-translator": { tab: "translator", scrollTo: "workspace" },
+  "resume-studio": { tab: "resume", scrollTo: "workspace" },
   "verified-jobs": { tab: "jobs", scrollTo: "workspace" },
   reskilling: { tab: "courses", scrollTo: "workspace" },
   mentors: { tab: "mentors", scrollTo: "workspace" },

@@ -1,10 +1,11 @@
 import { Check } from "lucide-react";
+import Link from "next/link";
 
 const STEPS = [
-  { href: "#skill-translator", title: "OPSEC-guarded input", detail: "Choose non-sensitive details" },
-  { href: "#skill-translator", title: "Competency translation", detail: "Civilian skills and bullets" },
-  { href: "#resume-studio", title: "Consent and ATS resume", detail: "Review, approve, publish" },
-  { href: "#verified-jobs", title: "Matches and reskilling", detail: "Jobs, courses, mentors" },
+  { href: "/translator", title: "OPSEC-guarded input", detail: "Choose non-sensitive details" },
+  { href: "/translator", title: "Competency translation", detail: "Civilian skills and bullets" },
+  { href: "/resume", title: "Consent and ATS resume", detail: "Review, approve, publish" },
+  { href: "/jobs", title: "Matches and reskilling", detail: "Jobs, courses, mentors" },
 ] as const;
 
 interface Props {
@@ -25,7 +26,7 @@ export function WorkflowSteps({ current, done }: Props) {
           const isDone = done[i] === true;
           return (
             <li key={step.title}>
-              <a
+              <Link
                 href={step.href}
                 aria-current={isCurrent ? "step" : undefined}
                 className={`flex h-full items-start gap-3 rounded-xl border p-3 transition-colors ${
@@ -47,7 +48,7 @@ export function WorkflowSteps({ current, done }: Props) {
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-ink">{step.detail}</span>
                 </span>
-              </a>
+              </Link>
             </li>
           );
         })}

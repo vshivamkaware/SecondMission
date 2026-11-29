@@ -52,7 +52,8 @@ export function parseTranslatorInput(body: unknown): Parsed<TranslatorInput> {
     return { ok: false, error: "yearsOfService must be a whole number from 0 to 45." };
   }
 
-  const taskIds = stringList(o.taskIds ?? [], MAX_LIST, 40);
+  // Every known task may be selected, so the cap is the catalogue size (not the generic list limit).
+  const taskIds = stringList(o.taskIds ?? [], TASKS.length, 40);
   const knownTasks = new Set(TASKS.map((t) => t.id));
   if (!taskIds || taskIds.some((id) => !knownTasks.has(id))) {
     return { ok: false, error: "taskIds must be a list of known task ids." };
