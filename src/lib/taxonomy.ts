@@ -1,4 +1,5 @@
 import type {
+  InterviewMode,
   MentorSessionType,
   RoleTrack,
   CadreLevel,
@@ -191,3 +192,17 @@ export const SESSION_TYPE_HELP: Record<MentorSessionType, string> = {
   RESUME_REVIEW: "The mentor reads your civilian resume and suggests improvements.",
   ONBOARDING_BUDDY: "A friendly guide for your first weeks in a new civilian job.",
 };
+
+export const INTERVIEW_MODES: readonly InterviewMode[] = ["VIDEO", "ONSITE", "PHONE"];
+
+export const INTERVIEW_MODE_LABEL: Record<InterviewMode, string> = {
+  VIDEO: "Video call",
+  ONSITE: "On-site",
+  PHONE: "Phone call",
+};
+
+/** One line the veteran and employer both see: mode and proposed window, whichever were given. */
+export function describeInterview(mode: InterviewMode | null | undefined, window: string | null | undefined): string | null {
+  const parts = [mode ? INTERVIEW_MODE_LABEL[mode] : null, window ? `proposed window ${window}` : null].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : null;
+}

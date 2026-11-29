@@ -4,8 +4,9 @@ import { BadgeCheck, CalendarCheck, Medal } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/client";
-import { BRANCH_LABELS, CADRE_LABELS } from "@/lib/taxonomy";
-import type { Job, ServiceBranch, VeteranProfile } from "@/types/domain";
+import { scanForSensitiveContent } from "@/lib/opsec";
+import { BRANCH_LABELS, CADRE_LABELS, INTERVIEW_MODES, INTERVIEW_MODE_LABEL } from "@/lib/taxonomy";
+import type { InterviewMode, Job, ServiceBranch, VeteranProfile } from "@/types/domain";
 
 interface Props {
   profiles: VeteranProfile[];
@@ -35,6 +36,8 @@ export function CandidatesBoard({ profiles, roles, invited: initialInvited }: Pr
   const [sort, setSort] = useState<SortKey>("EXPERIENCE");
   const [invited, setInvited] = useState(initialInvited);
   const [selectedRole, setSelectedRole] = useState<Record<string, string>>({});
+  const [modes, setModes] = useState<Record<string, InterviewMode | "">>({});
+  const [windows, setWindows] = useState<Record<string, string>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -61,7 +64,12 @@ export function CandidatesBoard({ profiles, roles, invited: initialInvited }: Pr
     setBusyId(profileId);
     setError(null);
     try {
-      await api("/api/applications", { method: "POST", body: { jobId, veteranId: profileId } });
+      const mode = modes[profileId];
+      const window = (windows[profileId] ?? "").trim();
+      await api("/api/applications", {
+        method: "POST",
+        body: { jobId, veteranId: profileId, ...(mode ? { interviewMode: mode } : {}), ...(window ? { proposedWindow: window } : {}) },
+      });
       setInvited((prev) => ({ ...prev, [profileId]: [...(prev[profileId] ?? []), jobId] }));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not send the invite.");
@@ -161,7 +169,29 @@ export function CandidatesBoard({ profiles, roles, invited: initialInvited }: Pr
                       {roles.map((j) => <option key={j.id} value={j.id}>{j.title} · {j.location}</option>)}
                     </select>
                   </div>
-                  <button type="button" className="btn-primary" disabled={alreadyInvited || busyId === p.id || !jobId} onClick={() => invite(p.id, jobId)}>
+                  <div className="min-w-40">
+                    <label htmlFor={`mode-${p.id}`} className="field-label">Interview mode</label>
+                    <select id={`mode-${p.id}`} className="field" value={modes[p.id] ?? ""} onChange={(e) => setModes((m) => ({ ...m, [p.id]: e.target.value as InterviewMode | "" }))}>
+                      <option value="">Not set</option>
+                      {INTERVIEW_MODES.map((m) => <option key={m} value={m}>{INTERVIEW_MODE_LABEL[m]}</option>)}
+                    </select>
+                  </div>
+                  <div className="min-w-56 flex-1">
+                    <label htmlFor={`window-${p.id}`} className="field-label">Proposed window</label>
+                    <input
+                      id={`window-${p.id}`}
+                      className="field"
+                      maxLength={80}
+                      placeholder="e.g., Next Tue–Thu, 11:00–13:00 IST"
+                      value={windows[p.id] ?? ""}
+                      aria-invalid={!scanForSensitiveContent(windows[p.id] ?? "").safe}
+                      onChange={(e) => setWindows((w) => ({ ...w, [p.id]: e.target.value }))}
+                    />
+                    {!scanForSensitiveContent(windows[p.id] ?? "").safe ? (
+                      <p role="alert" className="mt-1 text-xs font-medium text-danger-ink">Use only a day and time range, with no names, places or numbers.</p>
+                    ) : null}
+                  </div>
+                  <button type="button" className="btn-primary" disabled={alreadyInvited || busyId === p.id || !jobId || !scanForSensitiveContent(windows[p.id] ?? "").safe} onClick={() => invite(p.id, jobId)}>
                     <CalendarCheck aria-hidden className="size-4" />
                     {alreadyInvited ? "Invite sent" : "Send interview invite"}
                   </button>

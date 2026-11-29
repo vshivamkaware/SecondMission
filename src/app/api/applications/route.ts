@@ -11,7 +11,9 @@ import {
   markPlaced,
   respondToInvite,
 } from "@/lib/repo";
-import { asObject, parseId } from "@/lib/validate";
+import { scanForSensitiveContent } from "@/lib/opsec";
+import { describeInterview } from "@/lib/taxonomy";
+import { asObject, parseId, parseInterviewDetails } from "@/lib/validate";
 
 /**
  * Veteran: kind APPLICATION (express interest in an open job), always for their own profile. Applying shares the
@@ -43,20 +45,28 @@ export async function POST(request: Request): Promise<Response> {
   if (target.status !== "PUBLISHED" || !target.consentGiven) {
     return fail(403, "This veteran has not published their profile with consent.");
   }
-  const created = createApplication(jobId, veteranId, "EMPLOYER_INVITE", actor.userId);
+  const interview = parseInterviewDetails(body);
+  if (!interview.ok) return fail(400, interview.error);
+  if (interview.value.proposedWindow) {
+    // The window is free text the veteran will read, so it gets the same OPSEC scan as every other free-text field.
+    const scan = scanForSensitiveContent(interview.value.proposedWindow);
+    if (!scan.safe) return fail(422, "The proposed window contains sensitive content. Use only a day and time range.", { findings: scan.findings });
+  }
+  const created = createApplication(jobId, veteranId, "EMPLOYER_INVITE", actor.userId, interview.value);
   logImpact("INTERVIEW_SCHEDULED", veteranId, `${jobId}:${actor.userId}`);
   if (created) {
     // Tell the veteran: they otherwise would never learn about the invite.
     const job = getJob(jobId);
+    const when = describeInterview(interview.value.interviewMode, interview.value.proposedWindow);
     createNotification(veteranId, {
       kind: "INTERVIEW_INVITE",
       title: `Interview invite: ${job?.title ?? "a verified role"}`,
-      body: `${actor.name} invited you to interview for ${job?.title ?? "a role"}${job ? ` at ${job.employer}` : ""}. Review the role and your skill match.`,
+      body: `${actor.name} invited you to interview for ${job?.title ?? "a role"}${job ? ` at ${job.employer}` : ""}. ${when ? `Interview: ${when}. ` : ""}Review the role and your skill match.`,
       href: "/jobs",
       refKey: `${jobId}:${actor.userId}`,
     });
   }
-  return ok({ created, kind: "EMPLOYER_INVITE", jobId, veteranId }, created ? 201 : 200);
+  return ok({ created, kind: "EMPLOYER_INVITE", jobId, veteranId, ...interview.value }, created ? 201 : 200);
 }
 
 /**

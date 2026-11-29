@@ -135,6 +135,10 @@ Choose **Agniveer (4-year short-service exit)** as your cadre if you are leaving
 
 When a verified employer invites you to interview, you are told straight away: the **bell** in the top bar shows a red unread count, the workspace shows a **"You have N new notifications"** banner, and the **Notifications** page (sidebar, `/notifications`) lists each invite with the role, the employer and the time, plus **View role** and **Mark read** buttons. The role itself also carries an **Invited** badge in **Verified Jobs**. Only you can see your notifications.
 
+### Interview details on an invite
+
+An employer can add how the interview will be held (**Video call**, **On-site** or **Phone call**) and a short **proposed window** such as *Next Tue–Thu, 11:00–13:00 IST*. You see it on the invite in **Verified Jobs**, in the **Notification**, and the employer sees it on the **Invites** page. The window is checked for sensitive details like any other free text.
+
 ### Mentor sessions
 
 When you request a mentor, choose what you want help with: a **Career chat**, a **Mock interview**, a **Resume review** or an **Onboarding buddy** for your first weeks in a job. Your message is still checked for sensitive details. The mentor card then shows a **Requested: …** badge with the type you chose.
@@ -158,7 +162,7 @@ An employer account belongs to a **company**, entered when you register (use the
 | **Dashboard** | Five headline numbers (open roles, new applications, in progress, invites awaiting reply, placements), a *Needs your attention* list, a hiring funnel, the best new applicants, and recent activity. |
 | **Candidates** | Veterans who published their profile **with consent**. Search by name, title or skill, filter by competency or branch, sort by experience, then invite one to an open role of your company. |
 | **Applications** | Veterans who applied to your roles, with their profile and a skill match against the role. Filter by status or role. **Shortlist**, **Move to interview** or **Decline**: each step is checked by the server and the veteran is notified. |
-| **Invites** | Every interview invite you sent, with the reply (*Awaiting reply*, *Accepted*, *Declined*). |
+| **Invites** | Every interview invite you sent, with the interview mode and window and the reply (*Awaiting reply*, *Accepted*, *Declined*). When you invite from **Candidates**, you can set the **Interview mode** and a **Proposed window**. |
 | **Roles** | Your roles with application counts. **Close** a role to hide it from veterans at once, **Reopen** it later, or **Post a role** (title, city, sector, role family, role track, inclusion tags, salary range and 3 to 8 required skills). |
 
 **How the pipeline works.** A new application is *New*. You can *Shortlist* or *Decline* it; a shortlisted one can go to *Interview* or be declined; an application at interview can only be declined. *Declined* is final, and *Placed* is reported by the veteran. You cannot skip a step.

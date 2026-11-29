@@ -515,7 +515,9 @@
                   "summary": "Employer invites",
                   "value": {
                     "jobId": "job-lt-reliability",
-                    "veteranId": "vet-peer-1"
+                    "veteranId": "vet-peer-1",
+                    "interviewMode": "VIDEO",
+                    "proposedWindow": "Next Tue–Thu, 11:00–13:00 IST"
                   }
                 }
               }
@@ -2895,7 +2897,9 @@
         "required": [
           "id",
           "jobId",
-          "status"
+          "status",
+          "interviewMode",
+          "proposedWindow"
         ],
         "properties": {
           "id": {
@@ -2908,8 +2912,32 @@
             "type": "string",
             "enum": [
               "SUBMITTED",
+              "SHORTLISTED",
+              "INTERVIEW",
+              "DECLINED",
+              "ACCEPTED",
               "PLACED"
             ]
+          },
+          "interviewMode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "VIDEO",
+              "ONSITE",
+              "PHONE",
+              null
+            ],
+            "description": "On an employer invite: how the interview will be held."
+          },
+          "proposedWindow": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "On an employer invite: the proposed time window, plain text."
           }
         }
       },
@@ -3052,6 +3080,22 @@
             "type": "string",
             "description": "Employer only: the published, consenting veteran to invite",
             "example": "vet-peer-1"
+          },
+          "interviewMode": {
+            "type": "string",
+            "enum": [
+              "VIDEO",
+              "ONSITE",
+              "PHONE"
+            ],
+            "description": "Employer invite only, optional: how the interview will be held."
+          },
+          "proposedWindow": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80,
+            "description": "Employer invite only, optional: a short time window such as \"Next Tue–Thu, 11:00–13:00 IST\". OPSEC-scanned (`422` if flagged).",
+            "example": "Next Tue–Thu, 11:00–13:00 IST"
           }
         }
       },

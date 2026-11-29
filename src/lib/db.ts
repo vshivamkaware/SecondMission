@@ -13,6 +13,8 @@ CREATE TABLE applications (
   created_at TEXT NOT NULL,
   actor_id TEXT NOT NULL DEFAULT '',
   updated_at TEXT NOT NULL DEFAULT '',
+  interview_mode TEXT CHECK (interview_mode IN ('VIDEO','ONSITE','PHONE')),
+  proposed_window TEXT,
   UNIQUE (job_id, veteran_id, kind, actor_id)
 );
 `;
@@ -153,7 +155,7 @@ CREATE INDEX IF NOT EXISTS idx_notifications_vet ON notifications(veteran_id, re
  * Bump when the schema or migrations change. A dev server keeps its database handle across hot reloads, so without
  * this a handle opened by older code would never receive the new migration and queries would fail.
  */
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 type DbGlobal = typeof globalThis & { __secondMissionDb?: DatabaseSync; __secondMissionDbVersion?: number };
 
@@ -236,6 +238,11 @@ export function migrateSchema(db: DatabaseSync): void {
   if (!hasColumn(db, "users", "company")) db.exec("ALTER TABLE users ADD COLUMN company TEXT");
   if (!hasColumn(db, "jobs", "closed")) db.exec("ALTER TABLE jobs ADD COLUMN closed INTEGER NOT NULL DEFAULT 0 CHECK (closed IN (0,1))");
   if (!hasColumn(db, "jobs", "owner_user_id")) db.exec("ALTER TABLE jobs ADD COLUMN owner_user_id TEXT");
+  // Interview details an employer can attach to an invite.
+  if (!hasColumn(db, "applications", "interview_mode")) {
+    db.exec("ALTER TABLE applications ADD COLUMN interview_mode TEXT CHECK (interview_mode IN ('VIDEO','ONSITE','PHONE'))");
+  }
+  if (!hasColumn(db, "applications", "proposed_window")) db.exec("ALTER TABLE applications ADD COLUMN proposed_window TEXT");
   // Mentorship session types.
   if (!hasColumn(db, "mentorship_requests", "session_type")) {
     db.exec("ALTER TABLE mentorship_requests ADD COLUMN session_type TEXT NOT NULL DEFAULT 'CAREER_CHAT' CHECK (session_type IN ('CAREER_CHAT','MOCK_INTERVIEW','RESUME_REVIEW','ONBOARDING_BUDDY'))");

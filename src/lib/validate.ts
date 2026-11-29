@@ -1,6 +1,6 @@
-import type { CadreLevel, CivilianRoleFamilyId, MentorSessionType, RoleFamilyId, RoleTrack, ServiceBranch, TranslatorInput } from "../types/domain";
+import type { CadreLevel, CivilianRoleFamilyId, InterviewMode, MentorSessionType, RoleFamilyId, RoleTrack, ServiceBranch, TranslatorInput } from "../types/domain";
 import { resolveSkillName } from "./skills";
-import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, INCLUSION_TAGS, ROLE_FAMILIES, ROLE_TRACKS, SESSION_TYPES, TASKS } from "./taxonomy";
+import { AGNIVEER_MAX_YEARS, BRANCH_LABELS, CADRE_LABELS, CIVILIAN_FAMILIES, INCLUSION_TAGS, INTERVIEW_MODES, ROLE_FAMILIES, ROLE_TRACKS, SESSION_TYPES, TASKS } from "./taxonomy";
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -203,4 +203,37 @@ export function parseRoleInput(body: unknown): Parsed<RoleInput> {
   }
 
   return { ok: true, value: { title, location, sector, familyId, requiredSkills: skills, salaryRangeLpa: `${low}–${high}`, roleTrack, inclusionTags: tags } };
+}
+
+// ---------- interview scheduling ----------
+
+export interface InterviewDetails {
+  interviewMode: InterviewMode | null;
+  proposedWindow: string | null;
+}
+
+const WINDOW_TEXT = /^[\p{L}\p{N} ,.:;()/+'’–—-]+$/u;
+
+/**
+ * Optional details an employer attaches to an invite. The window is short plain text such as
+ * "Next Tue–Thu, 11:00–13:00 IST". The route also runs it through the OPSEC scan before saving.
+ */
+export function parseInterviewDetails(body: Obj): Parsed<InterviewDetails> {
+  let interviewMode: InterviewMode | null = null;
+  if (body.interviewMode !== undefined && body.interviewMode !== null) {
+    interviewMode = enumValue(body.interviewMode, [...INTERVIEW_MODES]) ?? null;
+    if (!interviewMode) return { ok: false, error: "interviewMode must be VIDEO, ONSITE or PHONE." };
+  }
+  let proposedWindow: string | null = null;
+  if (body.proposedWindow !== undefined && body.proposedWindow !== null) {
+    if (typeof body.proposedWindow !== "string") return { ok: false, error: "proposedWindow must be text." };
+    const trimmed = body.proposedWindow.trim().replace(/\s+/g, " ");
+    if (trimmed.length > 0) {
+      if (trimmed.length < 3 || trimmed.length > 80 || !WINDOW_TEXT.test(trimmed)) {
+        return { ok: false, error: "proposedWindow must be 3 to 80 plain characters, for example \"Next Tue–Thu, 11:00–13:00 IST\"." };
+      }
+      proposedWindow = trimmed;
+    }
+  }
+  return { ok: true, value: { interviewMode, proposedWindow } };
 }

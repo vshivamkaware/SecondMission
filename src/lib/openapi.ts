@@ -214,7 +214,7 @@ export const openApiSpec = {
               schema: ref("ApplicationRequest"),
               examples: {
                 veteranApplies: { summary: "Veteran applies", value: { jobId: "job-flipkart-scm" } },
-                employerInvites: { summary: "Employer invites", value: { jobId: "job-lt-reliability", veteranId: "vet-peer-1" } },
+                employerInvites: { summary: "Employer invites", value: { jobId: "job-lt-reliability", veteranId: "vet-peer-1", interviewMode: "VIDEO", proposedWindow: "Next Tue–Thu, 11:00–13:00 IST" } },
               },
             },
           },
@@ -869,11 +869,13 @@ export const openApiSpec = {
       },
       TrackedApplication: {
         type: "object",
-        required: ["id", "jobId", "status"],
+        required: ["id", "jobId", "status", "interviewMode", "proposedWindow"],
         properties: {
           id: { type: "integer" },
           jobId: { type: "string" },
-          status: { type: "string", enum: ["SUBMITTED", "PLACED"] },
+          status: { type: "string", enum: ["SUBMITTED", "SHORTLISTED", "INTERVIEW", "DECLINED", "ACCEPTED", "PLACED"] },
+          interviewMode: { type: ["string", "null"], enum: ["VIDEO", "ONSITE", "PHONE", null], description: "On an employer invite: how the interview will be held." },
+          proposedWindow: { type: ["string", "null"], description: "On an employer invite: the proposed time window, plain text." },
         },
       },
       MatchesResponse: {
@@ -906,6 +908,8 @@ export const openApiSpec = {
           jobId: { type: "string", description: "A verified job id", example: "job-flipkart-scm" },
           kind: { type: "string", enum: ["APPLICATION"], description: "Optional; veterans can only submit applications." },
           veteranId: { type: "string", description: "Employer only: the published, consenting veteran to invite", example: "vet-peer-1" },
+          interviewMode: { type: "string", enum: ["VIDEO", "ONSITE", "PHONE"], description: "Employer invite only, optional: how the interview will be held." },
+          proposedWindow: { type: "string", minLength: 3, maxLength: 80, description: "Employer invite only, optional: a short time window such as \"Next Tue–Thu, 11:00–13:00 IST\". OPSEC-scanned (`422` if flagged).", example: "Next Tue–Thu, 11:00–13:00 IST" },
         },
       },
       ApplicationResponse: {

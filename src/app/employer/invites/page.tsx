@@ -2,6 +2,7 @@ import { Send } from "lucide-react";
 import Link from "next/link";
 import { INVITE_LABEL, type ApplicationStatus } from "@/lib/pipeline";
 import { listInvitesSentBy } from "@/lib/repo";
+import { describeInterview } from "@/lib/taxonomy";
 import { requirePageUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +55,7 @@ export default async function InvitesPage() {
                 <tr className="border-b border-line text-xs uppercase tracking-wide text-slate-ink">
                   <th scope="col" className="py-2 pr-3 font-semibold">Veteran</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Role</th>
+                  <th scope="col" className="px-3 py-2 font-semibold">Interview</th>
                   <th scope="col" className="px-3 py-2 font-semibold">Sent</th>
                   <th scope="col" className="py-2 pl-3 font-semibold">Status</th>
                 </tr>
@@ -65,6 +67,7 @@ export default async function InvitesPage() {
                     <tr key={i.id} className="border-b border-line last:border-0">
                       <th scope="row" className="py-2.5 pr-3 font-semibold">{i.veteranName}</th>
                       <td className="px-3 py-2.5">{i.jobTitle} <span className="text-slate-ink">· {i.employer}</span></td>
+                      <td className="px-3 py-2.5">{describeInterview(i.interviewMode, i.proposedWindow) ?? <span className="text-slate-ink">Not set</span>}</td>
                       <td className="px-3 py-2.5 text-slate-ink"><time dateTime={i.createdAt}>{when(i.createdAt)}</time></td>
                       <td className="py-2.5 pl-3">
                         <span className={i.status === "ACCEPTED" || i.status === "PLACED" ? "badge-ok" : i.status === "DECLINED" ? "badge-muted" : "badge-warn"}>{label}</span>

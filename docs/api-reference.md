@@ -307,6 +307,8 @@ The veteran updates one of their own rows. **Role:** `veteran`.
 
 Employer invites (`POST` with an employer session) are limited to **open roles of the employer's own company** and to veterans who published with consent; anything else is `403`.
 
+**Interview details (optional, employer invites only).** Add `interviewMode` (`VIDEO`, `ONSITE` or `PHONE`) and `proposedWindow` (3 to 80 plain characters, for example `"Next Tue–Thu, 11:00–13:00 IST"`) to the invite body. A bad mode or odd characters is `400`; a window that trips the OPSEC scan (a phone number, a place name from the sensitive list, and so on) is `422` with `findings`. The details are saved on the invite, returned in the response, shown to the veteran in the `invites` list of `GET /api/matches` and in the notification text, and listed for the employer on the Invites page. A repeated invite keeps its first details.
+
 ---
 
 ## POST /api/mentors/request

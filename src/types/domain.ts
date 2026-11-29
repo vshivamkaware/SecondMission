@@ -225,3 +225,6 @@ export interface MentorRequestSummary {
   mentorId: string;
   sessionType: MentorSessionType;
 }
+
+/** How an interview will be held. */
+export type InterviewMode = "VIDEO" | "ONSITE" | "PHONE";

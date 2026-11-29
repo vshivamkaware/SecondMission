@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import type {
   AppNotification,
+  InterviewMode,
   MentorRequestSummary,
   MentorSessionType,
   CatalogFreshness,
@@ -264,15 +265,23 @@ export type ApplicationKind = "APPLICATION" | "EMPLOYER_INVITE";
 
 /** Returns true when a new row was created, false when it already existed. */
 /** actorId is the employer account for an invite and empty for a veteran's own application. */
-export function createApplication(jobId: string, veteranId: string, kind: ApplicationKind, actorId = ""): boolean {
+export function createApplication(
+  jobId: string,
+  veteranId: string,
+  kind: ApplicationKind,
+  actorId = "",
+  interview: { interviewMode: InterviewMode | null; proposedWindow: string | null } = { interviewMode: null, proposedWindow: null },
+): boolean {
   const result = run(
-    "INSERT OR IGNORE INTO applications (job_id, veteran_id, kind, created_at, updated_at, actor_id) VALUES (?,?,?,?,?,?)",
+    "INSERT OR IGNORE INTO applications (job_id, veteran_id, kind, created_at, updated_at, actor_id, interview_mode, proposed_window) VALUES (?,?,?,?,?,?,?,?)",
     jobId,
     veteranId,
     kind,
     new Date().toISOString(),
     new Date().toISOString(),
     actorId,
+    interview.interviewMode,
+    interview.proposedWindow,
   );
   return result.changes > 0;
 }
@@ -282,13 +291,13 @@ export function listApplications(
   veteranId: string,
   kind: ApplicationKind,
   actorId?: string,
-): { id: number; jobId: string; status: string }[] {
-  return all<{ id: number; job_id: string; status: string }>(
-    `SELECT id, job_id, status FROM applications WHERE veteran_id = ? AND kind = ?${actorId === undefined ? "" : " AND actor_id = ?"} ORDER BY id`,
+): { id: number; jobId: string; status: string; interviewMode: InterviewMode | null; proposedWindow: string | null }[] {
+  return all<{ id: number; job_id: string; status: string; interview_mode: InterviewMode | null; proposed_window: string | null }>(
+    `SELECT id, job_id, status, interview_mode, proposed_window FROM applications WHERE veteran_id = ? AND kind = ?${actorId === undefined ? "" : " AND actor_id = ?"} ORDER BY id`,
     veteranId,
     kind,
     ...(actorId === undefined ? [] : [actorId]),
-  ).map((r) => ({ id: Number(r.id), jobId: r.job_id, status: r.status }));
+  ).map((r) => ({ id: Number(r.id), jobId: r.job_id, status: r.status, interviewMode: r.interview_mode, proposedWindow: r.proposed_window }));
 }
 
 /** Marks one of the veteran's applications as placed. Returns the job id, or undefined if not found. */
@@ -441,6 +450,8 @@ export interface SentInvite {
   employer: string;
   status: string;
   createdAt: string;
+  interviewMode: InterviewMode | null;
+  proposedWindow: string | null;
 }
 
 /** The interview invites one employer account has sent, newest first. Never includes another employer's invites. */
@@ -454,8 +465,10 @@ export function listInvitesSentBy(actorId: string): SentInvite[] {
     employer: string;
     status: string;
     created_at: string;
+    interview_mode: InterviewMode | null;
+    proposed_window: string | null;
   }>(
-    `SELECT a.id, a.veteran_id, p.display_name, a.job_id, j.title, j.employer, a.status, a.created_at
+    `SELECT a.id, a.veteran_id, p.display_name, a.job_id, j.title, j.employer, a.status, a.created_at, a.interview_mode, a.proposed_window
      FROM applications a
      JOIN veteran_profiles p ON p.id = a.veteran_id
      JOIN jobs j ON j.id = a.job_id
@@ -471,6 +484,8 @@ export function listInvitesSentBy(actorId: string): SentInvite[] {
     employer: r.employer,
     status: r.status,
     createdAt: r.created_at,
+    interviewMode: r.interview_mode,
+    proposedWindow: r.proposed_window,
   }));
 }
 

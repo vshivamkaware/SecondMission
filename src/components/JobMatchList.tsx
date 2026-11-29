@@ -3,11 +3,11 @@
 import { ArrowRight, BadgeCheck, Check, CircleAlert, GraduationCap, Info, MapPin, RotateCcw, Send, Trophy } from "lucide-react";
 import { useMemo, useState } from "react";
 import { api } from "@/lib/client";
-import type { MatchesResponse } from "@/types/api";
+import type { MatchesResponse, TrackedApplication } from "@/types/api";
 import type { CourseRecommendation, JobMatch } from "@/types/domain";
 import { matchesTrackAndTags, type TrackFilter } from "@/lib/job-filters";
 import { VETERAN_APPLICATION_LABEL, type ApplicationStatus } from "@/lib/pipeline";
-import { INCLUSION_TAGS, ROLE_TRACK_LABEL } from "@/lib/taxonomy";
+import { INCLUSION_TAGS, ROLE_TRACK_LABEL, describeInterview } from "@/lib/taxonomy";
 import { ProvenanceBadge } from "./ProvenanceBadge";
 
 interface Props {
@@ -224,7 +224,7 @@ interface CardProps {
   applicationId: number | undefined;
   applicationStatus: ApplicationStatus | undefined;
   /** The employer invite for this job, if any. */
-  invite: { id: number; status: string } | undefined;
+  invite: TrackedApplication | undefined;
   placed: boolean;
   invited: boolean;
   bridge: CourseRecommendation[];
@@ -373,13 +373,16 @@ function JobCard({ match, applicationId, applicationStatus, invite, onRespond, p
         {invited && invite?.status === "SUBMITTED" ? (
           <>
             <span className="badge-ok"><BadgeCheck aria-hidden className="size-3.5" />Interview invite received</span>
+            {describeInterview(invite.interviewMode, invite.proposedWindow) ? (
+              <span className="badge-muted font-semibold">Interview: {describeInterview(invite.interviewMode, invite.proposedWindow)}</span>
+            ) : null}
             <button type="button" className="btn-primary" disabled={busyKey === `respond-${job.id}`} onClick={() => onRespond(invite.id, "ACCEPTED")}>Accept interview</button>
             <button type="button" className="btn-secondary" disabled={busyKey === `respond-${job.id}`} onClick={() => onRespond(invite.id, "DECLINED")}>Decline</button>
           </>
         ) : invited ? (
           <span className={invite?.status === "DECLINED" ? "badge-muted" : "badge-ok"}>
             <BadgeCheck aria-hidden className="size-3.5" />
-            {invite?.status === "ACCEPTED" ? "You accepted the interview invite" : invite?.status === "DECLINED" ? "You declined the interview invite" : "Interview invite received"}
+            {invite?.status === "ACCEPTED" ? `You accepted the interview invite${describeInterview(invite.interviewMode, invite.proposedWindow) ? ` (${describeInterview(invite.interviewMode, invite.proposedWindow)})` : ""}` : invite?.status === "DECLINED" ? "You declined the interview invite" : "Interview invite received"}
           </span>
         ) : null}
         {applied && !placed ? (

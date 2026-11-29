@@ -1,9 +1,13 @@
-import type { CourseRecommendation, JobMatch, MentorMatch, MentorRequestSummary, ReskillingCourse } from "./domain";
+import type { CourseRecommendation, InterviewMode, JobMatch, MentorMatch, MentorRequestSummary, ReskillingCourse } from "./domain";
 
 export interface TrackedApplication {
   id: number;
   jobId: string;
   status: string;
+  /** Set on employer invites: how the interview will be held. */
+  interviewMode: InterviewMode | null;
+  /** Set on employer invites: the employer's proposed time window, plain text. */
+  proposedWindow: string | null;
 }
 
 /** Response shape of GET /api/matches. */

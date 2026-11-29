@@ -66,7 +66,7 @@ describe("workspace overview", () => {
       buildOverview(
         { status: "DRAFT" },
         matches({
-          applications: [{ id: 1, jobId: "a", status: "SUBMITTED" }, { id: 2, jobId: "b", status: "PLACED" }],
+          applications: [{ id: 1, jobId: "a", status: "SUBMITTED", interviewMode: null, proposedWindow: null }, { id: 2, jobId: "b", status: "PLACED", interviewMode: null, proposedWindow: null }],
           startedCourseIds: ["course-dgr-scm"],
           requestedMentorIds: ["m1"],
         }),
