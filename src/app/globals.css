@@ -7,6 +7,7 @@
   --amber-dark: #b45309;
   --surface: #f8fafc;
   --card: #ffffff;
+  --line: #cbd5e1;
 }
 
 @theme inline {
@@ -15,6 +16,7 @@
   --color-amber-brand: var(--amber);
   --color-amber-dark: var(--amber-dark);
   --color-surface: var(--surface);
+  --color-line: var(--line);
   --font-sans: var(--font-geist-sans);
 }
 
@@ -27,4 +29,50 @@ body {
 :focus-visible {
   outline: 3px solid var(--amber);
   outline-offset: 2px;
+}
+
+@utility card {
+  @apply rounded-xl border border-line bg-white p-6 shadow-sm;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-amber-brand text-navy hover:bg-amber-500;
+}
+@utility btn-secondary {
+  @apply btn border border-navy bg-white text-navy hover:bg-slate-100;
+}
+@utility field-label {
+  @apply mb-1 block text-sm font-semibold text-navy;
+}
+@utility field {
+  @apply w-full rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm text-navy placeholder:text-slate-500;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white;
+}
+
+/* Crisp one-page civilian resume: everything except the resume preview is hidden. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-layout {
+    display: block !important;
+  }
+  .print-resume {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    font-size: 11pt;
+    break-inside: avoid;
+  }
 }
