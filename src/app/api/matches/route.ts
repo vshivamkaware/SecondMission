@@ -19,7 +19,8 @@ export async function GET(request: Request): Promise<Response> {
   const profile = getProfile();
   if (!profile) return fail(404, "Profile not found.");
 
-  const held = heldSkills(profile);
+  // The veteran's own approved wording counts as evidence too, not just the ticked tasks.
+  const held = heldSkills({ ...profile, evidenceText: [profile.summary, ...profile.bullets].join("\n") });
   const jobs = matchJobs(listJobs(), held);
   // Headline gaps come from the best-fitting jobs so courses and mentors stay relevant to the veteran.
   const gapSkills = topGapSkills(jobs);

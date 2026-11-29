@@ -107,6 +107,7 @@ curl -s -X POST http://localhost:3000/api/translate \
 ```json
 {
   "nsqfEquivalent": "NSQF Level 5–6 (supervisory / senior technician)",
+  "detectedSkills": ["Logistics Planning"],
   "roleMatches": [
     { "familyId": "SUPPLY_CHAIN", "title": "Supply Chain & Logistics", "fitPercent": 74,
       "rationale": "Your experience maps to Fleet Management, Logistics Planning, ..." }
@@ -127,6 +128,7 @@ curl -s -X POST http://localhost:3000/api/translate \
 
 - `roleMatches` always holds the top 3, sorted by `fitPercent` (max 97).
 - Translation is built from the **redacted** text; sensitive spans never reach `bullets`.
+- `detectedSkills` lists civilian skills recognised in that redacted text from the local vocabulary; each counts as evidence like a ticked task.
 - `enhancedBy` is `"openai"`, `"gemini"` or `null` (see [optional AI polish](development.md#optional-ai-phrasing)).
 
 **Errors:** `400` for invalid input (the message names the field).
@@ -400,6 +402,12 @@ curl -s -X PATCH http://localhost:3000/api/family \
 | `t-medical` | Coordinated medical supplies and care logistics |
 | `t-records` | Maintained personnel records, rosters and administration |
 | `t-lean` | Improved workflows and reduced turnaround time |
+| `t-warehouse` | Ran depot, warehouse or ration-store operations |
+| `t-forecast` | Forecast demand and planned stock levels |
+| `t-quality` | Audited work against quality standards and found root causes |
+| `t-continuity` | Planned for contingencies and continuity of operations |
+| `t-access` | Controlled access and monitored security systems |
+| `t-contract` | Managed contracts, suppliers and stakeholder coordination |
 
 ### Civilian role families (output of `roleMatches`)
 

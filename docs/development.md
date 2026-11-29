@@ -80,6 +80,8 @@ Add an entry to `TASKS` in `src/lib/taxonomy.ts`: `id` (`t-…`), `label`, `skil
 
 ### Add a skill, role family or civilian family
 
+A **new skill** starts in `src/data/skills.json`: give it a canonical `name`, a `group` from the list, and a few lowercase `aliases` (a test fails if an alias is used by two skills, or if any task, family, job, course or mentor references a skill that is not in the file). Then reference it from tasks, families, seed jobs or courses.
+
 Update `ROLE_FAMILIES`, `ROLE_DEFAULT_COMPETENCY`, `ROLE_HOME_FAMILY` (and the `RoleFamilyId` type in `src/types/domain.ts`) for a military role family, or `CIVILIAN_FAMILIES` (and `CivilianRoleFamilyId`) for a civilian one. TypeScript will point out every place that needs updating.
 
 ### Tune the OPSEC patterns

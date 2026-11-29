@@ -388,9 +388,16 @@ export const openApiSpec = {
       },
       TranslateResponse: {
         type: "object",
-        required: ["nsqfEquivalent", "roleMatches", "competencies", "bullets", "suggestedTitle", "summary", "enhancedBy", "opsec"],
+        required: ["nsqfEquivalent", "detectedSkills", "roleMatches", "competencies", "bullets", "suggestedTitle", "summary", "enhancedBy", "opsec"],
         properties: {
           nsqfEquivalent: { type: "string", example: "NSQF Level 5–6 (supervisory / senior technician)" },
+          detectedSkills: {
+            type: "array",
+            items: { type: "string" },
+            description:
+              "Civilian skills recognised in the redacted accomplishments text, using the local vocabulary (src/data/skills.json). Each counts as evidence like a ticked task.",
+            example: ["Demand Forecasting", "Warehouse Operations"],
+          },
           roleMatches: { type: "array", minItems: 3, maxItems: 3, items: ref("RoleMatch"), description: "Top three civilian role families, best first" },
           competencies: { type: "array", items: { type: "string" } },
           bullets: { type: "array", items: { type: "string" }, minItems: 3 },

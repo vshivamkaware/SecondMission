@@ -14,7 +14,7 @@ SecondMission translates **non-sensitive** experience into civilian competencies
 | Capability | Where |
 | --- | --- |
 | **OPSEC Shield**: live scan + 1-click redaction in the browser, re-enforced on the server before any write | `src/lib/opsec.ts`, `OpsecBanner` |
-| **Guided Skill Translator**: branch × cadre × role family × tasks → top-3 civilian role families with fit %, competencies (NSQF-aligned), plain-language bullets | `src/lib/translator.ts` |
+| **Guided Skill Translator**: branch × cadre × role family × tasks → top-3 civilian role families with fit %, competencies (NSQF-aligned), plain-language bullets, plus skills recognised in your own words from a local 42-skill vocabulary | `src/lib/translator.ts`, `src/lib/skills.ts` |
 | **Resume Studio**: editable draft, `DRAFT` until the veteran ticks the consent gate, print-ready one-page PDF, and a **Copy Plain-Text ATS Resume** button (ASCII-only, standard headings) | `ResumeStudio`, `src/lib/resume-text.ts` |
 | **Matcher**: transparent job score (share of required skills held), matched vs missing skills, a per-job **Recommended Reskilling Bridge** (courses that close that job's own gaps, with Start Pathway and a jump to the Reskilling tab), mentor ranking | `src/lib/matcher.ts` |
 | **Trust & provenance**: every job and course shows its source, last-verified date and zero-fee status, e.g. *Curated Demo Data · Zero-Fee Verified · Updated 20 Nov 2026*, so demo data is never mistaken for a live feed | `src/lib/provenance.ts`, `ProvenanceBadge` |
@@ -85,7 +85,7 @@ Open http://localhost:3000. The SQLite database (`data/secondmission.db`) is cre
 
 Data flow in one line: **dropdowns and tasks -> OPSEC Shield -> deterministic translator -> editable draft -> consent gate -> published profile -> employer portal / impact metrics**, with every write re-checked on the server.
 
-Source map: `src/lib` (domain logic and data access), `src/app/api` (REST), `src/components` (UI), `src/types` (shared types), `scripts` (`npm run db:seed`, `npm run openapi:export`).
+Source map: `src/lib` (domain logic and data access), `src/data/skills.json` (local civilian skill vocabulary), `src/app/api` (REST), `src/components` (UI), `src/types` (shared types), `scripts` (`npm run db:seed`, `npm run openapi:export`).
 
 ## OPSEC safeguards
 

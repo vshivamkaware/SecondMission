@@ -54,6 +54,7 @@ src/
     translator.ts   Military → civilian skill translation (pure)
     matcher.ts      Job scoring, gaps, course and mentor ranking (pure)
     taxonomy.ts     Role families, tasks, civilian families, NSQF table
+    skills.ts       Loads the skill vocabulary; resolves aliases; finds skills in free text
     db.ts           SQLite connection (globalThis singleton), schema, run/get/all/count
     seed.ts         Idempotent demo data
     repo.ts         All data access used by pages and routes
@@ -65,6 +66,7 @@ src/
     client.ts       Browser fetch wrapper
     roles.ts        Role-switcher entries
     __tests__/      Unit tests
+  data/skills.json  Local civilian skill vocabulary (42 skills, 9 groups, aliases)
   types/            Shared TypeScript types (domain.ts, api.ts)
 scripts/seed.ts     Prints table counts after seeding (npm run db:seed)
 ```
@@ -84,6 +86,7 @@ Every civilian skill gets an evidence weight:
 | Cadre boost (Officer: Project Management, Budgeting, Team Leadership; JCO: Team Leadership, Training & Development, Quality Assurance; OR: none) | +1 |
 | Branch boost (Army: Logistics Planning, Team Leadership; Navy: Preventive Maintenance, Electrical Systems; Air Force: Quality Assurance, Safety Compliance) | +1 |
 | 15+ years of service → Team Leadership (8–14 years → +0.5) | +1 |
+| A skill the veteran names in their own words (redacted accomplishments when translating; approved summary and bullets when matching), recognised from the local vocabulary | +2 |
 
 A skill is **held** (claimable) when its weight is **≥ 2**. A single boost on its own is never enough, so being a JCO does not grant skills you have no evidence for.
 
@@ -119,6 +122,18 @@ score % = round(100 × matched required skills ÷ total required skills)
 ### 6. Resume bullets
 
 Each ticked task has a fixed HR-ready bullet. A sentence from which too little real content survives redaction (fewer than 3 meaningful words) is dropped rather than shown as a fragment. The **plain-text ATS resume** (`resume-text.ts`) is built from the same draft: standard headings, `-` bullets and ASCII-only punctuation. Accomplishment text is **redacted first**, split into sentences, stripped of dangling phrases left by redaction, and jargon is rewritten (for example *jawans / troops* → *team members*, *SOP* → *standard operating procedures*). At least three bullets are always produced; the first mentions the years of service.
+
+## Skill vocabulary
+
+`src/data/skills.json` is a compact, hand-written list of **42 civilian skills** in 9 groups (supply chain & logistics, operations & maintenance, engineering & technical, quality/health/safety, security & risk, information & systems, management & leadership, people & learning, healthcare). Each skill has a canonical name and a few lowercase plain-English **aliases**. It is written for this project and is not an extract of ESCO or any other dataset (see [Open-source notes](open-source-notes.md)).
+
+`src/lib/skills.ts` exposes it offline:
+
+- `findSkillsInText(text)` returns the canonical skills mentioned (whole phrases, case-insensitive, plural-tolerant, no duplicates).
+- `resolveSkillName(raw)` maps a name or alias to the canonical skill (used when normalising job feeds).
+- `skillGroupLabel(name)` returns the group label.
+
+The translator credits skills found in the **redacted** accomplishments text (+2, like a ticked task), and the matcher credits skills found in the veteran's approved summary and bullets, so job matches reflect what the veteran actually wrote. A test checks that every skill used by tasks, families, seeded jobs, courses and mentors exists in the vocabulary, so the data cannot drift.
 
 ## Data model
 

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "note": "Hand-curated, compact civilian skill vocabulary for SecondMission. Written independently for this project; it is not a copy or extract of ESCO or any other dataset. Group names follow the general idea of skill groups only. Aliases are lowercase plain-English phrases used to recognise a skill in free text.",
+  "groups": [
+    { "id": "supply-logistics", "label": "Supply chain & logistics" },
+    { "id": "operations-maintenance", "label": "Operations & maintenance" },
+    { "id": "engineering-technical", "label": "Engineering & technical" },
+    { "id": "quality-safety", "label": "Quality, health & safety" },
+    { "id": "security-risk", "label": "Security & risk" },
+    { "id": "information-systems", "label": "Information & systems" },
+    { "id": "management-leadership", "label": "Management & leadership" },
+    { "id": "people-learning", "label": "People, training & administration" },
+    { "id": "healthcare", "label": "Healthcare" }
+  ],
+  "skills": [
+    { "name": "Logistics Planning", "group": "supply-logistics", "aliases": ["logistics", "transport planning", "movement planning", "freight", "convoy planning", "dispatch"] },
+    { "name": "Fleet Management", "group": "supply-logistics", "aliases": ["fleet", "vehicle fleet", "transport fleet", "vehicle utilisation", "vehicle utilization"] },
+    { "name": "Inventory Management", "group": "supply-logistics", "aliases": ["inventory", "stock control", "stock records", "stores accountability", "stock accuracy"] },
+    { "name": "Procurement", "group": "supply-logistics", "aliases": ["procurement", "purchasing", "tendering", "sourcing"] },
+    { "name": "Vendor Management", "group": "supply-logistics", "aliases": ["vendor", "supplier"] },
+    { "name": "Warehouse Operations", "group": "supply-logistics", "aliases": ["warehouse", "warehousing", "depot operations", "storage and issue", "goods receipt"] },
+    { "name": "Demand Forecasting", "group": "supply-logistics", "aliases": ["forecast", "forecasting", "demand planning", "stock level planning"] },
+    { "name": "Route Optimization", "group": "supply-logistics", "aliases": ["route optimisation", "route optimization", "route planning", "delivery routes"] },
+
+    { "name": "Preventive Maintenance", "group": "operations-maintenance", "aliases": ["preventive maintenance", "scheduled maintenance", "servicing schedule", "maintenance schedule", "planned maintenance"] },
+    { "name": "Asset Management", "group": "operations-maintenance", "aliases": ["asset management", "asset register", "asset tracking", "equipment lifecycle"] },
+    { "name": "Reliability Engineering", "group": "operations-maintenance", "aliases": ["reliability", "uptime", "mtbf", "breakdown reduction"] },
+    { "name": "Lean Process Improvement", "group": "operations-maintenance", "aliases": ["lean process", "lean manufacturing", "six sigma", "kaizen", "process improvement", "waste reduction", "5s"] },
+    { "name": "Root Cause Analysis", "group": "operations-maintenance", "aliases": ["root cause", "rca", "fault analysis", "failure analysis", "5 whys"] },
+
+    { "name": "Electrical Systems", "group": "engineering-technical", "aliases": ["electrical", "power distribution", "switchgear", "wiring", "generator"] },
+    { "name": "Civil Works Supervision", "group": "engineering-technical", "aliases": ["civil works", "construction supervision", "site supervision", "repair works", "road construction"] },
+    { "name": "Avionics Maintenance", "group": "engineering-technical", "aliases": ["avionics", "aircraft maintenance", "airworthiness", "aircraft inspection"] },
+    { "name": "Electronics Troubleshooting", "group": "engineering-technical", "aliases": ["electronics", "fault finding", "circuit troubleshooting", "component level"] },
+    { "name": "Communications Systems", "group": "engineering-technical", "aliases": ["communication systems", "radio", "radar", "satellite communication", "telecom"] },
+
+    { "name": "Quality Assurance", "group": "quality-safety", "aliases": ["quality assurance", "quality inspection", "quality checks", "inspection"] },
+    { "name": "Quality Management Systems", "group": "quality-safety", "aliases": ["iso 9001", "quality management system", "qms", "quality audit"] },
+    { "name": "Safety Compliance", "group": "quality-safety", "aliases": ["safety compliance", "ehs", "iso 45001", "workplace safety", "safety standards", "safety audit"] },
+    { "name": "Compliance Auditing", "group": "quality-safety", "aliases": ["compliance audit", "internal audit", "audit findings", "audit readiness"] },
+    { "name": "Emergency Response", "group": "quality-safety", "aliases": ["emergency response", "disaster relief", "disaster response", "crisis response", "evacuation"] },
+
+    { "name": "Risk Assessment", "group": "security-risk", "aliases": ["risk assessment", "risk register", "hazard identification", "risk analysis"] },
+    { "name": "Incident Response", "group": "security-risk", "aliases": ["incident response", "incident management", "incident handling", "escalation procedure"] },
+    { "name": "Network Security", "group": "security-risk", "aliases": ["network security", "cyber", "information security", "firewall", "encryption"] },
+    { "name": "Access Control", "group": "security-risk", "aliases": ["access control", "visitor management", "badge", "perimeter security", "entry control"] },
+    { "name": "Security Operations Monitoring", "group": "security-risk", "aliases": ["security monitoring", "surveillance", "cctv", "soc monitoring", "alert triage"] },
+    { "name": "Business Continuity Planning", "group": "security-risk", "aliases": ["business continuity", "continuity plan", "contingency plan", "disaster recovery", "contingency planning"] },
+
+    { "name": "ERP Systems", "group": "information-systems", "aliases": ["erp", "sap", "oracle ebs", "inventory software", "warehouse management system", "wms"] },
+    { "name": "Data Analysis", "group": "information-systems", "aliases": ["data analysis", "analytics", "dashboard", "excel", "reporting", "kpi"] },
+    { "name": "Technical Writing", "group": "information-systems", "aliases": ["technical manual", "standard operating procedure", "sop", "documented procedure", "process documentation", "user manual"] },
+    { "name": "Documentation & Compliance", "group": "information-systems", "aliases": ["documentation", "record keeping", "records management", "compliance reporting", "paperwork"] },
+
+    { "name": "Team Leadership", "group": "management-leadership", "aliases": ["led a team", "team lead", "supervised", "mentored", "team leadership", "managed a team", "people management"] },
+    { "name": "Project Management", "group": "management-leadership", "aliases": ["project management", "project plan", "project delivery", "milestone", "pmp", "programme delivery"] },
+    { "name": "Stakeholder Management", "group": "management-leadership", "aliases": ["stakeholder", "liaison", "coordinated with", "client coordination"] },
+    { "name": "Contract Management", "group": "management-leadership", "aliases": ["contract management", "contract negotiation", "service level agreement", "sla"] },
+    { "name": "Change Management", "group": "management-leadership", "aliases": ["change management", "transition planning", "rollout", "change initiative"] },
+    { "name": "Budgeting", "group": "management-leadership", "aliases": ["budget", "budgeting", "cost control", "financial planning", "cost limits"] },
+
+    { "name": "Training & Development", "group": "people-learning", "aliases": ["training programme", "training program", "trained", "instructor", "curriculum", "capability building", "coaching"] },
+    { "name": "HR Administration", "group": "people-learning", "aliases": ["personnel records", "roster", "payroll", "leave management", "recruitment administration", "hr administration"] },
+
+    { "name": "Healthcare Administration", "group": "healthcare", "aliases": ["healthcare administration", "hospital administration", "medical stores", "patient support", "casualty care", "medical supply"] }
+  ]
+}

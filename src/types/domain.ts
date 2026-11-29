@@ -54,6 +54,8 @@ export interface CivilianRoleMatch {
 
 export interface TranslationResult {
   nsqfEquivalent: string;
+  /** Civilian skills recognised in the (redacted) accomplishments text. */
+  detectedSkills: string[];
   roleMatches: CivilianRoleMatch[];
   competencies: string[];
   bullets: string[];

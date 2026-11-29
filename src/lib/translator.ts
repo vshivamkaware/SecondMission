@@ -7,6 +7,7 @@ import type {
   TranslatorInput,
 } from "../types/domain";
 import { redactSensitiveContent } from "./opsec";
+import { findSkillsInText } from "./skills";
 import {
   CIVILIAN_FAMILIES,
   NSQF_BY_CADRE,
@@ -19,10 +20,18 @@ import {
 export type SkillSource = Pick<
   TranslatorInput,
   "branch" | "cadre" | "roleFamily" | "yearsOfService" | "taskIds"
->;
+> & {
+  /**
+   * Optional free text that is evidence of skills: redacted accomplishments when translating, or the
+   * veteran's approved summary and bullets when matching. Skills are recognised against src/data/skills.json.
+   */
+  evidenceText?: string;
+};
 
 const ROLE_WEIGHT = 3;
 const TASK_WEIGHT = 2;
+/** A skill the veteran names in their own words counts as much as a ticked task. */
+const TEXT_WEIGHT = 2;
 /** A skill counts as "held" only when evidence adds up to at least this weight. */
 export const HELD_SKILL_THRESHOLD = 2;
 /** Weight at which a skill is considered fully evidenced for fit scoring. */
@@ -78,6 +87,7 @@ export function skillWeights(source: SkillSource): Map<string, number> {
     const task = TASKS.find((t) => t.id === taskId);
     if (task) for (const skill of task.skills) add(skill, TASK_WEIGHT);
   }
+  for (const skill of findSkillsInText(source.evidenceText ?? "")) add(skill, TEXT_WEIGHT);
   for (const skill of CADRE_BOOSTS[source.cadre]) add(skill, 1);
   for (const skill of BRANCH_BOOSTS[source.branch]) add(skill, 1);
   if (source.yearsOfService >= 15) add("Team Leadership", 1);
@@ -164,7 +174,10 @@ function accomplishmentBullets(accomplishments: string): string[] {
 
 /** Deterministic military-to-civilian translation; never calls an external service. */
 export function translateExperience(input: TranslatorInput): TranslationResult {
-  const weights = skillWeights(input);
+  // Only redacted text is ever analysed, so a sensitive phrase can never become evidence or output.
+  const evidenceText = redactSensitiveContent(input.accomplishments);
+  const detectedSkills = findSkillsInText(evidenceText);
+  const weights = skillWeights({ ...input, evidenceText });
   const roleMatches = rankRoleFamilies(weights, ROLE_HOME_FAMILY[input.roleFamily]).slice(0, 3);
   const top = roleMatches[0];
 
@@ -195,6 +208,7 @@ export function translateExperience(input: TranslatorInput): TranslationResult {
 
   return {
     nsqfEquivalent: NSQF_BY_CADRE[input.cadre],
+    detectedSkills,
     roleMatches,
     competencies,
     bullets: bullets.slice(0, MAX_BULLETS),

@@ -191,6 +191,16 @@ function TranslationOutput({ result }: { result: TranslateResponse }) {
           ))}
         </ul>
       </div>
+      {result.detectedSkills.length > 0 ? (
+        <div>
+          <h3 className="text-base font-bold">Skills recognised in your own words</h3>
+          <ul className="mt-2 flex flex-wrap gap-2">
+            {result.detectedSkills.map((s) => (
+              <li key={s} className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-900">{s}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div>
         <h3 className="text-base font-bold">Plain-language resume bullets</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
