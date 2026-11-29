@@ -31,7 +31,10 @@ CREATE TABLE IF NOT EXISTS jobs (
   family_id TEXT NOT NULL,
   required_skills TEXT NOT NULL,
   salary_range_lpa TEXT NOT NULL,
-  verified INTEGER NOT NULL DEFAULT 1 CHECK (verified IN (0,1))
+  verified INTEGER NOT NULL DEFAULT 1 CHECK (verified IN (0,1)),
+  source_type TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed')),
+  last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
+  zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1))
 );
 
 CREATE TABLE IF NOT EXISTS reskilling_courses (
@@ -41,7 +44,10 @@ CREATE TABLE IF NOT EXISTS reskilling_courses (
   duration_weeks INTEGER NOT NULL,
   teaches_skills TEXT NOT NULL,
   eligibility_note TEXT NOT NULL,
-  cadres TEXT NOT NULL
+  cadres TEXT NOT NULL,
+  source_type TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed')),
+  last_verified_at TEXT NOT NULL DEFAULT '2026-11-20',
+  zero_fee_verified INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1))
 );
 
 CREATE TABLE IF NOT EXISTS mentors (
@@ -105,6 +111,35 @@ function resolveDbPath(): string {
   return process.env.SECONDMISSION_DB ?? path.join(process.cwd(), "data", "secondmission.db");
 }
 
+/** Columns added after the first release; applied to databases created earlier. */
+const PROVENANCE_COLUMNS: ReadonlyArray<readonly [column: string, ddl: string]> = [
+  [
+    "source_type",
+    "TEXT NOT NULL DEFAULT 'curated_demo' CHECK (source_type IN ('curated_demo','dgr_reference','partner_feed'))",
+  ],
+  ["last_verified_at", "TEXT NOT NULL DEFAULT '2026-11-20'"],
+  ["zero_fee_verified", "INTEGER NOT NULL DEFAULT 1 CHECK (zero_fee_verified IN (0,1))"],
+];
+
+function hasColumn(db: DatabaseSync, table: string, column: string): boolean {
+  return (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
+}
+
+/** Idempotent, additive migrations so existing databases keep working. */
+export function migrateSchema(db: DatabaseSync): void {
+  for (const table of ["jobs", "reskilling_courses"]) {
+    for (const [column, ddl] of PROVENANCE_COLUMNS) {
+      if (!hasColumn(db, table, column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${ddl}`);
+    }
+  }
+}
+
+/** Creates missing tables, then upgrades older databases in place. */
+export function initializeSchema(db: DatabaseSync): void {
+  db.exec(SCHEMA);
+  migrateSchema(db);
+}
+
 function openDatabase(): DatabaseSync {
   const dbPath = resolveDbPath();
   if (dbPath !== ":memory:") {
@@ -113,7 +148,7 @@ function openDatabase(): DatabaseSync {
   const db = new DatabaseSync(dbPath);
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
-  db.exec(SCHEMA);
+  initializeSchema(db);
   seedDatabase(db);
   return db;
 }

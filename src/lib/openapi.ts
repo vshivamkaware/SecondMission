@@ -459,10 +459,18 @@ export const openApiSpec = {
           },
         },
       },
+      SourceType: {
+        type: "string",
+        enum: ["curated_demo", "dgr_reference", "partner_feed"],
+        description: "Where the listing came from. `curated_demo` and `dgr_reference` are not live feeds.",
+      },
       Job: {
         type: "object",
-        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified"],
+        required: ["id", "title", "employer", "location", "sector", "familyId", "requiredSkills", "salaryRangeLpa", "verified", "sourceType", "lastVerifiedAt", "zeroFeeVerified"],
         properties: {
+          sourceType: ref("SourceType"),
+          lastVerifiedAt: { type: "string", format: "date", example: "2026-11-20" },
+          zeroFeeVerified: { type: "boolean", description: "Verified to charge the veteran no recruitment or placement fee." },
           id: { type: "string", example: "job-flipkart-scm" },
           title: { type: "string" },
           employer: { type: "string" },
@@ -486,8 +494,11 @@ export const openApiSpec = {
       },
       Course: {
         type: "object",
-        required: ["id", "title", "provider", "durationWeeks", "teachesSkills", "eligibilityNote", "cadres"],
+        required: ["id", "title", "provider", "durationWeeks", "teachesSkills", "eligibilityNote", "cadres", "sourceType", "lastVerifiedAt", "zeroFeeVerified"],
         properties: {
+          sourceType: ref("SourceType"),
+          lastVerifiedAt: { type: "string", format: "date", example: "2026-11-15" },
+          zeroFeeVerified: { type: "boolean", description: "Verified to charge the veteran no recruitment or placement fee." },
           id: { type: "string", example: "course-dgr-scm" },
           title: { type: "string" },
           provider: { type: "string" },

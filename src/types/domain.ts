@@ -79,7 +79,19 @@ export interface VeteranProfile {
   updatedAt: string;
 }
 
-export interface Job {
+/** Where a listing came from, so demo data is never mistaken for a live feed. */
+export type SourceType = "curated_demo" | "dgr_reference" | "partner_feed";
+
+/** Provenance and anti-scam trust metadata shared by jobs and reskilling courses. */
+export interface ListingProvenance {
+  sourceType: SourceType;
+  /** ISO calendar date (YYYY-MM-DD) the listing was last checked. */
+  lastVerifiedAt: string;
+  /** True when the listing is verified to charge the veteran no recruitment or placement fee. */
+  zeroFeeVerified: boolean;
+}
+
+export interface Job extends ListingProvenance {
   id: string;
   title: string;
   employer: string;
@@ -98,7 +110,7 @@ export interface JobMatch {
   missingSkills: string[];
 }
 
-export interface ReskillingCourse {
+export interface ReskillingCourse extends ListingProvenance {
   id: string;
   title: string;
   provider: string;

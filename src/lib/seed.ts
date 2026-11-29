@@ -93,6 +93,25 @@ const PROFILES: SeedProfile[] = [
   },
 ];
 
+interface SeedProvenance {
+  sourceType: "curated_demo" | "dgr_reference" | "partner_feed";
+  lastVerifiedAt: string;
+  /** 1 = verified to charge the veteran no recruitment or placement fee. */
+  zeroFeeVerified: 0 | 1;
+}
+
+/** Every seeded job is hand-curated demo data, not a live employer feed. */
+const JOB_PROVENANCE: SeedProvenance = { sourceType: "curated_demo", lastVerifiedAt: "2026-11-20", zeroFeeVerified: 1 };
+
+const DEFAULT_COURSE_PROVENANCE: SeedProvenance = { sourceType: "curated_demo", lastVerifiedAt: "2026-11-18", zeroFeeVerified: 1 };
+
+/** Courses modelled on the DGR resettlement catalogue are marked as references, not live listings. */
+const COURSE_PROVENANCE: Record<string, SeedProvenance> = {
+  "course-dgr-scm": { sourceType: "dgr_reference", lastVerifiedAt: "2026-11-15", zeroFeeVerified: 1 },
+  "course-healthadmin": { sourceType: "dgr_reference", lastVerifiedAt: "2026-11-15", zeroFeeVerified: 1 },
+  "course-lss": { sourceType: "dgr_reference", lastVerifiedAt: "2026-11-15", zeroFeeVerified: 1 },
+};
+
 const JOBS = [
   ["job-flipkart-scm", "Supply Chain Operations Lead", "Flipkart", "Bengaluru", "E-commerce", "SUPPLY_CHAIN", ["Logistics Planning", "Inventory Management", "Team Leadership", "Data Analysis", "Vendor Management"], "14–20"],
   ["job-mahindra-fleet", "Fleet Operations Manager", "Mahindra Logistics", "Pune", "Logistics", "SUPPLY_CHAIN", ["Fleet Management", "Logistics Planning", "Team Leadership", "Preventive Maintenance", "Data Analysis"], "12–18"],
@@ -167,20 +186,29 @@ export function seedDatabase(db: DatabaseSync): void {
       );
     }
 
+    // Catalogue rows keep their content on re-seed, but provenance is refreshed so
+    // databases created before these columns existed pick up the correct labels.
     const job = db.prepare(
-      `INSERT OR IGNORE INTO jobs (id, title, employer, location, sector, family_id, required_skills, salary_range_lpa, verified)
-       VALUES (?,?,?,?,?,?,?,?,1)`,
+      `INSERT INTO jobs (id, title, employer, location, sector, family_id, required_skills, salary_range_lpa, verified,
+         source_type, last_verified_at, zero_fee_verified)
+       VALUES (?,?,?,?,?,?,?,?,1,?,?,?)
+       ON CONFLICT(id) DO UPDATE SET source_type = excluded.source_type,
+         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified`,
     );
     for (const [id, title, employer, location, sector, family, skills, salary] of JOBS) {
-      job.run(id, title, employer, location, sector, family, j(skills), salary);
+      job.run(id, title, employer, location, sector, family, j(skills), salary, JOB_PROVENANCE.sourceType, JOB_PROVENANCE.lastVerifiedAt, JOB_PROVENANCE.zeroFeeVerified);
     }
 
     const course = db.prepare(
-      `INSERT OR IGNORE INTO reskilling_courses (id, title, provider, duration_weeks, teaches_skills, eligibility_note, cadres)
-       VALUES (?,?,?,?,?,?,?)`,
+      `INSERT INTO reskilling_courses (id, title, provider, duration_weeks, teaches_skills, eligibility_note, cadres,
+         source_type, last_verified_at, zero_fee_verified)
+       VALUES (?,?,?,?,?,?,?,?,?,?)
+       ON CONFLICT(id) DO UPDATE SET source_type = excluded.source_type,
+         last_verified_at = excluded.last_verified_at, zero_fee_verified = excluded.zero_fee_verified`,
     );
     for (const [id, title, provider, weeks, skills, note, cadres] of COURSES) {
-      course.run(id, title, provider, weeks, j(skills), note, j(cadres));
+      const p = COURSE_PROVENANCE[id] ?? DEFAULT_COURSE_PROVENANCE;
+      course.run(id, title, provider, weeks, j(skills), note, j(cadres), p.sourceType, p.lastVerifiedAt, p.zeroFeeVerified);
     }
 
     const mentor = db.prepare(

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api } from "@/lib/client";
 import type { MatchesResponse } from "@/types/api";
 import type { JobMatch, ReskillingCourse } from "@/types/domain";
+import { ProvenanceBadge } from "./ProvenanceBadge";
 
 interface Props {
   data: MatchesResponse;
@@ -97,6 +98,8 @@ function JobCard({ match, applicationId, placed, invited, courses, startedCourse
           <p className="mt-1 text-xs text-slate-ink">{matchedSkills.length} of {job.requiredSkills.length} required skills</p>
         </div>
       </div>
+
+      <ProvenanceBadge provenance={job} />
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

@@ -1311,6 +1311,15 @@
           }
         }
       },
+      "SourceType": {
+        "type": "string",
+        "enum": [
+          "curated_demo",
+          "dgr_reference",
+          "partner_feed"
+        ],
+        "description": "Where the listing came from. `curated_demo` and `dgr_reference` are not live feeds."
+      },
       "Job": {
         "type": "object",
         "required": [
@@ -1322,9 +1331,24 @@
           "familyId",
           "requiredSkills",
           "salaryRangeLpa",
-          "verified"
+          "verified",
+          "sourceType",
+          "lastVerifiedAt",
+          "zeroFeeVerified"
         ],
         "properties": {
+          "sourceType": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "lastVerifiedAt": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-20"
+          },
+          "zeroFeeVerified": {
+            "type": "boolean",
+            "description": "Verified to charge the veteran no recruitment or placement fee."
+          },
           "id": {
             "type": "string",
             "example": "job-flipkart-scm"
@@ -1401,9 +1425,24 @@
           "durationWeeks",
           "teachesSkills",
           "eligibilityNote",
-          "cadres"
+          "cadres",
+          "sourceType",
+          "lastVerifiedAt",
+          "zeroFeeVerified"
         ],
         "properties": {
+          "sourceType": {
+            "$ref": "#/components/schemas/SourceType"
+          },
+          "lastVerifiedAt": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-15"
+          },
+          "zeroFeeVerified": {
+            "type": "boolean",
+            "description": "Verified to charge the veteran no recruitment or placement fee."
+          },
           "id": {
             "type": "string",
             "example": "course-dgr-scm"

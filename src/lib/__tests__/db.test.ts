@@ -1,7 +1,8 @@
 process.env.SECONDMISSION_DB = ":memory:";
 
+import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
-import { count, getDb, run } from "../db";
+import { all, count, getDb, initializeSchema, run } from "../db";
 import { seedDatabase } from "../seed";
 
 const TABLES = [
@@ -41,6 +42,46 @@ describe("database", () => {
     expect(typeof result.changes).toBe("number");
     expect(typeof result.lastInsertRowid).toBe("number");
     expect(() => JSON.stringify(result)).not.toThrow();
+  });
+
+  it("seeds provenance on every job and course, with DGR references marked as such", () => {
+    const rows = [
+      ...all<{ source_type: string; last_verified_at: string; zero_fee_verified: number }>("SELECT * FROM jobs"),
+      ...all<{ source_type: string; last_verified_at: string; zero_fee_verified: number }>("SELECT * FROM reskilling_courses"),
+    ];
+    for (const r of rows) {
+      expect(["curated_demo", "dgr_reference", "partner_feed"]).toContain(r.source_type);
+      expect(r.last_verified_at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect([0, 1]).toContain(r.zero_fee_verified);
+    }
+    const dgr = all<{ id: string }>("SELECT id FROM reskilling_courses WHERE source_type = 'dgr_reference'");
+    expect(dgr.map((c) => c.id)).toContain("course-dgr-scm");
+    expect(count("SELECT COUNT(*) AS n FROM jobs WHERE source_type != 'curated_demo'")).toBe(0);
+  });
+
+  it("upgrades a pre-provenance database in place without losing rows, and is repeatable", () => {
+    const legacy = new DatabaseSync(":memory:");
+    legacy.exec(`
+      CREATE TABLE jobs (id TEXT PRIMARY KEY, title TEXT NOT NULL, employer TEXT NOT NULL, location TEXT NOT NULL,
+        sector TEXT NOT NULL, family_id TEXT NOT NULL, required_skills TEXT NOT NULL, salary_range_lpa TEXT NOT NULL,
+        verified INTEGER NOT NULL DEFAULT 1);
+      CREATE TABLE reskilling_courses (id TEXT PRIMARY KEY, title TEXT NOT NULL, provider TEXT NOT NULL,
+        duration_weeks INTEGER NOT NULL, teaches_skills TEXT NOT NULL, eligibility_note TEXT NOT NULL, cadres TEXT NOT NULL);
+      INSERT INTO jobs VALUES ('old-job','Old Role','Acme','Pune','Logistics','SUPPLY_CHAIN','[]','10-12',1);
+      INSERT INTO reskilling_courses VALUES ('course-dgr-scm','Old title','Old provider',4,'[]','old note','[]');
+    `);
+
+    initializeSchema(legacy);
+    initializeSchema(legacy);
+    seedDatabase(legacy);
+
+    const job = { ...(legacy.prepare("SELECT title, source_type, last_verified_at, zero_fee_verified FROM jobs WHERE id = 'old-job'").get() as object) };
+    expect(job).toEqual({ title: "Old Role", source_type: "curated_demo", last_verified_at: "2026-11-20", zero_fee_verified: 1 });
+
+    // Existing course content is kept; only provenance is refreshed from the seed.
+    const course = { ...(legacy.prepare("SELECT title, source_type FROM reskilling_courses WHERE id = 'course-dgr-scm'").get() as object) };
+    expect(course).toEqual({ title: "Old title", source_type: "dgr_reference" });
+    legacy.close();
   });
 
   it("enforces constraints at the database level", () => {

@@ -119,6 +119,9 @@ interface JobRow {
   required_skills: string;
   salary_range_lpa: string;
   verified: number;
+  source_type: Job["sourceType"];
+  last_verified_at: string;
+  zero_fee_verified: number;
 }
 
 export function listJobs(): Job[] {
@@ -132,6 +135,9 @@ export function listJobs(): Job[] {
     requiredSkills: list(r.required_skills),
     salaryRangeLpa: r.salary_range_lpa,
     verified: r.verified === 1,
+    sourceType: r.source_type,
+    lastVerifiedAt: r.last_verified_at,
+    zeroFeeVerified: r.zero_fee_verified === 1,
   }));
 }
 
@@ -147,6 +153,9 @@ interface CourseRow {
   teaches_skills: string;
   eligibility_note: string;
   cadres: string;
+  source_type: ReskillingCourse["sourceType"];
+  last_verified_at: string;
+  zero_fee_verified: number;
 }
 
 export function listCourses(): ReskillingCourse[] {
@@ -158,6 +167,9 @@ export function listCourses(): ReskillingCourse[] {
     teachesSkills: list(r.teaches_skills),
     eligibilityNote: r.eligibility_note,
     cadres: list(r.cadres) as ReskillingCourse["cadres"],
+    sourceType: r.source_type,
+    lastVerifiedAt: r.last_verified_at,
+    zeroFeeVerified: r.zero_fee_verified === 1,
   }));
 }
 

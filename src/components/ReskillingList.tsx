@@ -6,6 +6,7 @@ import { api } from "@/lib/client";
 import { CADRE_LABELS } from "@/lib/taxonomy";
 import type { MatchesResponse } from "@/types/api";
 import type { CadreLevel, ReskillingCourse } from "@/types/domain";
+import { ProvenanceBadge } from "./ProvenanceBadge";
 
 interface Props {
   data: MatchesResponse;
@@ -66,6 +67,7 @@ export function ReskillingList({ data, cadre, onChanged }: Props) {
           </span>
           {course.eligibilityNote}
         </p>
+        <ProvenanceBadge provenance={course} />
       </li>
     );
   };

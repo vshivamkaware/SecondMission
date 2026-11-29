@@ -228,6 +228,9 @@ const job = (id: string, requiredSkills: string[]): Job => ({
   requiredSkills,
   salaryRangeLpa: "10–15",
   verified: true,
+  sourceType: "curated_demo",
+  lastVerifiedAt: "2026-11-20",
+  zeroFeeVerified: true,
 });
 
 const course = (id: string, teachesSkills: string[], cadres: ReskillingCourse["cadres"]): ReskillingCourse => ({
@@ -238,6 +241,9 @@ const course = (id: string, teachesSkills: string[], cadres: ReskillingCourse["c
   teachesSkills,
   eligibilityNote: "",
   cadres,
+  sourceType: "dgr_reference",
+  lastVerifiedAt: "2026-11-15",
+  zeroFeeVerified: true,
 });
 
 const mentor = (id: string, skills: string[], fromBranch: Mentor["fromBranch"]): Mentor => ({
