@@ -59,6 +59,7 @@ src/
     repo.ts         All data access used by pages and routes
     validate.ts     Request-body validation
     http.ts         Response helpers and the demo-role header
+    openapi.ts      OpenAPI 3.1 description of the API (served at /api/openapi.json)
     enhance.ts      Optional OpenAI/Gemini phrasing polish
     saas.ts         SaaS sustainability model
     client.ts       Browser fetch wrapper

@@ -26,6 +26,7 @@ Open http://localhost:3000. On the first request the app creates `data/secondmis
 | `npm test` | Run all tests once (Vitest) |
 | `npm run lint` | ESLint |
 | `npm run db:seed` | Open/seed the database and print the row count of each table |
+| `npm run openapi:export` | Regenerate `docs/openapi.json` from `src/lib/openapi.ts` |
 | `npx tsc --noEmit` | Type-check only |
 
 Use another port with `npx next dev -p 3100` or `npx next start -p 3100`.
@@ -56,6 +57,7 @@ npm test
 | --- | --- |
 | `src/lib/__tests__/core.test.ts` | OPSEC patterns and redaction, translator across branches and cadres, determinism, job/course/mentor ranking |
 | `src/lib/__tests__/db.test.ts` | Seed volume, idempotent seeding, number-safe write results, database constraints |
+| `src/lib/__tests__/openapi.test.ts` | OpenAPI 3.1 validity, route/method coverage against the real route files, unique operation ids, exported file freshness |
 | `src/app/api/__tests__/api.test.ts` | The real route handlers against an in-memory database: consent, OPSEC rejection before writes, role gates, idempotent writes, family lock, BigInt-safe JSON |
 
 Tests use `SECONDMISSION_DB=:memory:`, so they never touch your demo data.
@@ -91,7 +93,8 @@ Edit the `RULES` array in `src/lib/opsec.ts` and add a test case in `core.test.t
 3. Check the role with `getDemoRole(request)` and run `scanFields` / `scanForSensitiveContent` on any free text before writing.
 4. For `GET` handlers export `const dynamic = "force-dynamic";`.
 5. Convert any database count or row id with `Number(...)` (the helpers in `db.ts` already do).
-6. Add tests to `api.test.ts` and document the route in [API Reference](api-reference.md).
+6. Add tests to `api.test.ts`.
+7. Describe the route in `src/lib/openapi.ts` (paths + schemas), then run `npm run openapi:export`. The OpenAPI test fails if a route or method is missing from the spec, or if `docs/openapi.json` is stale. Add a short note to the [API Reference](api-reference.md) if it needs explanation.
 
 ### Change the database schema
 

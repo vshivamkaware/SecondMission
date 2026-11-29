@@ -8,6 +8,7 @@ SecondMission helps Indian veterans turn **non-sensitive** military experience i
 | --- | --- |
 | Understand what the product does and how to use it | [User Guide](user-guide.md) |
 | Call the REST API (curl examples, request/response shapes, errors) | [API Reference](api-reference.md) |
+| Browse and try the API interactively, or import it into Postman / generate a client | OpenAPI 3.1: `/api-docs` in the running app, [`openapi.json`](openapi.json) |
 | Understand how it is built, how scores are calculated, what is in the database | [Architecture](architecture.md) |
 | See exactly how sensitive information is blocked and how consent works | [OPSEC & Privacy](opsec-and-privacy.md) |
 | Run it, test it, change it, deploy it | [Developer Guide](development.md) |

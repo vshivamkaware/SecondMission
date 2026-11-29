@@ -29,6 +29,7 @@ All translation, redaction, matching and phrasing is **deterministic and works w
 | --- | --- |
 | [User Guide](docs/user-guide.md) | Using every screen, step by step |
 | [API Reference](docs/api-reference.md) | Every endpoint with curl examples, errors and valid ids |
+| [OpenAPI spec](docs/openapi.json) | OpenAPI 3.1 contract; interactive Swagger UI at `/api-docs` when the app is running |
 | [Architecture](docs/architecture.md) | Design, scoring formulas, database tables |
 | [OPSEC & Privacy](docs/opsec-and-privacy.md) | What is blocked, how consent works, current limits |
 | [Developer Guide](docs/development.md) | Setup, config, testing, extending, deploying, troubleshooting |
@@ -123,7 +124,7 @@ All GET handlers are `force-dynamic` so demo mutations show immediately. Databas
 ## Testing and verification
 
 ```bash
-npm test            # 58 tests: OPSEC, translator, matcher, database, API integration
+npm test            # 62 tests: OPSEC, translator, matcher, database, API integration, OpenAPI contract
 npx tsc --noEmit    # type check
 npm run lint
 npm run build

@@ -2,6 +2,23 @@
 
 All endpoints live under `/api`, speak JSON, and are served by the same Next.js app (default `http://localhost:3000`).
 
+## OpenAPI specification
+
+The API is described by an **OpenAPI 3.1** document, the machine-readable source of truth for this page.
+
+| Resource | Where |
+| --- | --- |
+| Interactive explorer (Swagger UI, with *Try it out*) | http://localhost:3000/api-docs |
+| Raw spec served by the running app | http://localhost:3000/api/openapi.json |
+| Committed copy for tools and code generators | [`docs/openapi.json`](openapi.json) |
+| Source (TypeScript) | `src/lib/openapi.ts` |
+
+**Try it in the browser:** open `/api-docs`, click **Authorize**, enter `veteran` (or `employer` / `family`) as the `x-demo-role` value, then expand any operation and press **Try it out → Execute**.
+
+**Use it with tools:** import `docs/openapi.json` (or the `/api/openapi.json` URL) into Postman, Insomnia or Bruno, or generate a client, for example `npx openapi-typescript docs/openapi.json -o api-types.ts`.
+
+The spec cannot silently drift from the code: `npm test` validates it against the OpenAPI 3.1 schema, checks that every route file and HTTP method is documented (and nothing extra is), and checks that `docs/openapi.json` is up to date. After changing `src/lib/openapi.ts` run `npm run openapi:export`.
+
 - [Conventions](#conventions) · [Translate](#post-apitranslate) · [Profile](#profile) · [Matches](#get-apimatches) · [Applications](#applications) · [Mentor requests](#post-apimentorsrequest) · [Pathways](#post-apipathways) · [Family](#family) · [Impact](#get-apiimpact)
 - [Reference tables](#reference-tables): valid ids and enums
 
